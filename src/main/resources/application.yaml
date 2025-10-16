@@ -1,0 +1,29 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: hoangyenbakery
+
+  datasource:
+    url: jdbc:postgresql://52.64.76.238:5432/auth_db
+    username: auth_user
+    password: AuthPass123!
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+jwt:
+  secret: my-super-secret-key-ngtmanh17-realmadrid-neymarjr-foodball.screthey..
+  expiration: 3600000
+  refresh-expiration: 604800000
+
+logging:
+  level:
+    org.springframework.security: DEBUG
