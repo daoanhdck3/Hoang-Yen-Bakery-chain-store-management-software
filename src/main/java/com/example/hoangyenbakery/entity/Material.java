@@ -24,6 +24,9 @@ public class Material {
     @Column(name = "category_id")
     private Long category_id;
 
+    @Column(name = "image_source", length = 255)
+    private String imageSource;
+
     @Column(name = "unit_of_measure", nullable = false, length = 50)
     private String unitOfMeasure;
 

@@ -43,6 +43,9 @@ public class Product {
     @Column(name = "brand", length = 100)
     private String brand;
 
+    @Column(name = "image_source", length = 255)
+    private String imageSource;
+
     @Column(name = "specification", columnDefinition = "TEXT")
     private String specification;
 
