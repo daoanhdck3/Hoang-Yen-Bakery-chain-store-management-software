@@ -93,6 +93,7 @@ public class AuthServiceImpl implements AuthService {
         return new AuthResponse(accessToken, refreshTokenStr);
     }
 
+    @Transactional
     @Override
     public void register(RegisterRequest request) {
         if (userRepository.findByUsername(request.getUsername()).isPresent()) {
@@ -105,6 +106,9 @@ public class AuthServiceImpl implements AuthService {
         user.setEmail(request.getEmail());
 
         userRepository.save(user);
+
+        //tạo các dữ liệu liên quan đến ma trận phê duyệt
+        
     }
 
     @Override

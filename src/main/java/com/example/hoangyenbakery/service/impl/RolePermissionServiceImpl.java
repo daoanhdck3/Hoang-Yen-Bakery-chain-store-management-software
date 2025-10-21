@@ -1,8 +1,8 @@
 package com.example.hoangyenbakery.service.impl;
 
 import com.example.hoangyenbakery.entity.*;
-import com.example.hoangyenbakery.entity.PermissionAction;
-import com.example.hoangyenbakery.entity.PermissionName;
+import com.example.hoangyenbakery.entity.enums.PermissionAction;
+import com.example.hoangyenbakery.entity.enums.PermissionName;
 import com.example.hoangyenbakery.entity.dto.request.PermissionUpdateDTOSub;
 import com.example.hoangyenbakery.entity.dto.request.UpdatePermissionDTO;
 import com.example.hoangyenbakery.exception.NoPermissionException;

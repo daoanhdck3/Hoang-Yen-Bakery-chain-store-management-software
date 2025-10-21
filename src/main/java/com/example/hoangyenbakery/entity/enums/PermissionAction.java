@@ -1,4 +1,4 @@
-package com.example.hoangyenbakery.entity;
+package com.example.hoangyenbakery.entity.enums;
 
 public enum PermissionAction {
     READ(1),    // 2^0

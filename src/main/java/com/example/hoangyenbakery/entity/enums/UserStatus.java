@@ -1,4 +1,4 @@
-package com.example.hoangyenbakery.entity;
+package com.example.hoangyenbakery.entity.enums;
 
 public enum UserStatus {
     ACTIVE,
