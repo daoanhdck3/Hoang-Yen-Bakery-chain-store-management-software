@@ -1,11 +1,16 @@
 package com.example.hoangyenbakery.entity;
 
 import jakarta.persistence.*;
-import com.example.hoangyenbakery.entity.enums.UserStatus;
+import com.example.hoangyenbakery.entity.UserStatus;
+import lombok.Getter;
+import lombok.Setter;
+
 import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
 
+@Getter
+@Setter
 @Entity
 @Table(name = "users")
 public class User {

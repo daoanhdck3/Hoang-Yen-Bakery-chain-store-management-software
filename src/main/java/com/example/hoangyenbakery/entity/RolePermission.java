@@ -1,7 +1,11 @@
 package com.example.hoangyenbakery.entity;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
 
+@Getter
+@Setter
 @Entity
 @Table(name = "role_permissions")
 public class RolePermission {

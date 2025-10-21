@@ -2,9 +2,13 @@ package com.example.hoangyenbakery.entity;
 
 import jakarta.persistence.*;
 import lombok.Builder;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.time.LocalDateTime;
 
+@Getter
+@Setter
 @Entity
 @Table(name = "refresh_tokens")
 @Builder
