@@ -33,6 +33,6 @@ public class TestToken {
     public void createApproveRequest(@RequestHeader("Authorization") String authHeader){
         User user = userService.findByUsername(jwtService.extractUsername(authHeader.substring(7)));
         Applications applications = new Applications();
-        approveMatrixService.createRequest(applications,user.getId(), ModuleCode.POS);
+        approveMatrixService.createRequest(applications,authHeader, ModuleCode.POS);
     }
 }
