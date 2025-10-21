@@ -1,10 +1,14 @@
 package com.example.hoangyenbakery.entity;
 
 import jakarta.persistence.Embeddable;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.io.Serializable;
 import java.util.Objects;
 
+@Getter
+@Setter
 @Embeddable
 public class RolePermissionId implements Serializable {
     private Long roleId;
