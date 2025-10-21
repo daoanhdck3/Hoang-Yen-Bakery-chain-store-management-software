@@ -1,7 +1,7 @@
 package com.example.hoangyenbakery.entity;
 
 import jakarta.persistence.*;
-import com.example.hoangyenbakery.entity.UserStatus;
+import com.example.hoangyenbakery.entity.enums.UserStatus;
 import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;

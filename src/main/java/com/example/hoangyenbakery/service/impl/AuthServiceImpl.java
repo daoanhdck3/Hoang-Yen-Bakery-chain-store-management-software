@@ -21,6 +21,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseCookie;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
@@ -77,6 +78,7 @@ public class AuthServiceImpl implements AuthService {
         return new AuthResponse(accessToken, refreshTokenStr);
     }
 
+    @Transactional
     @Override
     public void register(RegisterRequest request) {
         if (userRepository.findByUsername(request.getUsername()).isPresent()) {
@@ -89,6 +91,9 @@ public class AuthServiceImpl implements AuthService {
         user.setEmail(request.getEmail());
 
         userRepository.save(user);
+
+        //tạo các dữ liệu liên quan đến ma trận phê duyệt
+        
     }
 
     @Override
