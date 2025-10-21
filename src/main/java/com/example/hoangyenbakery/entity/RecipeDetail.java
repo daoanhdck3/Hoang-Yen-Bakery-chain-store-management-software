@@ -3,6 +3,7 @@ package com.example.hoangyenbakery.entity;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
@@ -23,7 +24,7 @@ public class RecipeDetail {
     private Long materialId;
 
     @Column(name = "quantity_required", precision = 15, scale = 2, nullable = false)
-    private Double quantityRequired;
+    private BigDecimal quantityRequired;
 
     @Column(nullable = false, length = 50)
     private String unit;

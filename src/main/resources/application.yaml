@@ -6,9 +6,9 @@ spring:
     name: hoangyenbakery
 
   datasource:
-    url: jdbc:postgresql://52.64.76.238:5432/auth_db
-    username: auth_user
-    password: AuthPass123!
+    url: jdbc:postgresql://52.64.76.238:5432/production_db
+    username: production_user
+    password: ProductionPass123!
     driver-class-name: org.postgresql.Driver
 
   jpa:

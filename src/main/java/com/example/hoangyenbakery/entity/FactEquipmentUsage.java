@@ -2,6 +2,8 @@ package com.example.hoangyenbakery.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
@@ -28,7 +30,7 @@ public class FactEquipmentUsage {
     private Long employeeId;
 
     @Column(name = "usage_hours", precision = 10, scale = 2)
-    private Double usageHours;
+    private BigDecimal usageHours;
 
     @Column(name = "maintenance_flag")
     private Boolean maintenanceFlag = false;

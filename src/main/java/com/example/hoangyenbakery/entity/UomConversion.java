@@ -2,6 +2,8 @@ package com.example.hoangyenbakery.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
@@ -26,7 +28,7 @@ public class UomConversion {
     private String targetUom;
 
     @Column(name = "conversion_rate", precision = 18, scale = 6, nullable = false)
-    private Double conversionRate;
+    private BigDecimal conversionRate;
 
     @Column(name = "created_date")
     private LocalDateTime createdDate = LocalDateTime.now();

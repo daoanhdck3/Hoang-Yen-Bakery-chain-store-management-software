@@ -18,15 +18,15 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                         .build());
     }
 
-    @ExceptionHandler(Exception.class)
-    protected ResponseEntity<ErrorResponse> handleTestException(Exception ex) {
-        return ResponseEntity
-                .status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(ErrorResponse.builder()
-                        .code(ErrorCode.TEST_EX.getCode())
-                        .message(ErrorCode.TEST_EX.getMessage())
-                        .build());
-    }
+//    @ExceptionHandler(Exception.class)
+//    protected ResponseEntity<ErrorResponse> handleTestException(Exception ex) {
+//        return ResponseEntity
+//                .status(HttpStatus.INTERNAL_SERVER_ERROR)
+//                .body(ErrorResponse.builder()
+//                        .code(ErrorCode.TEST_EX.getCode())
+//                        .message(ErrorCode.TEST_EX.getMessage())
+//                        .build());
+//    }
 
     @ExceptionHandler(NoPermissionException.class)
     protected ResponseEntity<ErrorResponse> handleNoPermissionException(Exception ex) {
