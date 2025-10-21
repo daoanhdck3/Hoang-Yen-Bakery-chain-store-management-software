@@ -1,5 +1,6 @@
 package com.example.hoangyenbakery.controller;
 
+import com.example.hoangyenbakery.entity.dto.request.CreateNewAccDTO;
 import com.example.hoangyenbakery.entity.dto.request.LoginRequest;
 import com.example.hoangyenbakery.entity.dto.request.RegisterRequest;
 import com.example.hoangyenbakery.entity.dto.request.UpdatePermissionDTO;
@@ -58,5 +59,12 @@ public class AuthController {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body("Failed to update permissions");
         }
+    }
+
+    @PostMapping("/auth/create-new-acc")
+    public ResponseEntity<String> createNewAcc(@RequestBody CreateNewAccDTO createNewAccDTO
+            , @RequestHeader("Authorization") String authHeader) {
+        authService.createNewAcc(createNewAccDTO, authHeader);
+        return ResponseEntity.ok("New acc created successfully");
     }
 }

@@ -1,5 +1,6 @@
 package com.example.hoangyenbakery.service.impl;
 
+import com.example.hoangyenbakery.entity.Employee;
 import com.example.hoangyenbakery.entity.RefreshToken;
 import com.example.hoangyenbakery.entity.Roles;
 import com.example.hoangyenbakery.entity.User;
@@ -7,22 +8,31 @@ import com.example.hoangyenbakery.entity.dto.request.CreateNewAccDTO;
 import com.example.hoangyenbakery.entity.dto.request.LoginRequest;
 import com.example.hoangyenbakery.entity.dto.request.RegisterRequest;
 import com.example.hoangyenbakery.entity.dto.response.AuthResponse;
+import com.example.hoangyenbakery.exception.NoPermissionException;
+import com.example.hoangyenbakery.exception.NotFound;
+import com.example.hoangyenbakery.exception.RequestNullException;
 import com.example.hoangyenbakery.exception.ResourceExistException;
+import com.example.hoangyenbakery.repository.EmployeeRepository;
 import com.example.hoangyenbakery.repository.RefreshTokenRepository;
+import com.example.hoangyenbakery.repository.RoleRepository;
 import com.example.hoangyenbakery.repository.UserRepository;
 import com.example.hoangyenbakery.service.AuthService;
 import com.example.hoangyenbakery.service.RolePermissionService;
+import com.example.hoangyenbakery.utils.GeneralService;
 import com.example.hoangyenbakery.utils.jwt.JwtService;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import org.apache.coyote.BadRequestException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseCookie;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
 
@@ -36,6 +46,12 @@ public class AuthServiceImpl implements AuthService {
     private final RefreshTokenRepository refreshTokenRepository;
     @Autowired
     private RolePermissionService rolePermissionService;
+    @Autowired
+    private RoleRepository roleRepository;
+    @Autowired
+    private GeneralService generalService;
+    @Autowired
+    private EmployeeRepository employeeRepository;
 
     @Override
     public AuthResponse login(LoginRequest request, HttpServletResponse response) {
@@ -118,22 +134,66 @@ public class AuthServiceImpl implements AuthService {
         return jwtService.generateToken(refreshToken.getUser().getUsername(),roles.stream().findFirst().get().getName(),rolePermission);
     }
 
+    @Transactional
     @Override
-    public CreateNewAccDTO createNewAcc(CreateNewAccDTO createNewAccDTO) {
+    public void createNewAcc(CreateNewAccDTO createNewAccDTO,String token) {
+        User isAdmin = userRepository.findByUsername(jwtService.extractUsername(token.substring(7))).orElseThrow(() -> new NotFound("User not found"));
+        if (isAdmin.getRoles().stream().anyMatch(role -> role.getName().equals("ADMIN"))) {
+            User user = new User();
 
-        User user = new User();
+            if (createNewAccDTO.getUserName() != null) {
+                if (!userRepository.existsUserByUsername(createNewAccDTO.getUserName())) {
+                    user.setUsername(createNewAccDTO.getUserName());
+                } else throw new ResourceExistException("Username already exists");
+            } else throw new RequestNullException("Username is required");
 
-        if (createNewAccDTO.getUserName() != null) {
-            if (!userRepository.existsUserByUsername(createNewAccDTO.getUserName())) {
-                user.setUsername(createNewAccDTO.getUserName());
-            } else throw new ResourceExistException("Username already exists");
-        }
+            user.setPasswordHash(passwordEncoder.encode(createNewAccDTO.getPassword()));
 
-        user.setPasswordHash(passwordEncoder.encode(createNewAccDTO.getPassword()));
+            user.setEmail(createNewAccDTO.getEmail());
+            Roles role = roleRepository.findById(createNewAccDTO.getRoleId()).orElseThrow(() -> new RequestNullException("Role not found"));
+            user.getRoles().add(role);
 
-        user.setEmail(createNewAccDTO.getEmail());
+            userRepository.save(user);
 
+            String prefix = "POS";
+            switch (role.getName()) {
+                case "POSSTAFF":
+                    prefix = "POS";
+                    break;
+                case "BRANCHMANAGER":
+                    prefix = "POS";
+                    break;
+                case "PRODUCTIONSTAFF":
+                    prefix = "PO";
+                    break;
+                case "PRODUCTIONMANAGER":
+                    prefix = "PO";
+                    break;
+                case "WHSTAFFHQ":
+                    prefix = "WH";
+                    break;
+                case "WHMANAGERHQ":
+                    prefix = "WH";
+                    break;
+                case "WHMANAGER":
+                    prefix = "POS";
+                    break;
 
-        return null;
+            }
+            //tạo employee
+            Employee employee = Employee.builder()
+                    .employeeCode(generalService.generateEmployeeCode(prefix))
+                    .fullName(createNewAccDTO.getFullName())
+                    .position(role.getDescription())
+                    .department(role.getDescription())
+                    .startDate(LocalDate.now())
+                    .endDate(createNewAccDTO.getEndDate())
+                    .isCurrent(true)
+                    .createdDate(LocalDateTime.now())
+                    .createdBy(isAdmin.getUsername())
+                    .userId(user.getId())
+                    .build();
+            employeeRepository.save(employee);
+        } else throw new NoPermissionException("No permission for createNewAcc (you are not admin)");
     }
 }
