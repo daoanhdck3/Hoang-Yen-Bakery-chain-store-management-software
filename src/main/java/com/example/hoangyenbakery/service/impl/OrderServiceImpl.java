@@ -54,14 +54,12 @@ public class OrderServiceImpl implements OrderService {
         if (existingDetailOpt.isPresent()) {
             detail = existingDetailOpt.get();
             detail.setQuantity(detail.getQuantity().add(request.getQuantity()));
-            detail.setSubtotal(detail.getUnitPrice().multiply(detail.getQuantity()));
         } else {
             detail = new OrderDetail();
             detail.setOrderId(order.getOrderId());
             detail.setProductId(request.getProductId());
             detail.setQuantity(request.getQuantity());
             detail.setUnitPrice(product.getPrice());
-            detail.setSubtotal(product.getPrice().multiply(request.getQuantity()));
         }
         orderDetailRepository.save(detail);
 
