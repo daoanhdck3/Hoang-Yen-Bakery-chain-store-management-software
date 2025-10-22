@@ -14,4 +14,6 @@ import java.util.Optional;
 public interface RolePermissionRepository extends JpaRepository<RolePermission, RolePermissionId> {
     Optional<RolePermission> findRolePermissionByPermissionAndRole(Permissions permission, Roles role);
     List<RolePermission> findRolePermissionByRole(Roles role);
+
+    List<RolePermission> findByRole_Id(Long roleId);
 }

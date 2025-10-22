@@ -62,9 +62,8 @@ public class AuthController {
     }
 
     @PostMapping("/auth/create-new-acc")
-    public ResponseEntity<String> createNewAcc(@RequestBody CreateNewAccDTO createNewAccDTO
-            , @RequestHeader("Authorization") String authHeader) {
-        authService.createNewAcc(createNewAccDTO, authHeader);
+    public ResponseEntity<String> createNewAcc(@RequestBody CreateNewAccDTO createNewAccDTO) {
+        authService.createNewAcc(createNewAccDTO);
         return ResponseEntity.ok("New acc created successfully");
     }
 }
