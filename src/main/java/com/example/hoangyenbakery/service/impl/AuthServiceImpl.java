@@ -1,9 +1,6 @@
 package com.example.hoangyenbakery.service.impl;
 
-import com.example.hoangyenbakery.entity.Employee;
-import com.example.hoangyenbakery.entity.RefreshToken;
-import com.example.hoangyenbakery.entity.Roles;
-import com.example.hoangyenbakery.entity.User;
+import com.example.hoangyenbakery.entity.*;
 import com.example.hoangyenbakery.entity.dto.request.CreateNewAccDTO;
 import com.example.hoangyenbakery.entity.dto.request.LoginRequest;
 import com.example.hoangyenbakery.entity.dto.request.RegisterRequest;
@@ -12,10 +9,7 @@ import com.example.hoangyenbakery.exception.NoPermissionException;
 import com.example.hoangyenbakery.exception.NotFound;
 import com.example.hoangyenbakery.exception.RequestNullException;
 import com.example.hoangyenbakery.exception.ResourceExistException;
-import com.example.hoangyenbakery.repository.EmployeeRepository;
-import com.example.hoangyenbakery.repository.RefreshTokenRepository;
-import com.example.hoangyenbakery.repository.RoleRepository;
-import com.example.hoangyenbakery.repository.UserRepository;
+import com.example.hoangyenbakery.repository.*;
 import com.example.hoangyenbakery.service.AuthService;
 import com.example.hoangyenbakery.service.RolePermissionService;
 import com.example.hoangyenbakery.utils.GeneralService;
@@ -52,6 +46,8 @@ public class AuthServiceImpl implements AuthService {
     private GeneralService generalService;
     @Autowired
     private EmployeeRepository employeeRepository;
+    @Autowired
+    private ApprovalMatrixRepository aMatrixRepository;
 
     @Override
     public AuthResponse login(LoginRequest request, HttpServletResponse response) {
@@ -156,27 +152,37 @@ public class AuthServiceImpl implements AuthService {
             userRepository.save(user);
 
             String prefix = "POS";
+            boolean canApprove = false;
+            Long moduleId = null;
             switch (role.getName()) {
                 case "POSSTAFF":
                     prefix = "POS";
                     break;
                 case "BRANCHMANAGER":
                     prefix = "POS";
+                    canApprove = true;
+                    moduleId = 1L;
                     break;
                 case "PRODUCTIONSTAFF":
                     prefix = "PO";
                     break;
                 case "PRODUCTIONMANAGER":
                     prefix = "PO";
+                    canApprove = true;
+                    moduleId = 2L;
                     break;
                 case "WHSTAFFHQ":
                     prefix = "WH";
                     break;
                 case "WHMANAGERHQ":
                     prefix = "WH";
+                    canApprove = true;
+                    moduleId = 3L;
                     break;
                 case "WHMANAGER":
                     prefix = "POS";
+                    canApprove = true;
+                    moduleId = 1L;
                     break;
 
             }
@@ -194,6 +200,20 @@ public class AuthServiceImpl implements AuthService {
                     .userId(user.getId())
                     .build();
             employeeRepository.save(employee);
+
+            //tạo ma trận phê duyêt cho tài khoản mới
+            if(canApprove && moduleId != null) {
+                ApprovalMatrix approvalMatrix = ApprovalMatrix.builder()
+                        .moduleId(moduleId)
+                        .levelId(moduleId)//levelId hiện đang config trong db giống với moduleId
+                        .userId(user.getId())
+                        .canApprove(canApprove)
+                        .canView(canApprove)
+                        .build();
+
+                aMatrixRepository.save(approvalMatrix);
+            }
+
         } else throw new NoPermissionException("No permission for createNewAcc (you are not admin)");
     }
 }
