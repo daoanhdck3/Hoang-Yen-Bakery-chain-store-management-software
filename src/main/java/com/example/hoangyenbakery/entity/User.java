@@ -1,7 +1,7 @@
 package com.example.hoangyenbakery.entity;
 
 import jakarta.persistence.*;
-import com.example.hoangyenbakery.entity.UserStatus;
+import com.example.hoangyenbakery.entity.enums.UserStatus;
 import lombok.Getter;
 import lombok.Setter;
 
