@@ -16,7 +16,7 @@
     public class SecurityConfig {
 
         private final JwtAuthenticationFilter jwtAuthenticationFilter;
-        private final PermissionFilter permissionFilter;
+//        private final PermissionFilter permissionFilter;
 
         @Bean
         public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
