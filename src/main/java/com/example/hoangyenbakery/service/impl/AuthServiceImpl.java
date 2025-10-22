@@ -136,8 +136,8 @@ public class AuthServiceImpl implements AuthService {
 
     @Transactional
     @Override
-    public void createNewAcc(CreateNewAccDTO createNewAccDTO,String token) {
-        User isAdmin = userRepository.findByUsername(jwtService.extractUsername(token.substring(7))).orElseThrow(() -> new NotFound("User not found"));
+    public void createNewAcc(CreateNewAccDTO createNewAccDTO) {
+        User isAdmin = generalService.getCurrentUser();
         if (isAdmin.getRoles().stream().anyMatch(role -> role.getName().equals("ADMIN"))) {
             User user = new User();
 

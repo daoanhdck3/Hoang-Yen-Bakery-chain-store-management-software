@@ -16,6 +16,7 @@
     public class SecurityConfig {
 
         private final JwtAuthenticationFilter jwtAuthenticationFilter;
+        private final PermissionFilter permissionFilter;
 
         @Bean
         public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
@@ -27,6 +28,7 @@
                             .anyRequest().authenticated()
                     )
                     .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
+//                    .addFilterAfter(permissionFilter, JwtAuthenticationFilter.class)
                     .formLogin(form -> form.disable())
                     .httpBasic( basic -> basic.disable());
 
