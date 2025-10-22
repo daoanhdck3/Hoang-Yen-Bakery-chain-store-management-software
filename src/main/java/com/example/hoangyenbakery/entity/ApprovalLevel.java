@@ -3,8 +3,6 @@ package com.example.hoangyenbakery.entity;
 import jakarta.persistence.*;
 import lombok.*;
 
-@Getter
-@Setter
 @Entity
 @Table(name = "approval_levels")
 @Data
