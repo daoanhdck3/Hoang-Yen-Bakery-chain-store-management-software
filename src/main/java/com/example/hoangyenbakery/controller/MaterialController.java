@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Optional;
 
 @RestController
-@RequestMapping("/api/materials")
+@RequestMapping("/materials")
 public class MaterialController {
 
     @Autowired
@@ -57,10 +57,10 @@ public class MaterialController {
     }
 
     // Tìm nguyên liệu theo danh mục
-    @GetMapping("/category/{categoryId}")
-    public List<Material> getMaterialsByCategory(@PathVariable Long categoryId) {
-        return materialService.getMaterialsByCategory(categoryId);
-    }
+//    @GetMapping("/category/{categoryId}")
+//    public List<Material> getMaterialsByCategory(@PathVariable Long categoryId) {
+//        return materialService.getMaterialsByCategory(categoryId);
+//    }
 
     // Tìm nguyên liệu theo trạng thái
     @GetMapping("/status/{status}")

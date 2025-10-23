@@ -14,8 +14,8 @@ public interface MaterialRepository extends JpaRepository<Material, Long> {
     // Tìm nguyên liệu theo tên
     List<Material> findByMaterialNameContainingIgnoreCase(String materialName);
 
-    // Tìm nguyên liệu theo danh mục
-    List<Material> findByCategory_id(Long categoryId);
+//    // Tìm nguyên liệu theo danh mục
+//    List<Material> findByCategory_id(Long categoryId);
 
     // Tìm nguyên liệu theo trạng thái
     List<Material> findByStatus(String status);

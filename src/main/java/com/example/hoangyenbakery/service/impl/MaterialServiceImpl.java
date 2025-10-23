@@ -62,10 +62,10 @@ public class MaterialServiceImpl implements MaterialService {
         return materialRepository.findByMaterialNameContainingIgnoreCase(name);
     }
 
-    @Override
-    public List<Material> getMaterialsByCategory(Long categoryId) {
-        return materialRepository.findByCategory_id(categoryId);
-    }
+//    @Override
+//    public List<Material> getMaterialsByCategory(Long categoryId) {
+//        return materialRepository.findByCategory_id(categoryId);
+//    }
 
     @Override
     public List<Material> getMaterialsByStatus(String status) {

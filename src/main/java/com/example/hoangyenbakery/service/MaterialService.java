@@ -21,7 +21,7 @@ public interface MaterialService {
 
     List<Material> searchMaterialsByName(String name);
 
-    List<Material> getMaterialsByCategory(Long categoryId);
+//    List<Material> getMaterialsByCategory(Long categoryId);
 
     List<Material> getMaterialsByStatus(String status);
 
