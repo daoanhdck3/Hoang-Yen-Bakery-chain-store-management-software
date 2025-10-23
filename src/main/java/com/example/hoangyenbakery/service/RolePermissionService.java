@@ -1,7 +1,7 @@
 package com.example.hoangyenbakery.service;
 
 
-import com.example.hoangyenbakery.entity.PermissionAction;
+import com.example.hoangyenbakery.entity.enums.PermissionAction;
 import com.example.hoangyenbakery.entity.Permissions;
 import com.example.hoangyenbakery.entity.RolePermission;
 import com.example.hoangyenbakery.entity.Roles;

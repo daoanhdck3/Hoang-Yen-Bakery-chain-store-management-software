@@ -1,10 +1,16 @@
 package com.example.hoangyenbakery.entity.dto.request;
 
+import java.time.LocalDate;
+
 public class CreateNewAccDTO {
     private String userName;
     private String password;
     private String displayName;
+    private String fullName;
     private String email;
+    private Long roleId;
+    private LocalDate startDate;
+    private LocalDate endDate;
 
     public String getUserName() {
         return userName;
@@ -24,10 +30,35 @@ public class CreateNewAccDTO {
     public void setDisplayName(String displayName) {
         this.displayName = displayName;
     }
+    public String getFullName() {
+        return fullName;
+    }
+    public void setFullName(String fullName) {
+        this.fullName = fullName;
+    }
     public String getEmail() {
         return email;
     }
     public void setEmail(String email) {
         this.email = email;
     }
+    public Long getRoleId() {
+        return roleId;
+    }
+    public void setRoleId(Long roleId) {
+        this.roleId = roleId;
+    }
+    public LocalDate getStartDate() {
+        return startDate;
+    }
+    public void setStartDate(LocalDate startDate) {
+        this.startDate = startDate;
+    }
+    public LocalDate getEndDate() {
+        return endDate;
+    }
+    public void setEndDate(LocalDate endDate) {
+        this.endDate = endDate;
+    }
+
 }

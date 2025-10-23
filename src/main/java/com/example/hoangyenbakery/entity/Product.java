@@ -3,6 +3,7 @@ package com.example.hoangyenbakery.entity;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
@@ -37,8 +38,8 @@ public class Product {
     @Column(name = "uom_default", length = 20)
     private String uomDefault;
 
-    @Column(name = "category", length = 100)
-    private String category;
+    @Column(name = "price")
+    private BigDecimal price;
 
     @Column(name = "brand", length = 100)
     private String brand;

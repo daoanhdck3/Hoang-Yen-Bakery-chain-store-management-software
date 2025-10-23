@@ -32,7 +32,7 @@ public class OrderDetail {
     @Column(name = "unit_price", precision = 15, scale = 2, nullable = false)
     private BigDecimal unitPrice;
 
-    @Column(name = "subtotal", precision = 15, scale = 2)
+    @Column(name = "subtotal", precision = 15, scale = 2, insertable = false, updatable = false)
     private BigDecimal subtotal;
 
     @Column(name = "promotion_id")
