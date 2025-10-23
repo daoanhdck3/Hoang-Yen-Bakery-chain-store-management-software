@@ -4,6 +4,7 @@ import com.example.hoangyenbakery.entity.Order;
 import com.example.hoangyenbakery.entity.OrderDetail;
 import com.example.hoangyenbakery.entity.Product;
 import com.example.hoangyenbakery.entity.dto.request.AddToCartRequest;
+import com.example.hoangyenbakery.entity.dto.request.ProductCartRequest;
 import com.example.hoangyenbakery.entity.dto.response.AddToCartResponse;
 import com.example.hoangyenbakery.entity.dto.response.CartItemResponse;
 import com.example.hoangyenbakery.entity.dto.response.CartResponse;
@@ -33,47 +34,59 @@ public class OrderServiceImpl implements OrderService {
     @Override
     @Transactional
     public AddToCartResponse addToCart(AddToCartRequest request) {
-        Product product = productRepository.findById(request.getProductId())
-                .orElseThrow(() -> new RuntimeException("Product not found"));
-
-        Order order = orderRepository.findByCustomerIdAndStatusAndIsDeletedFalse(
-                request.getCustomerId(), "PENDING"
-        ).orElseGet(() -> {
-            Order newOrder = new Order();
-            newOrder.setCustomerId(request.getCustomerId());
-            newOrder.setStatus("PENDING");
-            newOrder.setTotalAmount(BigDecimal.ZERO);
-            newOrder.setNetAmount(BigDecimal.ZERO);
-            return orderRepository.save(newOrder);
-        });
-
-        Optional<OrderDetail> existingDetailOpt = orderDetailRepository
-                .findByOrderIdAndProductIdAndIsDeletedFalse(order.getOrderId(), request.getProductId());
-
-        OrderDetail detail;
-        if (existingDetailOpt.isPresent()) {
-            detail = existingDetailOpt.get();
-            detail.setQuantity(detail.getQuantity().add(request.getQuantity()));
-        } else {
-            detail = new OrderDetail();
-            detail.setOrderId(order.getOrderId());
-            detail.setProductId(request.getProductId());
-            detail.setQuantity(request.getQuantity());
-            detail.setUnitPrice(product.getPrice());
+        if (request == null || request.getDetail() == null || request.getDetail().isEmpty()) {
+            throw new IllegalArgumentException("Cart items cannot be empty");
         }
-        orderDetailRepository.save(detail);
+
+        Long customerId = request.getCustomerId();
+
+        Order order = orderRepository.findByCustomerIdAndStatusAndIsDeletedFalse(customerId, "PENDING")
+                .orElseGet(() -> {
+                    Order newOrder = new Order();
+                    newOrder.setCustomerId(customerId);
+                    newOrder.setStatus("PENDING");
+                    newOrder.setTotalAmount(BigDecimal.ZERO);
+                    newOrder.setNetAmount(BigDecimal.ZERO);
+                    return orderRepository.save(newOrder);
+                });
+
+        for (ProductCartRequest item : request.getDetail()) {
+            Product product = productRepository.findById(item.getProductId())
+                    .orElseThrow(() -> new RuntimeException("Product not found: " + item.getProductId()));
+
+            Optional<OrderDetail> existingDetailOpt = orderDetailRepository
+                    .findByOrderIdAndProductIdAndIsDeletedFalse(order.getOrderId(), item.getProductId());
+
+            OrderDetail detail;
+            if (existingDetailOpt.isPresent()) {
+                detail = existingDetailOpt.get();
+                detail.setQuantity(detail.getQuantity().add(item.getQuantity()));
+            } else {
+                detail = new OrderDetail();
+                detail.setOrderId(order.getOrderId());
+                detail.setProductId(item.getProductId());
+                detail.setQuantity(item.getQuantity());
+                detail.setUnitPrice(product.getPrice());
+            }
+
+            orderDetailRepository.save(detail);
+        }
 
         BigDecimal total = orderDetailRepository.calculateTotalAmount(order.getOrderId());
         order.setTotalAmount(total);
-        order.setNetAmount(total.subtract(order.getDiscountAmount() != null ? order.getDiscountAmount() : BigDecimal.ZERO));
+        order.setNetAmount(total.subtract(
+                order.getDiscountAmount() != null ? order.getDiscountAmount() : BigDecimal.ZERO
+        ));
         order.setUpdatedAt(LocalDateTime.now());
         orderRepository.save(order);
 
         AddToCartResponse response = new AddToCartResponse();
         response.setOrderId(order.getOrderId());
-        response.setMessage("Product added to cart successfully");
+        response.setMessage("Products added to cart successfully");
         return response;
     }
+
+
 
     @Transactional
     public CartResponse showCart(Long customerId) {

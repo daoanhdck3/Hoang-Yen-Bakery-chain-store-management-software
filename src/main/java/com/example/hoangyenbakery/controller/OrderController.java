@@ -8,6 +8,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/pos/cart")
 @RequiredArgsConstructor
@@ -16,7 +18,7 @@ public class OrderController {
     private final OrderService orderService;
 
     @PostMapping("/add")
-    public ResponseEntity<AddToCartResponse> addToCart(@RequestBody AddToCartRequest request) {
+    public ResponseEntity<AddToCartResponse> addToCart(@RequestBody AddToCartRequest  request) {
         AddToCartResponse response = orderService.addToCart(request);
         return ResponseEntity.ok(response);
     }
