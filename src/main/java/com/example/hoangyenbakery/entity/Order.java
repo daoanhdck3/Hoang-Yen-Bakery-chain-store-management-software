@@ -32,6 +32,9 @@ public class Order {
     @Column(name = "promotion_id")
     private Long promotionId;
 
+    @Column(name = "branch_id")
+    private Long branchId;
+
     @Column(name = "total_amount", precision = 18, scale = 2)
     private BigDecimal totalAmount;
 
