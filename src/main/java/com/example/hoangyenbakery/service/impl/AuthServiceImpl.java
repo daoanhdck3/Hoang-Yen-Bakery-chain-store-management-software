@@ -5,6 +5,7 @@ import com.example.hoangyenbakery.entity.dto.request.CreateNewAccDTO;
 import com.example.hoangyenbakery.entity.dto.request.LoginRequest;
 import com.example.hoangyenbakery.entity.dto.request.RegisterRequest;
 import com.example.hoangyenbakery.entity.dto.response.AuthResponse;
+import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import com.example.hoangyenbakery.exception.NoPermissionException;
 import com.example.hoangyenbakery.exception.NotFound;
 import com.example.hoangyenbakery.exception.RequestNullException;
@@ -50,7 +51,7 @@ public class AuthServiceImpl implements AuthService {
     private ApprovalMatrixRepository aMatrixRepository;
 
     @Override
-    public AuthResponse login(LoginRequest request, HttpServletResponse response) {
+    public ServiceResult<AuthResponse> login(LoginRequest request, HttpServletResponse response) {
         Map<String,Integer> rolePermission = new HashMap<>();
         User user = userRepository.findByUsername(request.getUsername())
                 .orElseThrow(() -> new RuntimeException("User not found"));
@@ -86,7 +87,10 @@ public class AuthServiceImpl implements AuthService {
                 .build();
         response.addHeader("Set-Cookie", cookie.toString());
 
-        return new AuthResponse(accessToken, refreshTokenStr);
+        AuthResponse authResponse = new AuthResponse();
+        authResponse.setAccessToken(accessToken);
+        authResponse.setRefreshToken(refreshTokenStr);
+        return ServiceResult.success(authResponse, "Login successful");
     }
 
     @Transactional
