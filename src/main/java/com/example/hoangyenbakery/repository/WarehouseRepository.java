@@ -14,4 +14,6 @@ public interface WarehouseRepository extends JpaRepository<Warehouse, Long> {
     List<Warehouse> findByWarehouseId(Long warehouseId);
 
     Warehouse findByBranchId(Long branchId);
+
+    Boolean existsByProductIdAndBranchIdAndIsDeletedFalse(Long productId, Long branchId);
 }
