@@ -49,10 +49,6 @@ public class RolePermissionServiceImpl implements RolePermissionService {
         Roles role = roleService.findByName(updatePermissionDTO.getRoleName()).orElse(null);
         if (role == null) return false;
 
-        if (!checkRolePermissions(token, PermissionAction.UPDATE, PermissionName.PERMISSION.toString())) {
-            throw new com.example.hoangyenbakery.exception.NoPermissionException("No Permission Found");
-        }
-
         // Lấy danh sách tên permission từ DTO
         List<String> permissionNames = updatePermissionDTO.getPermissionUpdateDTOSub()
                 .stream()
