@@ -4,7 +4,9 @@ import com.example.hoangyenbakery.entity.dto.request.CreateNewAccDTO;
 import com.example.hoangyenbakery.entity.dto.request.LoginRequest;
 import com.example.hoangyenbakery.entity.dto.request.RegisterRequest;
 import com.example.hoangyenbakery.entity.dto.request.UpdatePermissionDTO;
+import com.example.hoangyenbakery.entity.dto.response.ApiResponse;
 import com.example.hoangyenbakery.entity.dto.response.AuthResponse;
+import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import com.example.hoangyenbakery.service.AuthService;
 import com.example.hoangyenbakery.service.RolePermissionService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -25,8 +27,12 @@ public class AuthController {
     private RolePermissionService rolePermissionService;
 
     @PostMapping("/login")
-    public ResponseEntity<AuthResponse> login(@RequestBody LoginRequest request, HttpServletResponse response) {
-        return ResponseEntity.ok(authService.login(request,response));
+    public ResponseEntity<ApiResponse<AuthResponse>> login(@RequestBody LoginRequest request, HttpServletResponse response) {
+        ServiceResult<AuthResponse> result = authService.login(request, response);
+
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(ApiResponse.success(result.getData(), result.getMessage()));
     }
 
     @PostMapping("/register")
