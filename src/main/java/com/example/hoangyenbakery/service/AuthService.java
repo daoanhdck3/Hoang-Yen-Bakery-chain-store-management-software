@@ -12,5 +12,5 @@ public interface AuthService {
     ServiceResult<AuthResponse> login(LoginRequest request, HttpServletResponse response);
     void register(RegisterRequest request);
     String refreshToken(HttpServletRequest request);
-    void createNewAcc(CreateNewAccDTO createNewAccDTO);
+
 }
