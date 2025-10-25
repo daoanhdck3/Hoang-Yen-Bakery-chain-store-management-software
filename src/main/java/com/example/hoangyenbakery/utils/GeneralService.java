@@ -1,7 +1,10 @@
 package com.example.hoangyenbakery.utils;
 
+import com.example.hoangyenbakery.entity.UomConversion;
 import com.example.hoangyenbakery.entity.User;
+import com.example.hoangyenbakery.entity.enums.UOM;
 import com.example.hoangyenbakery.exception.NotFound;
+import com.example.hoangyenbakery.repository.UomConversionRepository;
 import com.example.hoangyenbakery.repository.UserRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
@@ -11,12 +14,16 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+
 @Service
 public class GeneralService {
     @PersistenceContext
     private EntityManager entityManager;
     @Autowired
     private UserRepository userRepository;
+    @Autowired
+    private UomConversionRepository uomConversionRepository;
 
     public String generateEmployeeCode(String prefix) {
         String sequenceName = switch (prefix.toUpperCase()) {
@@ -38,5 +45,9 @@ public class GeneralService {
         UserDetails user = (UserDetails) auth.getPrincipal();
 
         return userRepository.findByUsername(user.getUsername()).orElseThrow(() -> new NotFound("Get User from token is invalid"));
+    }
+    public BigDecimal convertUom(UOM base, UOM target, BigDecimal baseConvert) {
+        UomConversion rate = uomConversionRepository.findByBaseUomAndTargetUom(base.toString(),target.toString());
+        return baseConvert.multiply(rate.getConversionRate());
     }
 }

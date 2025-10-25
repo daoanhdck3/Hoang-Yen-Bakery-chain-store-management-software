@@ -4,7 +4,7 @@ import com.example.hoangyenbakery.entity.Applications;
 import com.example.hoangyenbakery.entity.enums.ModuleCode;
 
 public interface ApproveMatrixService {
-    void createRequest(Applications applications, String token, ModuleCode moduleCode);
-    void approveRequest(Long requestId, String token, String comment);
-    void rejectRequest(Long requestId, String token, String comment);
+    void createRequest(Applications applications, ModuleCode moduleCode);
+    void approveRequest(Long requestId, String comment);
+    void rejectRequest(Long requestId, String comment);
 }
