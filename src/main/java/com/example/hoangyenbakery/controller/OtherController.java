@@ -4,6 +4,7 @@ import com.example.hoangyenbakery.entity.RolePermission;
 import com.example.hoangyenbakery.entity.UomConversion;
 import com.example.hoangyenbakery.entity.dto.request.CreateNewAccDTO;
 import com.example.hoangyenbakery.entity.dto.request.UpdatePermissionDTO;
+import com.example.hoangyenbakery.entity.dto.request.other.UpdateMinOfStockForProductReq;
 import com.example.hoangyenbakery.entity.dto.request.other.UpdateUom;
 import com.example.hoangyenbakery.entity.dto.response.ApiResponse;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
@@ -19,7 +20,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/admin")
 @PreAuthorize("hasRole('ADMIN')")
-public class OtherServiceController {
+public class OtherController {
     @Autowired
     private OtherService otherService;
     @Autowired
@@ -43,7 +44,6 @@ public class OtherServiceController {
                 ApiResponse.success(result.getData(), result.getMessage())
         );
     }
-    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/permission")
     public ResponseEntity<ApiResponse<List<RolePermission>>> updateRolePermissionsMask(
             @RequestBody UpdatePermissionDTO updatePermissionDTO) {
@@ -53,10 +53,15 @@ public class OtherServiceController {
         return ResponseEntity.ok(ApiResponse.success(result.getData(), result.getMessage()));
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/auth/create-new-acc")
     public ResponseEntity<ApiResponse<CreateNewAccDTO>> createNewAcc(@RequestBody CreateNewAccDTO createNewAccDTO) {
         ServiceResult<CreateNewAccDTO> result = otherService.createNewAcc(createNewAccDTO);
         return ResponseEntity.ok(ApiResponse.created(result.getData(),result.getMessage()));
+    }
+
+    @PutMapping("/min-of-stock-product")
+    public ResponseEntity<ApiResponse<UpdateMinOfStockForProductReq>> updateMinOfStockProduct(@RequestBody UpdateMinOfStockForProductReq updateMinOfStockForProductReq) {
+        ServiceResult<UpdateMinOfStockForProductReq> result = otherService.updateMinOfStockForProduct(updateMinOfStockForProductReq);
+        return ResponseEntity.ok(ApiResponse.success(result.getData(), result.getMessage()));
     }
 }
