@@ -1,11 +1,13 @@
 package com.example.hoangyenbakery.service.impl;
 
 import com.example.hoangyenbakery.entity.*;
+import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import com.example.hoangyenbakery.entity.enums.PermissionAction;
 import com.example.hoangyenbakery.entity.enums.PermissionName;
 import com.example.hoangyenbakery.entity.dto.request.PermissionUpdateDTOSub;
 import com.example.hoangyenbakery.entity.dto.request.UpdatePermissionDTO;
 import com.example.hoangyenbakery.exception.NoPermissionException;
+import com.example.hoangyenbakery.exception.NotFound;
 import com.example.hoangyenbakery.repository.RolePermissionRepository;
 import com.example.hoangyenbakery.service.PermissionService;
 import com.example.hoangyenbakery.service.RolePermissionService;
@@ -44,14 +46,10 @@ public class RolePermissionServiceImpl implements RolePermissionService {
     }
 
     @Override
-    public boolean updateRolePermissionsMask(UpdatePermissionDTO updatePermissionDTO, String token) {
+    public ServiceResult<List<RolePermission>> updateRolePermissionsMask(UpdatePermissionDTO updatePermissionDTO) {
 
         Roles role = roleService.findByName(updatePermissionDTO.getRoleName()).orElse(null);
-        if (role == null) return false;
-
-        if (!checkRolePermissions(token, PermissionAction.UPDATE, PermissionName.PERMISSION.toString())) {
-            throw new com.example.hoangyenbakery.exception.NoPermissionException("No Permission Found");
-        }
+        if (role == null) throw new NotFound("Role Not Found");
 
         // Lấy danh sách tên permission từ DTO
         List<String> permissionNames = updatePermissionDTO.getPermissionUpdateDTOSub()
@@ -81,10 +79,9 @@ public class RolePermissionServiceImpl implements RolePermissionService {
 
         if (!updatedRolePermissions.isEmpty()) {
             rolePermissionRepository.saveAll(updatedRolePermissions);
-            return true;
+            return ServiceResult.success(updatedRolePermissions,"Update Permission successfull");
         }
-
-        return false;
+        throw new NoPermissionException("Permission Not Found");
     }
 
     @Override

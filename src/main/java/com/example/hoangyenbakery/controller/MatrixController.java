@@ -21,7 +21,7 @@ public class MatrixController {
     @PostMapping
     public ResponseEntity<String> createApprovalRequest(@RequestBody ApprovalRequestDetail approvalRequestDetail
             ,@RequestHeader("Authorization") String authHeader,Applications applications) {
-        approveMatrixService.createRequest(applications,authHeader, ModuleCode.POS);
+        approveMatrixService.createRequest(applications, ModuleCode.POS);
         return ResponseEntity.ok().body("Approval request created");
     }
 
@@ -31,7 +31,7 @@ public class MatrixController {
             @PathVariable Long requestId,
             @RequestParam(required = false) String comment) {
 
-        approveMatrixService.approveRequest(requestId, authHeader, comment);
+        approveMatrixService.approveRequest(requestId, comment);
         return ResponseEntity.ok("Approval request approved");
     }
 
@@ -41,7 +41,7 @@ public class MatrixController {
             @PathVariable Long requestId,
             @RequestParam(required = false) String comment) {
 
-        approveMatrixService.rejectRequest(requestId, authHeader, comment);
+        approveMatrixService.rejectRequest(requestId, comment);
         return ResponseEntity.ok("Approval request approved");
     }
 

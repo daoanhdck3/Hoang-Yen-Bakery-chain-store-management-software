@@ -7,6 +7,7 @@ import com.example.hoangyenbakery.entity.enums.ModuleCode;
 import com.example.hoangyenbakery.exception.NotFound;
 import com.example.hoangyenbakery.repository.*;
 import com.example.hoangyenbakery.service.UserService;
+import com.example.hoangyenbakery.utils.GeneralService;
 import com.example.hoangyenbakery.utils.jwt.JwtService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -31,11 +32,13 @@ public class ApproveMatrixServiceImpl implements ApproveMatrixService {
     private JwtService jwtService;
     @Autowired
     private UserService userService;
+    @Autowired
+    private GeneralService generalService;
 
     @Transactional
     @Override
-    public void createRequest(Applications applications, String token, ModuleCode moduleCode) {
-        Long userId = userService.findByUsername(jwtService.extractUsername(token.substring(7))).getId();
+    public void createRequest(Applications applications, ModuleCode moduleCode) {
+        Long userId = generalService.getCurrentUser().getId();
         applicationsRepository.save(applications);
 
         ApprovalRequest approvalRequest = ApprovalRequest.builder()
@@ -72,8 +75,8 @@ public class ApproveMatrixServiceImpl implements ApproveMatrixService {
 
     @Transactional
     @Override
-    public void approveRequest(Long requestId, String token, String comment) {
-        Long approverId = userService.findByUsername(jwtService.extractUsername(token.substring(7))).getId();
+    public void approveRequest(Long requestId, String comment) {
+        Long approverId = generalService.getCurrentUser().getId();
         ApprovalRequestDetail detail = approvalRequestDetailRepository
                 .findByRequestIdAndApproverIdAndActionIsNull(requestId, approverId)
                 .orElseThrow(() -> new NotFound("Không tìm thấy yêu cầu cần duyệt cho user này!"));
@@ -101,8 +104,8 @@ public class ApproveMatrixServiceImpl implements ApproveMatrixService {
 
     @Override
     @Transactional
-    public void rejectRequest(Long requestId, String token, String comment) {
-        Long approverId = userService.findByUsername(jwtService.extractUsername(token.substring(7))).getId();
+    public void rejectRequest(Long requestId, String comment) {
+        Long approverId = generalService.getCurrentUser().getId();
         ApprovalRequestDetail detail = approvalRequestDetailRepository
                 .findByRequestIdAndApproverIdAndActionIsNull(requestId, approverId)
                 .orElseThrow(() -> new NotFound("Không tìm thấy yêu cầu cần duyệt cho user này!"));

@@ -1,5 +1,6 @@
 package com.example.hoangyenbakery.controller;
 
+import com.example.hoangyenbakery.entity.RolePermission;
 import com.example.hoangyenbakery.entity.dto.request.CreateNewAccDTO;
 import com.example.hoangyenbakery.entity.dto.request.LoginRequest;
 import com.example.hoangyenbakery.entity.dto.request.RegisterRequest;
@@ -15,7 +16,10 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/auth")
@@ -23,8 +27,6 @@ import org.springframework.web.bind.annotation.*;
 public class AuthController {
     @Autowired
     private final AuthService authService;
-    @Autowired
-    private RolePermissionService rolePermissionService;
 
     @PostMapping("/login")
     public ResponseEntity<ApiResponse<AuthResponse>> login(@RequestBody LoginRequest request, HttpServletResponse response) {
@@ -50,26 +52,5 @@ public class AuthController {
     @GetMapping("/test")
     public ResponseEntity<String> test() {
         return ResponseEntity.ok("This is a test");
-    }
-
-    @PutMapping("/permission")
-    public ResponseEntity<String> updatePermission(@RequestBody UpdatePermissionDTO updatePermissionDTO, @RequestHeader("Authorization") String authHeader) {
-
-        boolean updated = rolePermissionService.updateRolePermissionsMask(
-                updatePermissionDTO,
-                authHeader.substring(7)
-        );
-        if (updated) {
-            return ResponseEntity.ok("Permissions updated successfully");
-        } else {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body("Failed to update permissions");
-        }
-    }
-
-    @PostMapping("/auth/create-new-acc")
-    public ResponseEntity<String> createNewAcc(@RequestBody CreateNewAccDTO createNewAccDTO) {
-        authService.createNewAcc(createNewAccDTO);
-        return ResponseEntity.ok("New acc created successfully");
     }
 }
