@@ -12,5 +12,6 @@ import java.util.List;
 public class AddToCartRequest {
     private Long customerId;
     private Long branchId;
+    private String paymentMethod;
     List<ProductCartRequest> detail;
 }
