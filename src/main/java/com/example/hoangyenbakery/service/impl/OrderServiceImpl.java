@@ -17,13 +17,21 @@ import com.example.hoangyenbakery.service.OrderService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import vn.payos.PayOS;
+import vn.payos.model.v2.paymentRequests.CreatePaymentLinkRequest;
+import vn.payos.model.v2.paymentRequests.CreatePaymentLinkResponse;
+import vn.payos.model.v2.paymentRequests.PaymentLinkItem;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
+
+import static com.example.hoangyenbakery.entity.enums.OrderStatus.PENDING;
+import static com.example.hoangyenbakery.entity.enums.OrderStatus.WAITING_PAYMENT;
 
 @Service
 @RequiredArgsConstructor
@@ -34,6 +42,11 @@ public class OrderServiceImpl implements OrderService {
     private final ProductRepository productRepository;
     private final WarehouseRepository warehouseRepository;
 
+    private final PayOS payOS;
+
+    private final String returnUrl = "http://localhost:8080/pos/cart/success";
+    private final String cancelUrl = "http://localhost:8080/pos/cart/failed";
+
     @Override
     @Transactional
     public ServiceResult<AddToCartResponse> addToCart(AddToCartRequest request) {
@@ -42,12 +55,12 @@ public class OrderServiceImpl implements OrderService {
         }
 
         Long customerId = request.getCustomerId();
-        Order order = orderRepository.findByCustomerIdAndStatusAndIsDeletedFalse(customerId, "PENDING")
+        Order order = orderRepository.findByCustomerIdAndStatusAndIsDeletedFalse(customerId, String.valueOf(PENDING))
                 .orElseGet(() -> {
                     Order newOrder = new Order();
                     newOrder.setCustomerId(customerId);
                     newOrder.setBranchId(request.getBranchId());
-                    newOrder.setStatus("PENDING");
+                    newOrder.setStatus(String.valueOf(PENDING));
                     newOrder.setTotalAmount(BigDecimal.ZERO);
                     newOrder.setNetAmount(BigDecimal.ZERO);
                     return orderRepository.save(newOrder);
@@ -94,15 +107,72 @@ public class OrderServiceImpl implements OrderService {
         AddToCartResponse response = new AddToCartResponse();
         response.setOrderId(order.getOrderId());
         response.setMessage("Products added to cart successfully");
+        response.setOrderDate(order.getOrderDate());
+        response.setStatus(order.getStatus());
+        response.setTotalAmount(total);
+        response.setBranchId(request.getBranchId());
+        response.setCustomerId(request.getCustomerId());
+        response.setPaymentMethod(request.getPaymentMethod());
+        List<OrderDetail> orderDetails = orderDetailRepository.findAllByOrderIdAndIsDeletedFalse(order.getOrderId());
+        List<CartItemResponse> itemResponses = new ArrayList<>();
+        for (OrderDetail detail : orderDetails) {
+            Product product = productRepository.findById(detail.getProductId()).orElse(null);
+            if (product == null) continue;
+
+            CartItemResponse itemResponse = new CartItemResponse();
+            itemResponse.setProductId(product.getProductId());
+            itemResponse.setProductName(product.getProductName());
+            itemResponse.setQuantity(detail.getQuantity());
+            itemResponse.setUnitPrice(detail.getUnitPrice());
+            itemResponse.setSubtotal(detail.getUnitPrice().multiply(detail.getQuantity()));
+            itemResponses.add(itemResponse);
+        }
+
 
         return new ServiceResult<>(true, "", response);
     }
 
+    @Override
+    @Transactional
+    public ServiceResult<CreatePaymentLinkResponse> createPaymentLink(Long orderId) {
+        try {
+            Order order = orderRepository.findByOrderIdAndStatus(orderId, String.valueOf(PENDING)).orElse(null);;
+            assert order != null;
+            long amount = order.getTotalAmount().longValue();
+
+            long orderCode = System.currentTimeMillis() / 1000;
+            String productName = "Thanh toán đơn hàng #" + order.getOrderId();
+
+            PaymentLinkItem item = PaymentLinkItem.builder()
+                    .name(productName)
+                    .quantity(1)
+                    .price(amount)
+                    .build();
+
+            CreatePaymentLinkRequest paymentData = CreatePaymentLinkRequest.builder()
+                    .orderCode(orderCode)
+                    .description("Order " + order.getOrderId() + " - KH " + order.getCustomerId())
+                    .amount(amount)
+                    .item(item)
+                    .returnUrl(returnUrl)
+                    .cancelUrl(cancelUrl)
+                    .build();
+
+            CreatePaymentLinkResponse data = payOS.paymentRequests().create(paymentData);
+            order.setStatus(String.valueOf(WAITING_PAYMENT));
+            orderRepository.save(order);
+            return new ServiceResult<>(true, "Payment link created successfully", data);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            return new ServiceResult<>(false, "Fail to create payment link", null);
+        }
+    }
 
     @Override
     @Transactional
     public ServiceResult<CartResponse> showCart(Long orderId) {
-        Order order = orderRepository.findByOrderIdAndStatus(orderId, "PENDING") .orElse(null);
+        Order order = orderRepository.findByOrderIdAndStatus(orderId, "PENDING").orElse(null);
 
         if (order == null) {
             CartResponse emptyCart = CartResponse.builder()

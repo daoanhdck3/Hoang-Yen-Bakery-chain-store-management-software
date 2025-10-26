@@ -161,7 +161,7 @@ public class OtherServiceImpl implements OtherService {
             if (updateMinOfStockForProductReq.isUpdateAllWarehouse() == false) {
                 for (UpdateMinOfStockSubForProductReq u : updateMinOfStockForProductReq.getUpdateMinOfStockSubReqList()) {
                     InventoryThreshold inventoryThreshold = inventoryThresholdRepository
-                            .findByProductIdandWarehouseId(u.getProductId()
+                            .findByProductIdAndWarehouseId(u.getProductId()
                                     , u.getWarehouseId())
                             .orElseThrow(() -> new NotFound("Not Found Inventory Threshold"));
                     list.add(inventoryThreshold);

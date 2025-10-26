@@ -27,3 +27,9 @@ jwt:
 logging:
   level:
     org.springframework.security: DEBUG
+
+payos:
+  client-id: ffc02e08-5176-474f-98b3-964144c9a99b
+  api-key: 55653861-ceed-48b0-8612-0a5c56aae9cb
+  checksum-key: 567a10d85eda60c92467c9ff44fc07fca96c5fff8d14963e5141c9f439e7d847
+  log-level: NONE
