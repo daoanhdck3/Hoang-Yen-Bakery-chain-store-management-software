@@ -55,12 +55,12 @@ public class OrderServiceImpl implements OrderService {
         }
 
         Long customerId = request.getCustomerId();
-        Order order = orderRepository.findByCustomerIdAndStatusAndIsDeletedFalse(customerId, "PENDING")
+        Order order = orderRepository.findByCustomerIdAndStatusAndIsDeletedFalse(customerId, String.valueOf(PENDING))
                 .orElseGet(() -> {
                     Order newOrder = new Order();
                     newOrder.setCustomerId(customerId);
                     newOrder.setBranchId(request.getBranchId());
-                    newOrder.setStatus("PENDING");
+                    newOrder.setStatus(String.valueOf(PENDING));
                     newOrder.setTotalAmount(BigDecimal.ZERO);
                     newOrder.setNetAmount(BigDecimal.ZERO);
                     return orderRepository.save(newOrder);
