@@ -32,7 +32,6 @@ import java.util.stream.Collectors;
 
 import static com.example.hoangyenbakery.entity.enums.OrderStatus.PENDING;
 import static com.example.hoangyenbakery.entity.enums.OrderStatus.WAITING_PAYMENT;
-import static com.example.hoangyenbakery.entity.enums.PaymenMethod.ONLINE;
 
 @Service
 @RequiredArgsConstructor
