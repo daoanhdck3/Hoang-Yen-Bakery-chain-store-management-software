@@ -19,7 +19,7 @@ public class MaterialController {
     private MaterialService materialService;
 
     // Lấy tất cả nguyên liệu
-    @GetMapping
+    @GetMapping("")
     public List<Material> getAllMaterials() {
         return materialService.getAllMaterials();
     }
@@ -27,8 +27,7 @@ public class MaterialController {
     // Lấy nguyên liệu theo ID
     @GetMapping("/{materialId}")
     public ResponseEntity<Material> getMaterialById(@PathVariable Long materialId) {
-        Optional<Material> material = materialService.getMaterialById(materialId);
-        return material.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
+        return ResponseEntity.ok(materialService.getMaterialById(materialId));
     }
 
     // Thêm mới nguyên liệu
@@ -55,12 +54,6 @@ public class MaterialController {
     public List<Material> searchMaterials(@RequestParam String name) {
         return materialService.searchMaterialsByName(name);
     }
-
-    // Tìm nguyên liệu theo danh mục
-//    @GetMapping("/category/{categoryId}")
-//    public List<Material> getMaterialsByCategory(@PathVariable Long categoryId) {
-//        return materialService.getMaterialsByCategory(categoryId);
-//    }
 
     // Tìm nguyên liệu theo trạng thái
     @GetMapping("/status/{status}")

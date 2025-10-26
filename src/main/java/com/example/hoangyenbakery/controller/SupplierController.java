@@ -4,11 +4,11 @@ import com.example.hoangyenbakery.entity.Supplier;
 import com.example.hoangyenbakery.service.SupplierService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/suppliers")
+@RequestMapping("/suppliers")
 @CrossOrigin(origins = "*")
 public class SupplierController {
 
@@ -18,28 +18,31 @@ public class SupplierController {
         this.supplierService = supplierService;
     }
 
+    // ✅ Get all suppliers (paginated)
     @GetMapping
     public ResponseEntity<Page<Supplier>> getAllSuppliers(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "5") int size) {
-
-        Page<Supplier> suppliers = supplierService.getAllSuppliers(PageRequest.of(page, size));
-        return ResponseEntity.ok(suppliers);
+            @RequestParam(defaultValue = "10") int size) {
+        return ResponseEntity.ok(supplierService.getAllSuppliers(PageRequest.of(page, size)));
     }
 
+    // ✅ Get supplier by ID
     @GetMapping("/{id}")
     public ResponseEntity<Supplier> getSupplierById(@PathVariable Long id) {
         return ResponseEntity.ok(supplierService.getSupplierById(id));
     }
 
+    // ✅ Create new supplier
     @PostMapping
     public ResponseEntity<Supplier> createSupplier(@RequestBody Supplier supplier) {
-        return ResponseEntity.ok(supplierService.createSupplier(supplier));
+        Supplier created = supplierService.createSupplier(supplier);
+        return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
+    // ✅ Update supplier
     @PutMapping("/{id}")
     public ResponseEntity<Supplier> updateSupplier(@PathVariable Long id, @RequestBody Supplier supplier) {
-        return ResponseEntity.ok(supplierService.updateSupplier(id, supplier));
+        Supplier updated = supplierService.updateSupplier(id, supplier);
+        return ResponseEntity.ok(updated);
     }
 }
-

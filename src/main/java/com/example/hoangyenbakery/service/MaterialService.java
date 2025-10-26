@@ -11,7 +11,7 @@ public interface MaterialService {
 
     List<Material> getAllMaterials();
 
-    Optional<Material> getMaterialById(Long materialId);
+    Material getMaterialById(Long materialId);
 
     Material addMaterial(Material material);
 
