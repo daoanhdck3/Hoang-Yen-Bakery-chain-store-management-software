@@ -25,7 +25,7 @@ public class Warehouse {
     @Column(name = "warehouse_name", length = 255)
     private String warehouseName;
 
-    @Column(length = 500)
+    @Column(name = "location",length = 500)
     private String location;
 
     @Column(name = "warehouse_type", length = 50)
@@ -42,6 +42,9 @@ public class Warehouse {
 
     @Column(name = "branch_id", nullable = false)
     private Long branchId;
+
+    @Column(name = "product_id")
+    private Long productId;
 
     @Column(name = "created_date", updatable = false)
     private LocalDateTime createdDate = LocalDateTime.now();

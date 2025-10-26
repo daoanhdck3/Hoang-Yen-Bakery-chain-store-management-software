@@ -8,6 +8,9 @@ import java.util.List;
 
 @Repository
 public interface WarehouseRepository extends JpaRepository<Warehouse, Long> {
+
+    Boolean existsByProductIdAndBranchIdAndIsDeletedFalse(Long productId, Long branchId);
+    
     List<Warehouse> findByWarehouseId(Long warehouseId);
 
     Warehouse findByBranchId(Long branchId);
