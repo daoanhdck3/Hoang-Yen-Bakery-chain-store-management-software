@@ -5,6 +5,10 @@ import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import com.example.hoangyenbakery.repository.RoleRepository;
 import com.example.hoangyenbakery.service.RoleService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -22,8 +26,10 @@ public class RoleServiceImpl implements RoleService {
     }
 
     @Override
-    public ServiceResult<List<Roles>> findAllRoles() {
-        List<Roles> list = roleRepository.findAll();
-        return ServiceResult.success(list,"Get ALl Roles");
+    public ServiceResult<Page<Roles>> findAllRoles(int page, int size) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by("id").descending());
+        Page<Roles> list = roleRepository.findAll(pageable);
+        return ServiceResult.success(list, "Get all roles successfully");
     }
+
 }
