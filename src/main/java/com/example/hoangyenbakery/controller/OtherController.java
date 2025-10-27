@@ -14,6 +14,7 @@ import com.example.hoangyenbakery.service.RolePermissionService;
 import com.example.hoangyenbakery.service.RoleService;
 import lombok.Getter;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -78,8 +79,10 @@ public class OtherController {
     }
 
     @GetMapping("roles")
-    public ResponseEntity<ApiResponse<List<Roles>>> getAllRoles() {
-        ServiceResult<List<Roles>> result = roleService.findAllRoles();
+    public ResponseEntity<ApiResponse<Page<Roles>>> getAllRoles(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        ServiceResult<Page<Roles>> result = roleService.findAllRoles(page,size);
         return ResponseEntity.ok(ApiResponse.success(result.getData(), result.getMessage()));
     }
 }
