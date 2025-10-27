@@ -19,4 +19,6 @@ public interface RolePermissionService {
     boolean checkRolePermissions(String token, PermissionAction actionCheck, String permission);
 
     RolePermission getRolePermissionByPermissionAndRole(Permissions permission, Roles roles);
+
+    ServiceResult<Map<String,Integer>> getRolePermissionsByRole(Long roleId);
 }
