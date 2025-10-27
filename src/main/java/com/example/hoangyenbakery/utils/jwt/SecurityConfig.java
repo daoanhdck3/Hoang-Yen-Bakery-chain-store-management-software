@@ -28,6 +28,14 @@
                     .authorizeHttpRequests(auth -> auth
                             .requestMatchers("/auth/login**").permitAll()
                             .requestMatchers("/auth/register**").permitAll()
+                            .requestMatchers(
+                                    "/swagger/**",
+                                    "/docs/**",
+                                    "/swagger-ui/**",
+                                    "/v3/api-docs/**",
+                                    "/swagger-resources/**",
+                                    "/webjars/**"
+                            ).permitAll()
                             .anyRequest().authenticated()
                     )
                     .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)

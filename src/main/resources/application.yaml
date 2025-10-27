@@ -33,3 +33,12 @@ payos:
   api-key: 55653861-ceed-48b0-8612-0a5c56aae9cb
   checksum-key: 567a10d85eda60c92467c9ff44fc07fca96c5fff8d14963e5141c9f439e7d847
   log-level: NONE
+
+springdoc:
+  api-docs:
+    path: /docs
+  swagger-ui:
+    path: /swagger
+    operations-sorter: method
+    tags-sorter: alpha
+    display-request-duration: true

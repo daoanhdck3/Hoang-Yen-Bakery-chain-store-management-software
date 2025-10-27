@@ -1,4 +1,4 @@
-package com.example.hoangyenbakery.utils;
+package com.example.hoangyenbakery.utils.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
