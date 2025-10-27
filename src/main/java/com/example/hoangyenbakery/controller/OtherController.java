@@ -11,6 +11,7 @@ import com.example.hoangyenbakery.entity.dto.response.ApiResponse;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import com.example.hoangyenbakery.service.OtherService;
 import com.example.hoangyenbakery.service.RolePermissionService;
+import com.example.hoangyenbakery.service.RoleService;
 import lombok.Getter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -28,6 +29,8 @@ public class OtherController {
     private OtherService otherService;
     @Autowired
     private RolePermissionService rolePermissionService;
+    @Autowired
+    private RoleService roleService;
 
     @PutMapping("/uom/{uomId}")
     public ResponseEntity<ApiResponse<UomConversion>> updateUom(
@@ -72,5 +75,11 @@ public class OtherController {
     public ResponseEntity<ApiResponse<Map<String,Integer>>> getRolePermissions(@PathVariable Long roleId) {
         ServiceResult<Map<String,Integer>> result = rolePermissionService.getRolePermissionsByRole(roleId);
         return ResponseEntity.ok(ApiResponse.success(result.getData(),result.getMessage()));
+    }
+
+    @GetMapping("roles")
+    public ResponseEntity<ApiResponse<List<Roles>>> getAllRoles() {
+        ServiceResult<List<Roles>> result = roleService.findAllRoles();
+        return ResponseEntity.ok(ApiResponse.success(result.getData(), result.getMessage()));
     }
 }
