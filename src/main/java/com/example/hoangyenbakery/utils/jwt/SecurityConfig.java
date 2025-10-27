@@ -36,6 +36,7 @@
                                     "/swagger-resources/**",
                                     "/webjars/**"
                             ).permitAll()
+                            .requestMatchers("/webhook").permitAll()
                             .anyRequest().authenticated()
                     )
                     .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
