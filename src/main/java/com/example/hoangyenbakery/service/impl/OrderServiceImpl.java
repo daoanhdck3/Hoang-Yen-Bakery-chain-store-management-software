@@ -1,21 +1,22 @@
 package com.example.hoangyenbakery.service.impl;
 
+import com.example.hoangyenbakery.entity.Customer;
 import com.example.hoangyenbakery.entity.Order;
 import com.example.hoangyenbakery.entity.OrderDetail;
 import com.example.hoangyenbakery.entity.Product;
-import com.example.hoangyenbakery.entity.dto.request.AddToCartRequest;
+import com.example.hoangyenbakery.entity.dto.request.order.AddToCartRequest;
 import com.example.hoangyenbakery.entity.dto.request.ProductCartRequest;
-import com.example.hoangyenbakery.entity.dto.response.AddToCartResponse;
-import com.example.hoangyenbakery.entity.dto.response.CartItemResponse;
-import com.example.hoangyenbakery.entity.dto.response.CartResponse;
+import com.example.hoangyenbakery.entity.dto.response.order.AddToCartResponse;
+import com.example.hoangyenbakery.entity.dto.response.order.CartItemResponse;
+import com.example.hoangyenbakery.entity.dto.response.order.CartResponse;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
-import com.example.hoangyenbakery.repository.OrderDetailRepository;
-import com.example.hoangyenbakery.repository.OrderRepository;
-import com.example.hoangyenbakery.repository.ProductRepository;
-import com.example.hoangyenbakery.repository.WarehouseRepository;
+import com.example.hoangyenbakery.entity.dto.response.order.OrderResponse;
+import com.example.hoangyenbakery.repository.*;
 import com.example.hoangyenbakery.service.OrderService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import vn.payos.PayOS;
 import vn.payos.model.v2.paymentRequests.CreatePaymentLinkRequest;
@@ -41,6 +42,7 @@ public class OrderServiceImpl implements OrderService {
     private final OrderDetailRepository orderDetailRepository;
     private final ProductRepository productRepository;
     private final WarehouseRepository warehouseRepository;
+    private final CustomerRepository customerRepository;
 
     private final PayOS payOS;
 
@@ -55,6 +57,11 @@ public class OrderServiceImpl implements OrderService {
         }
 
         Long customerId = request.getCustomerId();
+        Customer customer = customerRepository.findById(customerId).orElse(null);
+        if(customer == null) {
+            return new ServiceResult<>(false, "Customer not found", null);
+        }
+
         Order order = orderRepository.findByCustomerIdAndStatusAndIsDeletedFalse(customerId, String.valueOf(PENDING))
                 .orElseGet(() -> {
                     Order newOrder = new Order();
@@ -136,7 +143,7 @@ public class OrderServiceImpl implements OrderService {
     @Transactional
     public ServiceResult<CreatePaymentLinkResponse> createPaymentLink(Long orderId) {
         try {
-            Order order = orderRepository.findByOrderIdAndStatus(orderId, String.valueOf(PENDING)).orElse(null);;
+            Order order = orderRepository.findByOrderIdAndStatus(orderId, String.valueOf(PENDING)).orElse(null);
             assert order != null;
             long amount = order.getTotalAmount().longValue();
 
@@ -210,4 +217,19 @@ public class OrderServiceImpl implements OrderService {
 
         return new ServiceResult<>(true, "", cartResponse);
     }
+
+    @Override
+    public ServiceResult<Page<OrderResponse>> getOrderList(Pageable pageable) {
+        Page<OrderResponse> orders = orderRepository.getListOrder(pageable);
+        if(orders.isEmpty()) return new ServiceResult<>(false, "Order list is empty", null);
+        return new ServiceResult<>(true, "Fetched orders successfully", orders);
+    }
+
+    @Override
+    public ServiceResult<Page<OrderResponse>> getOrdersByCustomerId(Long customerId,Pageable pageable){
+        Page<OrderResponse> orders = orderRepository.getOrdersByCustomerId(customerId, pageable);
+        if(orders.isEmpty()) return new ServiceResult<>(false, "Order list is empty", null);
+        return new ServiceResult<>(true, "Fetched orders successfully", orders);
+    }
+
 }

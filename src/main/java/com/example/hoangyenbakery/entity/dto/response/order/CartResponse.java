@@ -1,6 +1,7 @@
-package com.example.hoangyenbakery.entity.dto.response;
+package com.example.hoangyenbakery.entity.dto.response.order;
 
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -11,16 +12,13 @@ import java.util.List;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class AddToCartResponse {
+@Builder
+public class CartResponse {
     private Long orderId;
-    private String message;
-    private Long customerId;
     private LocalDateTime orderDate;
     private String status;
-    private Long promotionId;
-    private Long branchId;
     private BigDecimal totalAmount;
     private BigDecimal discountAmount;
-    private String paymentMethod;
+    private BigDecimal netAmount;
     private List<CartItemResponse> items;
 }
