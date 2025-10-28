@@ -23,11 +23,11 @@ public class ProductionPlan {
     @Column(name = "plan_code", nullable = false, unique = true, length = 50)
     private String planCode;
 
-    @Column(name = "start_date", nullable = false)
-    private LocalDate startDate;
+    @Column(name = "plan_date", nullable = false)
+    private LocalDate planDate;
 
-    @Column(name = "end_date")
-    private LocalDate endDate;
+    @Column(name = "production_shift", length = 2)
+    private String productionShift;
 
     @Column(name = "status", length = 50)
     private String status = "PLANNED";

@@ -64,4 +64,10 @@ public class PreOrder {
 
     @Column(name = "is_deleted")
     private Boolean isDeleted = false;
+
+    @Column(name = "ship_address")
+    private String shipAddress;
+
+    @Column(name = "ship_phone")
+    private String shipPhone;
 }
