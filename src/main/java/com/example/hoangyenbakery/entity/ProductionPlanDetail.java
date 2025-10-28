@@ -20,6 +20,9 @@ public class ProductionPlanDetail {
     @Column(name = "product_id")
     private Long productId;
 
+    @Column(name = "plan_id")
+    private Long planId;
+
     @Column(name = "quantity")
     private Integer quantity;
 
