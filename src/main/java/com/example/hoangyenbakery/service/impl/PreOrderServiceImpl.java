@@ -138,6 +138,7 @@ public class PreOrderServiceImpl implements PreOrderService {
                     .quantity(i.getQuantity())
                     .note(i.getNote())
                     .recipeId(recipeMap.get(i.getProductId()).getRecipeId())
+                    .planId(planServiceResult.getData().getPlanId())
                     .createdAt(preOrder.getCreatedAt())
                     //TODO: sửa createBy
                     .isDeleted(false)
