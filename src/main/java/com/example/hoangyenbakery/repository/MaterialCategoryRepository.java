@@ -1,20 +1,22 @@
 package com.example.hoangyenbakery.repository;
 
 import com.example.hoangyenbakery.entity.MaterialCategory;
-import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.*;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface MaterialCategoryRepository extends JpaRepository<MaterialCategory, Long> {
 
-    // Tìm danh mục nguyên liệu theo tên
-    List<MaterialCategory> findByCategoryNameContainingIgnoreCase(String categoryName);
+    boolean existsByCategoryNameIgnoreCase(String categoryName);
 
-    // Tìm danh mục nguyên liệu chưa bị xóa
-    List<MaterialCategory> findByIsDeletedFalse();
+    @Query("SELECT c FROM MaterialCategory c WHERE c.isDeleted = false")
+    Page<MaterialCategory> findAllActive(Pageable pageable);
 
-    // Tìm danh mục nguyên liệu đã bị xóa
-    List<MaterialCategory> findByIsDeletedTrue();
+    @Query("SELECT c FROM MaterialCategory c WHERE c.isDeleted = false AND c.materialCategoryId = :id")
+    Optional<MaterialCategory> findActiveById(@Param("id") Long id);
 }

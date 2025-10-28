@@ -36,7 +36,6 @@ public class Supplier {
     @Column(name = "start_date", nullable = false)
     private LocalDate startDate;
 
-
     @Column(name = "end_date", nullable = false)
     private LocalDate endDate = LocalDate.of(9999, 12, 31);
 

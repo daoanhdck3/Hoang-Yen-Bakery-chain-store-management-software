@@ -1,37 +1,40 @@
 package com.example.hoangyenbakery.repository;
 
 import com.example.hoangyenbakery.entity.Material;
-import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.*;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface MaterialRepository extends JpaRepository<Material, Long> {
 
-    // Tìm nguyên liệu theo tên
-    List<Material> findByMaterialNameContainingIgnoreCase(String materialName);
+    boolean existsByMaterialNameIgnoreCase(String materialName);
 
-//    // Tìm nguyên liệu theo danh mục
-//    List<Material> findByCategory_id(Long categoryId);
+    @Query("SELECT m FROM Material m WHERE m.isDeleted = false")
+    Page<Material> findAllActive(Pageable pageable);
 
-    // Tìm nguyên liệu theo trạng thái
-    List<Material> findByStatus(String status);
+    @Query("SELECT m FROM Material m WHERE m.materialId = :id AND m.isDeleted = false")
+    Optional<Material> findActiveById(@Param("id") Long id);
 
-    // Tìm nguyên liệu có trạng thái cụ thể và số lượng lớn hơn một giá trị
-    List<Material> findByStatusAndQuantityGreaterThan(String status, BigDecimal quantity);
+    @Query("SELECT m FROM Material m WHERE LOWER(m.materialName) LIKE LOWER(CONCAT('%', :name, '%')) AND m.isDeleted = false")
+    List<Material> searchByName(@Param("name") String name);
 
-    // Tìm nguyên liệu chưa bị xóa
-    List<Material> findByIsDeletedFalse();
+    @Query("SELECT m FROM Material m WHERE m.isDeleted = false AND m.status = :status")
+    List<Material> findByStatus(@Param("status") String status);
 
-    // Tìm nguyên liệu theo ngày tạo (sau một ngày cụ thể)
-    List<Material> findByCreatedAtAfter(LocalDateTime createdAt);
+    @Query("SELECT m FROM Material m WHERE m.isDeleted = false AND m.status = :status AND m.quantity > :quantity")
+    List<Material> findByStatusAndQuantity(@Param("status") String status, @Param("quantity") BigDecimal quantity);
 
-    // Tìm nguyên liệu được tạo trong một khoảng thời gian
-    List<Material> findByCreatedAtBetween(LocalDateTime start, LocalDateTime end);
+    @Query("SELECT m FROM Material m WHERE m.isDeleted = false AND m.quantity < m.minStockLevel")
+    List<Material> findLowStockMaterials();
 
-    // Tìm nguyên liệu có số lượng lớn hơn mức tồn kho tối thiểu
-    List<Material> findByQuantityGreaterThanAndMinStockLevelGreaterThan(BigDecimal quantity, BigDecimal minStockLevel);
+    @Query("SELECT m FROM Material m WHERE m.isDeleted = false AND m.createdAt BETWEEN :start AND :end")
+    List<Material> findByCreatedAtBetween(@Param("start") LocalDateTime start, @Param("end") LocalDateTime end);
 }

@@ -1,19 +1,14 @@
 package com.example.hoangyenbakery.service;
 
 import com.example.hoangyenbakery.entity.MaterialCategory;
-
-import java.util.List;
-import java.util.Optional;
+import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 public interface MaterialCategoryService {
-
-    List<MaterialCategory> getAllCategories();
-
-    Optional<MaterialCategory> getCategoryById(Long categoryId);
-
-    MaterialCategory addCategory(MaterialCategory materialCategory);
-
-    MaterialCategory updateCategory(Long categoryId, MaterialCategory categoryDetails);
-
-    void deleteCategory(Long categoryId);
+    ServiceResult<Page<MaterialCategory>> getAllCategories(Pageable pageable);
+    ServiceResult<MaterialCategory> getCategoryById(Long id);
+    ServiceResult<MaterialCategory> addCategory(MaterialCategory category);
+    ServiceResult<MaterialCategory> updateCategory(Long id, MaterialCategory category);
+    ServiceResult<String> deleteCategory(Long id);
 }
