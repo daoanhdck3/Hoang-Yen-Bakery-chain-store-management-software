@@ -35,14 +35,25 @@ public class RolePermissionServiceImpl implements RolePermissionService {
     private JwtService jwtService;
 
     @Override
-    public Map<String,Integer> getRolePermissions(Roles role) {
+    public ServiceResult<Map<String,Integer>> getRolePermissionsByRole(Long roleId) {
         Map<String,Integer> action = new HashMap<>();
-       List<RolePermission> rolePermissionList = rolePermissionRepository.findRolePermissionByRole(role);
+       List<RolePermission> rolePermissionList = rolePermissionRepository.findByRole_Id(roleId);
 
        for (RolePermission rolePermission : rolePermissionList) {
            action.put(rolePermission.getPermission().getName(),rolePermission.getPermissionMask());
        }
-       return action;
+       return ServiceResult.success(action,"Get Permissions Success");
+    }
+
+    @Override
+    public Map<String,Integer> getRolePermissions(Roles role) {
+        Map<String,Integer> action = new HashMap<>();
+        List<RolePermission> rolePermissionList = rolePermissionRepository.findRolePermissionByRole(role);
+
+        for (RolePermission rolePermission : rolePermissionList) {
+            action.put(rolePermission.getPermission().getName(),rolePermission.getPermissionMask());
+        }
+        return action;
     }
 
     @Override

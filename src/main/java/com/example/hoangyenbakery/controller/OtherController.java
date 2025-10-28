@@ -1,6 +1,7 @@
 package com.example.hoangyenbakery.controller;
 
 import com.example.hoangyenbakery.entity.RolePermission;
+import com.example.hoangyenbakery.entity.Roles;
 import com.example.hoangyenbakery.entity.UomConversion;
 import com.example.hoangyenbakery.entity.dto.request.CreateNewAccDTO;
 import com.example.hoangyenbakery.entity.dto.request.UpdatePermissionDTO;
@@ -10,12 +11,16 @@ import com.example.hoangyenbakery.entity.dto.response.ApiResponse;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import com.example.hoangyenbakery.service.OtherService;
 import com.example.hoangyenbakery.service.RolePermissionService;
+import com.example.hoangyenbakery.service.RoleService;
+import lombok.Getter;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/admin")
@@ -25,6 +30,8 @@ public class OtherController {
     private OtherService otherService;
     @Autowired
     private RolePermissionService rolePermissionService;
+    @Autowired
+    private RoleService roleService;
 
     @PutMapping("/uom/{uomId}")
     public ResponseEntity<ApiResponse<UomConversion>> updateUom(
@@ -62,6 +69,20 @@ public class OtherController {
     @PutMapping("/min-of-stock-product")
     public ResponseEntity<ApiResponse<UpdateMinOfStockForProductReq>> updateMinOfStockProduct(@RequestBody UpdateMinOfStockForProductReq updateMinOfStockForProductReq) {
         ServiceResult<UpdateMinOfStockForProductReq> result = otherService.updateMinOfStockForProduct(updateMinOfStockForProductReq);
+        return ResponseEntity.ok(ApiResponse.success(result.getData(), result.getMessage()));
+    }
+
+    @GetMapping("/permission/role/{roleId}")
+    public ResponseEntity<ApiResponse<Map<String,Integer>>> getRolePermissions(@PathVariable Long roleId) {
+        ServiceResult<Map<String,Integer>> result = rolePermissionService.getRolePermissionsByRole(roleId);
+        return ResponseEntity.ok(ApiResponse.success(result.getData(),result.getMessage()));
+    }
+
+    @GetMapping("roles")
+    public ResponseEntity<ApiResponse<Page<Roles>>> getAllRoles(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        ServiceResult<Page<Roles>> result = roleService.findAllRoles(page,size);
         return ResponseEntity.ok(ApiResponse.success(result.getData(), result.getMessage()));
     }
 }
