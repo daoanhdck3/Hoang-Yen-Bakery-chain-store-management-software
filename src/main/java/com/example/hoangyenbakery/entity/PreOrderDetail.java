@@ -26,8 +26,8 @@ public class PreOrderDetail {
     @Column(name = "product_id", nullable = false)
     private Long productId;
 
-    @Column(name = "quantity", precision = 10, scale = 2, nullable = false)
-    private BigDecimal quantity;
+    @Column(name = "quantity")
+    private int quantity;
 
     @Column(name = "unit_price", precision = 15, scale = 2, nullable = false)
     private BigDecimal unitPrice;
