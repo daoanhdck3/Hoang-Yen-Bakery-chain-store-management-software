@@ -2,8 +2,10 @@ package com.example.hoangyenbakery.utils;
 
 import com.example.hoangyenbakery.entity.UomConversion;
 import com.example.hoangyenbakery.entity.User;
+import com.example.hoangyenbakery.entity.enums.ProductionShift;
 import com.example.hoangyenbakery.entity.enums.UOM;
 import com.example.hoangyenbakery.exception.NotFound;
+import com.example.hoangyenbakery.repository.PreOrderRepository;
 import com.example.hoangyenbakery.repository.UomConversionRepository;
 import com.example.hoangyenbakery.repository.UserRepository;
 import jakarta.persistence.EntityManager;
@@ -15,6 +17,9 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 
 @Service
 public class GeneralService {
@@ -24,6 +29,8 @@ public class GeneralService {
     private UserRepository userRepository;
     @Autowired
     private UomConversionRepository uomConversionRepository;
+    @Autowired
+    private PreOrderRepository preOrderRepository;
 
     public String generateEmployeeCode(String prefix) {
         String sequenceName = switch (prefix.toUpperCase()) {
@@ -50,4 +57,26 @@ public class GeneralService {
         UomConversion rate = uomConversionRepository.findByBaseUomAndTargetUom(base.toString(),target.toString());
         return baseConvert.multiply(rate.getConversionRate());
     }
+
+    public String generateNextPreOrderNumber(){
+        Long nextVal = preOrderRepository.getNextPreorderSeq();
+
+        return String.format("PO_%06d", nextVal);
+    }
+
+    public String generatePlanCode(LocalDate planDate, ProductionShift productionShift){
+        if (ProductionShift.AM.equals(productionShift)){
+            return "PL-"+ planDate +"-AM";
+        }else{
+            return "PL-"+ planDate+"-PM";
+        }
+    }
+
+    public ProductionShift getProductionShift(LocalTime shipTime){
+        LocalTime noon = LocalTime.NOON;
+        if (shipTime.isBefore(noon)){
+            return ProductionShift.AM;
+        }else return ProductionShift.PM;
+    }
+
 }
