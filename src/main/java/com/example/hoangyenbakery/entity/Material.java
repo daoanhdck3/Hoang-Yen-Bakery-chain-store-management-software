@@ -24,7 +24,7 @@ public class Material {
     private String materialName;
 
     @Column(name = "category_id")
-    private Long category_id;
+    private Long categoryId;
 
     @Column(name = "image_source", length = 255)
     private String imageSource;

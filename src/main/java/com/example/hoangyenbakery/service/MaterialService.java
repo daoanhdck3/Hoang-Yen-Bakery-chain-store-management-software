@@ -1,0 +1,24 @@
+package com.example.hoangyenbakery.service;
+
+import com.example.hoangyenbakery.entity.Material;
+import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.List;
+
+public interface MaterialService {
+    ServiceResult<Page<Material>> getAllMaterials(Pageable pageable);
+    ServiceResult<Material> getMaterialById(Long materialId);
+    ServiceResult<Material> addMaterial(Material material);
+    ServiceResult<Material> updateMaterial(Long materialId, Material materialDetails);
+    ServiceResult<String> deleteMaterial(Long materialId);
+
+    ServiceResult<List<Material>> searchMaterialsByName(String name);
+    ServiceResult<List<Material>> getMaterialsByStatus(String status);
+    ServiceResult<List<Material>> getMaterialsByStatusAndQuantity(String status, BigDecimal quantity);
+    ServiceResult<List<Material>> getLowStockMaterials();
+    ServiceResult<List<Material>> getMaterialsCreatedBetween(LocalDateTime start, LocalDateTime end);
+}

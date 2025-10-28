@@ -33,7 +33,6 @@ public class Supplier {
 
     @Column(length = 200)
     private String email;
-
     @Column(name = "start_date", nullable = false)
     private LocalDate startDate;
 
