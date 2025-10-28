@@ -1,5 +1,6 @@
 package com.example.hoangyenbakery.service.impl;
 
+import com.example.hoangyenbakery.entity.Customer;
 import com.example.hoangyenbakery.entity.Order;
 import com.example.hoangyenbakery.entity.OrderDetail;
 import com.example.hoangyenbakery.entity.Product;
@@ -10,10 +11,7 @@ import com.example.hoangyenbakery.entity.dto.response.order.CartItemResponse;
 import com.example.hoangyenbakery.entity.dto.response.order.CartResponse;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import com.example.hoangyenbakery.entity.dto.response.order.OrderResponse;
-import com.example.hoangyenbakery.repository.OrderDetailRepository;
-import com.example.hoangyenbakery.repository.OrderRepository;
-import com.example.hoangyenbakery.repository.ProductRepository;
-import com.example.hoangyenbakery.repository.WarehouseRepository;
+import com.example.hoangyenbakery.repository.*;
 import com.example.hoangyenbakery.service.OrderService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -44,6 +42,7 @@ public class OrderServiceImpl implements OrderService {
     private final OrderDetailRepository orderDetailRepository;
     private final ProductRepository productRepository;
     private final WarehouseRepository warehouseRepository;
+    private final CustomerRepository customerRepository;
 
     private final PayOS payOS;
 
@@ -58,6 +57,11 @@ public class OrderServiceImpl implements OrderService {
         }
 
         Long customerId = request.getCustomerId();
+        Customer customer = customerRepository.findById(customerId).orElse(null);
+        if(customer == null) {
+            return new ServiceResult<>(false, "Customer not found", null);
+        }
+
         Order order = orderRepository.findByCustomerIdAndStatusAndIsDeletedFalse(customerId, String.valueOf(PENDING))
                 .orElseGet(() -> {
                     Order newOrder = new Order();
