@@ -8,6 +8,9 @@ import com.example.hoangyenbakery.entity.dto.request.order.AddToCartRequest;
 import com.example.hoangyenbakery.entity.dto.request.ProductCartRequest;
 import com.example.hoangyenbakery.entity.dto.response.order.*;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
+import com.example.hoangyenbakery.exception.InternalServerError;
+import com.example.hoangyenbakery.exception.NotFound;
+import com.example.hoangyenbakery.exception.RequestNullException;
 import com.example.hoangyenbakery.repository.*;
 import com.example.hoangyenbakery.service.OrderService;
 import jakarta.transaction.Transactional;
@@ -50,7 +53,8 @@ public class OrderServiceImpl implements OrderService {
     @Override
     @Transactional
     public ServiceResult<AddToCartResponse> addToCart(AddToCartRequest request) {
-        if (request == null || request.getDetail() == null || request.getDetail().isEmpty()) throw new RequestNullException("AddToCartRequest");
+        if (request == null || request.getDetail() == null || request.getDetail().isEmpty())
+            throw new RequestNullException("AddToCartRequest");
 
         Long customerId = request.getCustomerId();
         Customer customer = customerRepository.findById(customerId).orElseThrow(() -> new NotFound("Customer not found"));
@@ -129,7 +133,7 @@ public class OrderServiceImpl implements OrderService {
         }
 
 
-        return ServiceResult.success(response,"AddToCartResponse successfully");
+        return ServiceResult.success(response, "AddToCartResponse successfully");
     }
 
     @Override
@@ -214,39 +218,40 @@ public class OrderServiceImpl implements OrderService {
     @Override
     public ServiceResult<Page<OrderResponse>> getOrderList(Pageable pageable) {
         Page<OrderResponse> orders = orderRepository.getListOrder(pageable);
-        if(orders.isEmpty()) throw new NotFound("Order not found");
+        if (orders.isEmpty()) throw new NotFound("Order not found");
         return ServiceResult.success(orders, "Orders successfully");
     }
 
     @Override
     public ServiceResult<Page<OrderResponse>> searchOrderList(String search, Pageable pageable) {
         Page<OrderResponse> orders = orderRepository.getListOrder(pageable);
-        if(orders.isEmpty()) return new ServiceResult<>(false, "Order list is empty", null);
-        return new ServiceResult<>(true, "Fetched orders successfully", orders);
+        if (orders.isEmpty()) throw new NotFound("Order not found");
+        return ServiceResult.success(orders, "Orders successfully");
     }
 
     @Override
     public ServiceResult<Page<OrderResponse>> searchListOrderByPriceRange(BigDecimal minPrice, BigDecimal maxPrice, Pageable pageable) {
         Page<OrderResponse> orders = orderRepository.searchListOrderByPriceRange(minPrice, maxPrice, pageable);
-        if(orders.isEmpty()) return new ServiceResult<>(false, "Order list is empty", null);
-        return new ServiceResult<>(true, "Fetched orders successfully", orders);
+        if (orders.isEmpty()) throw new NotFound("Order not found");
+        return ServiceResult.success(orders, "Orders successfully");
     }
+
     @Override
-    public ServiceResult<Page<OrderResponse>> getOrdersByCustomerId(Long customerId, Pageable pageable){
+    public ServiceResult<Page<OrderResponse>> getOrdersByCustomerId(Long customerId, Pageable pageable) {
         Page<OrderResponse> orders = orderRepository.getOrdersByCustomerId(customerId, pageable);
-        if(orders.isEmpty()) return new ServiceResult<>(false, "Order list is empty", null);
-        return new ServiceResult<>(true, "orders successfully", orders);
+        if (orders.isEmpty()) throw new NotFound("Order not found");
+        return ServiceResult.success(orders, "Orders successfully");
     }
 
     @Override
     public ServiceResult<OrderDashboardResponse> getOrderDashboard() {
         OrderDashboardResponse response = orderRepository.getOrderDashboardData();
-        return new ServiceResult<>(true, "Dashboard statistics fetched successfully", response);
+        return ServiceResult.success(response, "OrderDashboard successfully");
     }
 
     @Override
     public ServiceResult<Page<OrderResponse>> getOrdersByStatus(String status, Pageable pageable) {
         Page<OrderResponse> response = orderRepository.findOrdersByStatus(status, pageable);
-        return new ServiceResult<>(true, "orders fetched successfully", response);
+        return ServiceResult.success(response, "Orders successfully");
     }
 }
