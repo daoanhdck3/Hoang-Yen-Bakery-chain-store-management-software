@@ -38,7 +38,7 @@ public class ProductServiceImpl implements ProductService {
 
         if (employee != null && employee.getBranchId() != null && employee.getBranchId() == product.getBranchId()) {
             return ServiceResult.success(product, "Get product by id successfully");
-        } else return ServiceResult.fail("Not Found");
+        } else throw new NotFound("Product not found");
     }
 
     @Override
