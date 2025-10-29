@@ -1,24 +1,42 @@
 package com.example.hoangyenbakery.entity.dto.response;
 
+import lombok.*;
+
+@Getter
+@Setter
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
 public class ServiceResult<T> {
     private boolean success;
+    private String code;
     private String message;
     private T data;
 
-    public ServiceResult() {}
-
-    public ServiceResult(boolean success, String message, T data) {
-        this.success = success;
-        this.message = message;
-        this.data = data;
-    }
-
     public static <T> ServiceResult<T> success(T data, String message) {
-        return new ServiceResult<>(true, message, data);
+        return ServiceResult.<T>builder()
+                .success(true)
+                .code("SUCCESS")
+                .message(message)
+                .data(data)
+                .build();
     }
 
-    public static <T> ServiceResult<T> fail(String message) {
-        return new ServiceResult<>(false, message, null);
+    public static <T> ServiceResult<T> fail(String code, String message) {
+        return ServiceResult.<T>builder()
+                .success(false)
+                .code(code)
+                .message(message)
+                .data(null)
+                .build();
+    }
+
+    public static ServiceResult deleteSuccess(String message) {
+        return ServiceResult.builder()
+                .success(true)
+                .code("SUCCESS")
+                .message(message)
+                .build();
     }
 
     public boolean isSuccess() { return success; }

@@ -11,6 +11,9 @@ import com.example.hoangyenbakery.entity.dto.response.order.CartItemResponse;
 import com.example.hoangyenbakery.entity.dto.response.order.CartResponse;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import com.example.hoangyenbakery.entity.dto.response.order.OrderResponse;
+import com.example.hoangyenbakery.exception.InternalServerError;
+import com.example.hoangyenbakery.exception.NotFound;
+import com.example.hoangyenbakery.exception.RequestNullException;
 import com.example.hoangyenbakery.repository.*;
 import com.example.hoangyenbakery.service.OrderService;
 import jakarta.transaction.Transactional;
@@ -18,6 +21,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpServerErrorException;
 import vn.payos.PayOS;
 import vn.payos.model.v2.paymentRequests.CreatePaymentLinkRequest;
 import vn.payos.model.v2.paymentRequests.CreatePaymentLinkResponse;
@@ -52,15 +56,10 @@ public class OrderServiceImpl implements OrderService {
     @Override
     @Transactional
     public ServiceResult<AddToCartResponse> addToCart(AddToCartRequest request) {
-        if (request == null || request.getDetail() == null || request.getDetail().isEmpty()) {
-            return new ServiceResult<>(false, "Cart items cannot be empty", null);
-        }
+        if (request == null || request.getDetail() == null || request.getDetail().isEmpty()) throw new RequestNullException("AddToCartRequest");
 
         Long customerId = request.getCustomerId();
-        Customer customer = customerRepository.findById(customerId).orElse(null);
-        if(customer == null) {
-            return new ServiceResult<>(false, "Customer not found", null);
-        }
+        Customer customer = customerRepository.findById(customerId).orElseThrow(() -> new NotFound("Customer not found"));
 
         Order order = orderRepository.findByCustomerIdAndStatusAndIsDeletedFalse(customerId, String.valueOf(PENDING))
                 .orElseGet(() -> {
@@ -82,7 +81,7 @@ public class OrderServiceImpl implements OrderService {
             boolean existsInBranch = warehouseRepository.existsByProductIdAndBranchIdAndIsDeletedFalse(product.getProductId(), branchId);
 
             if (!existsInBranch) {
-                return new ServiceResult<>(false, "Product " + product.getProductName() + " is not available in this branch", null);
+                throw new NotFound("Product " + product.getProductName() + " is not available in this branch");
             }
 
             Optional<OrderDetail> existingDetailOpt = orderDetailRepository
@@ -136,7 +135,7 @@ public class OrderServiceImpl implements OrderService {
         }
 
 
-        return new ServiceResult<>(true, "", response);
+        return ServiceResult.success(response,"AddToCartResponse successfully");
     }
 
     @Override
@@ -168,11 +167,11 @@ public class OrderServiceImpl implements OrderService {
             CreatePaymentLinkResponse data = payOS.paymentRequests().create(paymentData);
             order.setStatus(String.valueOf(WAITING_PAYMENT));
             orderRepository.save(order);
-            return new ServiceResult<>(true, "Payment link created successfully", data);
+            return ServiceResult.success(data, "Payment link has been created successfully");
 
         } catch (Exception e) {
             e.printStackTrace();
-            return new ServiceResult<>(false, "Fail to create payment link", null);
+            throw new InternalServerError("Internal Server Error");
         }
     }
 
@@ -189,7 +188,7 @@ public class OrderServiceImpl implements OrderService {
                     .netAmount(BigDecimal.ZERO)
                     .status("EMPTY")
                     .build();
-            return new ServiceResult<>(false, "", emptyCart);
+            throw new NotFound("Order not found");
         }
 
         List<OrderDetail> details = orderDetailRepository.findAllByOrderIdAndIsDeletedFalse(order.getOrderId());
@@ -215,21 +214,21 @@ public class OrderServiceImpl implements OrderService {
                 .items(itemResponses)
                 .build();
 
-        return new ServiceResult<>(true, "", cartResponse);
+        return ServiceResult.success(cartResponse, "CartResponse successfully");
     }
 
     @Override
     public ServiceResult<Page<OrderResponse>> getOrderList(Pageable pageable) {
         Page<OrderResponse> orders = orderRepository.getListOrder(pageable);
-        if(orders.isEmpty()) return new ServiceResult<>(false, "Order list is empty", null);
-        return new ServiceResult<>(true, "Fetched orders successfully", orders);
+        if(orders.isEmpty()) throw new NotFound("Order not found");
+        return ServiceResult.success(orders, "Orders successfully");
     }
 
     @Override
     public ServiceResult<Page<OrderResponse>> getOrdersByCustomerId(Long customerId,Pageable pageable){
         Page<OrderResponse> orders = orderRepository.getOrdersByCustomerId(customerId, pageable);
-        if(orders.isEmpty()) return new ServiceResult<>(false, "Order list is empty", null);
-        return new ServiceResult<>(true, "Fetched orders successfully", orders);
+        if(orders.isEmpty()) throw new NotFound("Order not found");
+        return ServiceResult.success(orders, "Orders successfully");
     }
 
 }

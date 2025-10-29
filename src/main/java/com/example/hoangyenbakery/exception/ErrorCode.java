@@ -9,7 +9,8 @@ public enum ErrorCode {
     NO_PERMISSION("002","no permission"),
     NOT_FOUND("003","not found"),
     EXIST("004", "EXIST"),
-    REQUEST_NULL("005","request null"),;
+    REQUEST_NULL("005","request null"),
+    INTERNAL_SERVER_ERROR("006","Internal Server Error");
 
     private final String code;
     private final String message;

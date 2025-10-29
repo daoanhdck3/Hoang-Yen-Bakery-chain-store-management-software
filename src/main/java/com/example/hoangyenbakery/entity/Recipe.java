@@ -20,11 +20,17 @@ public class Recipe {
     @Column(name = "recipe_id")
     private Long recipeId;
 
-    @Column(name = "product_id", nullable = false)
+    @Column(name = "product_id")
     private Long productId;
+
+    @Column(name = "product_code")
+    private String productCode;
 
     @Column(nullable = false, length = 150)
     private String name;
+
+    @Column(name = "recipe_code")
+    private String recipeCode;
 
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
