@@ -13,7 +13,6 @@ import java.time.LocalDateTime;
 
 @RestController
 @RequestMapping("/materials")
-@CrossOrigin(origins = "*")
 public class MaterialController {
 
     private final MaterialService materialService;
