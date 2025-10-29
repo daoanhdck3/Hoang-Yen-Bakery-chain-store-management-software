@@ -2,6 +2,7 @@ package com.example.hoangyenbakery.service.impl;
 
 import com.example.hoangyenbakery.entity.Promotion;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
+import com.example.hoangyenbakery.entity.enums.PromotionStatus;
 import com.example.hoangyenbakery.exception.NotFound;
 import com.example.hoangyenbakery.exception.RequestNullException;
 import com.example.hoangyenbakery.exception.ResourceExistException;
@@ -63,10 +64,11 @@ public class PromotionServiceImpl implements PromotionService {
         if (promotion.getEndDate() != null && promotion.getEndDate().isBefore(promotion.getStartDate()))
             throw new RequestNullException("End date must be after start date");
 
+        promotion.setStatus(String.valueOf(PromotionStatus.ACTIVE));
+
         promotion.setCreatedAt(LocalDateTime.now());
         promotion.setUpdatedAt(LocalDateTime.now());
         promotion.setIsDeleted(false);
-        promotion.setStatus("ACTIVE");
 
         Promotion saved = promotionRepository.save(promotion);
         return ServiceResult.success(saved, "Promotion created successfully");
