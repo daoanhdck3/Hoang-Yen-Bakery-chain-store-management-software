@@ -23,6 +23,12 @@ public class Material {
     @Column(name = "material_name", nullable = false, length = 150)
     private String materialName;
 
+    @Column(name = "material_code")
+    private String materialCode;
+
+    @Column(name = "supplier_id")
+    private Long supplierId;
+
     @Column(name = "category_id")
     private Long categoryId;
 

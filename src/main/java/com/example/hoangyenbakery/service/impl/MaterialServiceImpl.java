@@ -1,6 +1,7 @@
 package com.example.hoangyenbakery.service.impl;
 
 import com.example.hoangyenbakery.entity.Material;
+import com.example.hoangyenbakery.entity.dto.jpa.MaterialCountDto;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import com.example.hoangyenbakery.exception.NotFound;
 import com.example.hoangyenbakery.exception.RequestNullException;
@@ -9,6 +10,7 @@ import com.example.hoangyenbakery.repository.MaterialRepository;
 import com.example.hoangyenbakery.service.MaterialService;
 import com.example.hoangyenbakery.utils.GeneralService;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
@@ -28,8 +30,8 @@ public class MaterialServiceImpl implements MaterialService {
     }
 
     @Override
-    public ServiceResult<Page<Material>> getAllMaterials(Pageable pageable) {
-        Page<Material> materials = materialRepository.findAllActive(pageable);
+    public ServiceResult<Page<MaterialCountDto>> getAllMaterials(Pageable pageable) {
+        Page<MaterialCountDto> materials = materialRepository.findAllActive(pageable);
         return ServiceResult.success(materials, "Fetched all active materials successfully");
     }
 
@@ -42,6 +44,12 @@ public class MaterialServiceImpl implements MaterialService {
                 .orElseThrow(() -> new NotFound("Material not found or deleted with ID: " + materialId));
 
         return ServiceResult.success(material, "Fetched material successfully");
+    }
+    @Override
+    public ServiceResult<Page<Material>> getMaterialByMaterialCode(String materialCode, int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        Page<Material> materials = materialRepository.findByIsDeletedIsFalseAndMaterialCode(materialCode, pageable);
+        return ServiceResult.success(materials, "Fetched material successfully");
     }
 
     @Override
