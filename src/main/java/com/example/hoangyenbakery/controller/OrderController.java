@@ -23,7 +23,7 @@ public class OrderController {
     private final OrderService orderService;
 
     @PostMapping("/add")
-    public ResponseEntity<ApiResponse<AddToCartResponse>> addToCart(@RequestBody AddToCartRequest  request) {
+    public ResponseEntity<ApiResponse<AddToCartResponse>> addToCart(@RequestBody AddToCartRequest request) {
 
         ServiceResult<AddToCartResponse> result = orderService.addToCart(request);
 
@@ -68,10 +68,15 @@ public class OrderController {
     }
 
     @GetMapping("/orders")
-    public ResponseEntity<ApiResponse<Page<OrderResponse>>> getOrderList(@PageableDefault(page = 0, size = 10, sort = "createdAt", direction = org.springframework.data.domain.Sort.Direction.DESC)
-                                                         Pageable pageable) {
-        ServiceResult<Page<OrderResponse>> result = orderService.getOrderList(pageable);
-
+    public ResponseEntity<ApiResponse<Page<OrderResponse>>> getOrderList(@PathVariable("status") String status,
+                                                                         @PageableDefault(page = 0, size = 10, sort = "createdAt", direction = org.springframework.data.domain.Sort.Direction.DESC)
+                                                                         Pageable pageable) {
+        ServiceResult<Page<OrderResponse>> result;
+        if (status == null) {
+            result = orderService.getOrderList(pageable);
+        } else {
+            result = orderService.getOrdersByStatus(status, pageable);
+        }
         return ResponseEntity
                 .status(HttpStatus.OK)
                 .body(ApiResponse.success(result.getData(), result.getMessage()));
@@ -80,8 +85,8 @@ public class OrderController {
     @GetMapping("/order/{customerId}")
     public ResponseEntity<ApiResponse<Page<OrderResponse>>> getOrdersByCustomerId(@PathVariable("customerId") Long customerId,
                                                                                   @PageableDefault(page = 0, size = 10, sort = "createdAt", direction = org.springframework.data.domain.Sort.Direction.DESC)
-                                                                         Pageable pageable) {
-        ServiceResult<Page<OrderResponse>> result = orderService.getOrdersByCustomerId(customerId,pageable);
+                                                                                  Pageable pageable) {
+        ServiceResult<Page<OrderResponse>> result = orderService.getOrdersByCustomerId(customerId, pageable);
 
         return ResponseEntity
                 .status(HttpStatus.OK)

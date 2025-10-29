@@ -6,11 +6,8 @@ import com.example.hoangyenbakery.entity.OrderDetail;
 import com.example.hoangyenbakery.entity.Product;
 import com.example.hoangyenbakery.entity.dto.request.order.AddToCartRequest;
 import com.example.hoangyenbakery.entity.dto.request.ProductCartRequest;
-import com.example.hoangyenbakery.entity.dto.response.order.AddToCartResponse;
-import com.example.hoangyenbakery.entity.dto.response.order.CartItemResponse;
-import com.example.hoangyenbakery.entity.dto.response.order.CartResponse;
+import com.example.hoangyenbakery.entity.dto.response.order.*;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
-import com.example.hoangyenbakery.entity.dto.response.order.OrderResponse;
 import com.example.hoangyenbakery.repository.*;
 import com.example.hoangyenbakery.service.OrderService;
 import jakarta.transaction.Transactional;
@@ -226,10 +223,34 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
-    public ServiceResult<Page<OrderResponse>> getOrdersByCustomerId(Long customerId,Pageable pageable){
-        Page<OrderResponse> orders = orderRepository.getOrdersByCustomerId(customerId, pageable);
+    public ServiceResult<Page<OrderResponse>> searchOrderList(String search, Pageable pageable) {
+        Page<OrderResponse> orders = orderRepository.getListOrder(pageable);
         if(orders.isEmpty()) return new ServiceResult<>(false, "Order list is empty", null);
         return new ServiceResult<>(true, "Fetched orders successfully", orders);
     }
 
+    @Override
+    public ServiceResult<Page<OrderResponse>> searchListOrderByPriceRange(BigDecimal minPrice, BigDecimal maxPrice, Pageable pageable) {
+        Page<OrderResponse> orders = orderRepository.searchListOrderByPriceRange(minPrice, maxPrice, pageable);
+        if(orders.isEmpty()) return new ServiceResult<>(false, "Order list is empty", null);
+        return new ServiceResult<>(true, "Fetched orders successfully", orders);
+    }
+    @Override
+    public ServiceResult<Page<OrderResponse>> getOrdersByCustomerId(Long customerId, Pageable pageable){
+        Page<OrderResponse> orders = orderRepository.getOrdersByCustomerId(customerId, pageable);
+        if(orders.isEmpty()) return new ServiceResult<>(false, "Order list is empty", null);
+        return new ServiceResult<>(true, "orders successfully", orders);
+    }
+
+    @Override
+    public ServiceResult<OrderDashboardResponse> getOrderDashboard() {
+        OrderDashboardResponse response = orderRepository.getOrderDashboardData();
+        return new ServiceResult<>(true, "Dashboard statistics fetched successfully", response);
+    }
+
+    @Override
+    public ServiceResult<Page<OrderResponse>> getOrdersByStatus(String status, Pageable pageable) {
+        Page<OrderResponse> response = orderRepository.findOrdersByStatus(status, pageable);
+        return new ServiceResult<>(true, "orders fetched successfully", response);
+    }
 }
