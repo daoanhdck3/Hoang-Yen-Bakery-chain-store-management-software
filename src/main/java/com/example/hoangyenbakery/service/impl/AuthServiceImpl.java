@@ -7,6 +7,7 @@ import com.example.hoangyenbakery.entity.dto.request.LoginRequest;
 import com.example.hoangyenbakery.entity.dto.request.RegisterRequest;
 import com.example.hoangyenbakery.entity.dto.response.AuthResponse;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
+import com.example.hoangyenbakery.exception.NotFound;
 import com.example.hoangyenbakery.repository.*;
 import com.example.hoangyenbakery.service.AuthService;
 import com.example.hoangyenbakery.service.RolePermissionService;
@@ -49,10 +50,10 @@ public class AuthServiceImpl implements AuthService {
     public ServiceResult<AuthResponse> login(LoginRequest request, HttpServletResponse response) {
         Map<String,Integer> rolePermission = new HashMap<>();
         User user = userRepository.findByUsername(request.getUsername())
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new NotFound("wrong user or password"));
 
         if (!passwordEncoder.matches(request.getPassword(), user.getPasswordHash())) {
-            throw new RuntimeException("Invalid credentials");
+            throw new NotFound("wrong user or password");
         }
 
         Set<Roles> roles = user.getRoles();
