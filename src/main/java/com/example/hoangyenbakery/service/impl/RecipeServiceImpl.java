@@ -1,9 +1,12 @@
 package com.example.hoangyenbakery.service.impl;
 
+import com.example.hoangyenbakery.entity.ProductCode;
 import com.example.hoangyenbakery.entity.Recipe;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import com.example.hoangyenbakery.exception.NotFound;
+import com.example.hoangyenbakery.exception.ResourceExistException;
 import com.example.hoangyenbakery.repository.RecipeRepository;
+import com.example.hoangyenbakery.service.ProductCodeService;
 import com.example.hoangyenbakery.service.RecipeService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -17,6 +20,9 @@ public class RecipeServiceImpl implements RecipeService {
 
     @Autowired
     private RecipeRepository recipeRepository;
+
+    @Autowired
+    private ProductCodeService productCodeService;
 
     @Override
     public ServiceResult<Page<Recipe>> findAllRecipes(int page, int size) {
@@ -57,12 +63,11 @@ public class RecipeServiceImpl implements RecipeService {
 
     @Override
     public ServiceResult<Recipe> createRecipe(Recipe recipe) {
-
-        findByProductCode(recipe.getProductCode());
-        findByRecipeCode(recipe.getRecipeCode());
+        ProductCode productCode = productCodeService.findByProductCode(recipe.getProductCode()).getData();
+        if (findByRecipeCode(recipe.getRecipeCode()) != null) throw  new ResourceExistException("Recipe Already Exist");
 
         Recipe newRecipe = Recipe.builder()
-                .productCode(recipe.getProductCode())
+                .productCode(productCode.getProductCode())
                 .name(recipe.getName())
                 .recipeCode(recipe.getRecipeCode())
                 .build();
@@ -95,6 +100,6 @@ public class RecipeServiceImpl implements RecipeService {
         recipeExist.setIsDeleted(true);
 
         recipeRepository.save(recipeExist);
-        return null;
+        return ServiceResult.deleteSuccess("Delete Recipe Successfully");
     }
 }
