@@ -11,7 +11,7 @@ import com.example.hoangyenbakery.service.CustomerService;
 import com.example.hoangyenbakery.service.PreOrderService;
 import com.example.hoangyenbakery.service.ProductionPlanService;
 import com.example.hoangyenbakery.utils.GeneralService;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -26,26 +26,18 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
+@RequiredArgsConstructor
 public class PreOrderServiceImpl implements PreOrderService {
 
-    @Autowired
-    private PreOrderRepository preOrderRepository;
-    @Autowired
-    private GeneralService generalService;
-    @Autowired
-    private EmployeeRepository employeeRepository;
-    @Autowired
-    private CustomerService customerService;
-    @Autowired
-    private ProductRepository productRepository;
-    @Autowired
-    private PreOrderDetailRepository preOrderDetailRepository;
-    @Autowired
-    private ProductionPlanService productionPlanService;
-    @Autowired
-    private ProductionPlanDetailRepository productionPlanDetailRepository;
-    @Autowired
-    private RecipeRepository recipeRepository;
+    private final PreOrderRepository preOrderRepository;
+    private final GeneralService generalService;
+    private final EmployeeRepository employeeRepository;
+    private final CustomerService customerService;
+    private final ProductRepository productRepository;
+    private final PreOrderDetailRepository preOrderDetailRepository;
+    private final ProductionPlanService productionPlanService;
+    private final ProductionPlanDetailRepository productionPlanDetailRepository;
+    private final RecipeRepository recipeRepository;
 
     @Override
     public ServiceResult<Page<PreOrder>> getAllPreOrders(int page,int size) {

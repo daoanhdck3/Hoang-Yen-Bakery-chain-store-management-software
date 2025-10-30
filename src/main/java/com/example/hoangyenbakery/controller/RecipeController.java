@@ -4,19 +4,17 @@ import com.example.hoangyenbakery.entity.Recipe;
 import com.example.hoangyenbakery.entity.dto.response.ApiResponse;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import com.example.hoangyenbakery.service.RecipeService;
+import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/recipes")
+@AllArgsConstructor
 public class RecipeController {
 
     private final RecipeService recipeService;
-
-    public RecipeController(RecipeService recipeService) {
-        this.recipeService = recipeService;
-    }
 
     @GetMapping
     public ResponseEntity<ApiResponse<Page<Recipe>>> getAllRecipes(

@@ -9,6 +9,7 @@ import com.example.hoangyenbakery.exception.ResourceExistException;
 import com.example.hoangyenbakery.repository.MaterialRepository;
 import com.example.hoangyenbakery.service.MaterialService;
 import com.example.hoangyenbakery.utils.GeneralService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -19,15 +20,11 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 public class MaterialServiceImpl implements MaterialService {
 
     private final MaterialRepository materialRepository;
     private final GeneralService generalService;
-
-    public MaterialServiceImpl(MaterialRepository materialRepository, GeneralService generalService) {
-        this.materialRepository = materialRepository;
-        this.generalService = generalService;
-    }
 
     @Override
     public ServiceResult<Page<MaterialCountDto>> getAllMaterials(Pageable pageable) {

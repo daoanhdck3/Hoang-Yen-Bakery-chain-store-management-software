@@ -7,8 +7,7 @@ import com.example.hoangyenbakery.exception.ResourceExistException;
 import com.example.hoangyenbakery.repository.ProductCodeRepository;
 import com.example.hoangyenbakery.service.ProductCodeService;
 import com.example.hoangyenbakery.utils.GeneralService;
-import jakarta.persistence.EntityNotFoundException;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -18,12 +17,11 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 
 @Service
+@AllArgsConstructor
 public class ProductCodeServiceImpl implements ProductCodeService {
 
-    @Autowired
-    private ProductCodeRepository productCodeRepository;
-    @Autowired
-    private GeneralService generalService;
+    private final ProductCodeRepository productCodeRepository;
+    private final GeneralService generalService;
 
     @Override
     public ServiceResult<Page<ProductCode>> findAllProductCodes(int page, int size) {

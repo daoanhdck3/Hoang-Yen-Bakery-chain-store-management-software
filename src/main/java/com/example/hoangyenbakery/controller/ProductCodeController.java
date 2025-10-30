@@ -4,19 +4,17 @@ import com.example.hoangyenbakery.entity.ProductCode;
 import com.example.hoangyenbakery.entity.dto.response.ApiResponse;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import com.example.hoangyenbakery.service.ProductCodeService;
+import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/product-code")
+@AllArgsConstructor
 public class ProductCodeController {
 
     private final ProductCodeService productCodeService;
-
-    public ProductCodeController(ProductCodeService productCodeService) {
-        this.productCodeService = productCodeService;
-    }
 
     @GetMapping
     public ResponseEntity<ApiResponse<Page<ProductCode>>> getAllProductCodes(
