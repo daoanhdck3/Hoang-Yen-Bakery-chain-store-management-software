@@ -11,5 +11,6 @@ import java.util.Optional;
 @Repository
 public interface ProductCategoryRepository extends JpaRepository<ProductCategory, Long> {
     Page<ProductCategory> findAllByIsDeletedFalse(Pageable pageable);
-    Optional<ProductCategory> findByCategoryId(Long id);
+    Optional<ProductCategory> findByCategoryIdAndIsDeletedFalse(Long id);
+    Optional<ProductCategory> findProductCategoryByCategoryIdAndIsDeletedFalse(Long id);
 }
