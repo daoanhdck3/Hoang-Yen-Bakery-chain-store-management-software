@@ -17,7 +17,6 @@ import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseCookie;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -35,16 +34,11 @@ public class AuthServiceImpl implements AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final RefreshTokenRepository refreshTokenRepository;
-    @Autowired
-    private RolePermissionService rolePermissionService;
-    @Autowired
-    private RoleRepository roleRepository;
-    @Autowired
-    private GeneralService generalService;
-    @Autowired
-    private EmployeeRepository employeeRepository;
-    @Autowired
-    private ApprovalMatrixRepository aMatrixRepository;
+    private final RolePermissionService rolePermissionService;
+    private final RoleRepository roleRepository;
+    private final GeneralService generalService;
+    private final EmployeeRepository employeeRepository;
+    private final ApprovalMatrixRepository aMatrixRepository;
 
     @Override
     public ServiceResult<AuthResponse> login(LoginRequest request, HttpServletResponse response) {
