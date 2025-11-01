@@ -15,7 +15,7 @@ import com.example.hoangyenbakery.exception.ResourceExistException;
 import com.example.hoangyenbakery.repository.*;
 import com.example.hoangyenbakery.service.OtherService;
 import com.example.hoangyenbakery.utils.GeneralService;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.AllArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,27 +28,19 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
+@AllArgsConstructor
 public class OtherServiceImpl implements OtherService {
-    @Autowired
-    private UomConversionRepository uomConversionRepository;
-    @Autowired
-    private GeneralService generalService;
-    @Autowired
-    private UserRepository userRepository;
-    @Autowired
-    private RoleRepository roleRepository;
-    @Autowired
-    private EmployeeRepository employeeRepository;
-    @Autowired
-    private ApprovalMatrixRepository aMatrixRepository;
-    @Autowired
-    private PasswordEncoder passwordEncoder;
-    @Autowired
-    private InventoryThresholdRepository inventoryThresholdRepository;
-    @Autowired
-    private BranchRepository branchRepository;
-    @Autowired
-    private WarehouseRepository warehouseRepository;
+
+    private final UomConversionRepository uomConversionRepository;
+    private final GeneralService generalService;
+    private final UserRepository userRepository;
+    private final RoleRepository roleRepository;
+    private final EmployeeRepository employeeRepository;
+    private final ApprovalMatrixRepository aMatrixRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final InventoryThresholdRepository inventoryThresholdRepository;
+    private final BranchRepository branchRepository;
+    private final WarehouseRepository warehouseRepository;
 
     @Override
     public ServiceResult<UomConversion> updateUom(Long uomId, UpdateUom newRate) {

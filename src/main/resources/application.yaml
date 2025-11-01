@@ -4,6 +4,10 @@ server:
 spring:
   application:
     name: hoangyenbakery
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 50MB
 
   datasource:
     url: jdbc:postgresql://52.64.76.238:5432/production_db
@@ -42,3 +46,6 @@ springdoc:
     operations-sorter: method
     tags-sorter: alpha
     display-request-duration: true
+
+cloudinary:
+  cloudinary_url: cloudinary://577342716538944:ggo3_y8kZJs7Hlez_adsw6e7Pwo@dpkrl8ur1

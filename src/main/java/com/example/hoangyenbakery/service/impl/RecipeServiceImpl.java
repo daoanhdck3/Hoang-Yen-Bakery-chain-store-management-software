@@ -8,7 +8,7 @@ import com.example.hoangyenbakery.exception.ResourceExistException;
 import com.example.hoangyenbakery.repository.RecipeRepository;
 import com.example.hoangyenbakery.service.ProductCodeService;
 import com.example.hoangyenbakery.service.RecipeService;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -16,13 +16,11 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 @Service
+@AllArgsConstructor
 public class RecipeServiceImpl implements RecipeService {
 
-    @Autowired
-    private RecipeRepository recipeRepository;
-
-    @Autowired
-    private ProductCodeService productCodeService;
+    private final RecipeRepository recipeRepository;
+    private final ProductCodeService productCodeService;
 
     @Override
     public ServiceResult<Page<Recipe>> findAllRecipes(int page, int size) {

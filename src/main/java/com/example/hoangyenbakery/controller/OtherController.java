@@ -12,8 +12,7 @@ import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import com.example.hoangyenbakery.service.OtherService;
 import com.example.hoangyenbakery.service.RolePermissionService;
 import com.example.hoangyenbakery.service.RoleService;
-import lombok.Getter;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -25,13 +24,12 @@ import java.util.Map;
 @RestController
 @RequestMapping("/admin")
 @PreAuthorize("hasRole('ADMIN')")
+@AllArgsConstructor
 public class OtherController {
-    @Autowired
-    private OtherService otherService;
-    @Autowired
-    private RolePermissionService rolePermissionService;
-    @Autowired
-    private RoleService roleService;
+
+    private final OtherService otherService;
+    private final RolePermissionService rolePermissionService;
+    private final RoleService roleService;
 
     @PutMapping("/uom/{uomId}")
     public ResponseEntity<ApiResponse<UomConversion>> updateUom(

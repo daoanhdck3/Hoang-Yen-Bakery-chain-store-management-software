@@ -4,10 +4,10 @@ import com.example.hoangyenbakery.entity.Material;
 import com.example.hoangyenbakery.entity.dto.response.ApiResponse;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import com.example.hoangyenbakery.service.MaterialService;
+import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.*;
-import org.springframework.security.core.parameters.P;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
@@ -15,13 +15,10 @@ import java.time.LocalDateTime;
 
 @RestController
 @RequestMapping("/materials")
+@AllArgsConstructor
 public class MaterialController {
 
     private final MaterialService materialService;
-
-    public MaterialController(MaterialService materialService) {
-        this.materialService = materialService;
-    }
 
     // Get all materials (paginated)
     @GetMapping

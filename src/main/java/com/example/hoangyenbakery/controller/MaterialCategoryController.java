@@ -4,19 +4,17 @@ import com.example.hoangyenbakery.entity.MaterialCategory;
 import com.example.hoangyenbakery.entity.dto.response.ApiResponse;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import com.example.hoangyenbakery.service.MaterialCategoryService;
+import lombok.AllArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/material-categories")
+@AllArgsConstructor
 public class MaterialCategoryController {
 
     private final MaterialCategoryService materialCategoryService;
-
-    public MaterialCategoryController(MaterialCategoryService materialCategoryService) {
-        this.materialCategoryService = materialCategoryService;
-    }
 
     // Get all categories (paginated)
     @GetMapping

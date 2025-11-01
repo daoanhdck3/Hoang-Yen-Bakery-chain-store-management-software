@@ -6,20 +6,17 @@ import com.example.hoangyenbakery.entity.enums.ProductionShift;
 import com.example.hoangyenbakery.repository.ProductionPlanRepository;
 import com.example.hoangyenbakery.service.ProductionPlanService;
 import com.example.hoangyenbakery.utils.GeneralService;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDate;
-
 @Service
+@AllArgsConstructor
 public class ProductionPlanServiceImpl implements ProductionPlanService {
 
-    @Autowired
-    private ProductionPlanRepository productionPlanRepository;
-    @Autowired
-    private GeneralService generalService;
+    private final ProductionPlanRepository productionPlanRepository;
+    private final GeneralService generalService;
 
     @Override
     public ServiceResult<Page<ProductionPlan>> getAllProductionPlan(Pageable pageable) {

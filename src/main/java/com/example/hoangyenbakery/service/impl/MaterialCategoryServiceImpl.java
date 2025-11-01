@@ -7,19 +7,18 @@ import com.example.hoangyenbakery.exception.RequestNullException;
 import com.example.hoangyenbakery.exception.ResourceExistException;
 import com.example.hoangyenbakery.repository.MaterialCategoryRepository;
 import com.example.hoangyenbakery.service.MaterialCategoryService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 
 @Service
+@RequiredArgsConstructor
 public class MaterialCategoryServiceImpl implements MaterialCategoryService {
 
     private final MaterialCategoryRepository materialCategoryRepository;
 
-    public MaterialCategoryServiceImpl(MaterialCategoryRepository materialCategoryRepository) {
-        this.materialCategoryRepository = materialCategoryRepository;
-    }
 
     @Override
     public ServiceResult<Page<MaterialCategory>> getAllCategories(Pageable pageable, String search) {
