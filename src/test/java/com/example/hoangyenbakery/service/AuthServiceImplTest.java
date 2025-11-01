@@ -78,7 +78,7 @@ class AuthServiceImplTest {
 
         RuntimeException ex = assertThrows(RuntimeException.class,
                 () -> authService.login(new LoginRequest("ghost", "123"), response));
-        assertEquals("User not found", ex.getMessage());
+        assertEquals("wrong user or password", ex.getMessage());
     }
 
     // --- WRONG PASSWORD ---
@@ -93,7 +93,7 @@ class AuthServiceImplTest {
 
         RuntimeException ex = assertThrows(RuntimeException.class,
                 () -> authService.login(new LoginRequest("testuser", "wrong"), response));
-        assertEquals("Invalid credentials", ex.getMessage());
+        assertEquals("wrong user or password", ex.getMessage());
     }
 
     // --- NO ROLES ---

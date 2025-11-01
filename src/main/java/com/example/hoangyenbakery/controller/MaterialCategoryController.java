@@ -22,9 +22,11 @@ public class MaterialCategoryController {
     @GetMapping
     public ResponseEntity<ApiResponse<?>> getAllCategories(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) {
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(required = false) String search
+            ) {
 
-        ServiceResult<?> result = materialCategoryService.getAllCategories(PageRequest.of(page, size));
+        ServiceResult<?> result = materialCategoryService.getAllCategories(PageRequest.of(page, size), search);
         return ResponseEntity.status(HttpStatus.OK)
                 .body(ApiResponse.success(result.getData(), result.getMessage()));
     }
