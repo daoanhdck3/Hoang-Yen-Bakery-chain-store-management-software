@@ -57,9 +57,6 @@ public class MaterialServiceImpl implements MaterialService {
         if (material.getMaterialName() == null || material.getMaterialName().trim().isEmpty())
             throw new RequestNullException("Material name cannot be empty");
 
-        if (materialRepository.existsByMaterialNameIgnoreCase(material.getMaterialName()))
-            throw new ResourceExistException("Material already exists: " + material.getMaterialName());
-
         var currentUser = generalService.getCurrentUser();
         System.out.println("Created by: " + currentUser.getUsername());
 
