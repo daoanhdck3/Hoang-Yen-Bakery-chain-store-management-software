@@ -58,10 +58,8 @@ public class MaterialServiceImpl implements MaterialService {
             throw new RequestNullException("Material name cannot be empty");
 
         var currentUser = generalService.getCurrentUser();
-        System.out.println("Created by: " + currentUser.getUsername());
 
         material.setCreatedAt(LocalDateTime.now());
-        material.setUpdatedAt(LocalDateTime.now());
         material.setIsDeleted(false);
         material.setStatus(MaterialStatus.AVAILABLE.toString());
         Material saved = materialRepository.save(material);
