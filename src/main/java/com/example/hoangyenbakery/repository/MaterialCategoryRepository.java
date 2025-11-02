@@ -19,4 +19,10 @@ public interface MaterialCategoryRepository extends JpaRepository<MaterialCatego
 
     @Query("SELECT c FROM MaterialCategory c WHERE c.isDeleted = false AND c.materialCategoryId = :id")
     Optional<MaterialCategory> findActiveById(@Param("id") Long id);
+
+    @Query("SELECT c FROM MaterialCategory c " +
+            "WHERE c.isDeleted = false " +
+            "AND LOWER(c.categoryName) LIKE LOWER(CONCAT('%', :search, '%'))")
+    Page<MaterialCategory> searchByName(@Param("search") String search, Pageable pageable);
+
 }
