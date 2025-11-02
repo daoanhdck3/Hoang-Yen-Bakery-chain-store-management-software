@@ -3,6 +3,7 @@ package com.example.hoangyenbakery.service.impl;
 import com.example.hoangyenbakery.entity.Material;
 import com.example.hoangyenbakery.entity.dto.jpa.MaterialCountDto;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
+import com.example.hoangyenbakery.entity.enums.MaterialStatus;
 import com.example.hoangyenbakery.exception.NotFound;
 import com.example.hoangyenbakery.exception.RequestNullException;
 import com.example.hoangyenbakery.exception.ResourceExistException;
@@ -65,6 +66,7 @@ public class MaterialServiceImpl implements MaterialService {
         material.setCreatedAt(LocalDateTime.now());
         material.setUpdatedAt(LocalDateTime.now());
         material.setIsDeleted(false);
+        material.setStatus(MaterialStatus.AVAILABLE.toString());
         Material saved = materialRepository.save(material);
         return ServiceResult.success(saved, "Material created successfully");
     }
