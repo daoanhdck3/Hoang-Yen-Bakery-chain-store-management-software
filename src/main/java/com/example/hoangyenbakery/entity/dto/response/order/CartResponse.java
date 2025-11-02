@@ -1,4 +1,4 @@
-package com.example.hoangyenbakery.entity.dto.response;
+package com.example.hoangyenbakery.entity.dto.response.order;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;

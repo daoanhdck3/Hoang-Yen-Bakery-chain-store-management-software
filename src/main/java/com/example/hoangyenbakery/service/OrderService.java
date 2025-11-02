@@ -1,13 +1,34 @@
 package com.example.hoangyenbakery.service;
 
-import com.example.hoangyenbakery.entity.dto.request.AddToCartRequest;
-import com.example.hoangyenbakery.entity.dto.response.AddToCartResponse;
-import com.example.hoangyenbakery.entity.dto.response.CartResponse;
+import com.example.hoangyenbakery.entity.dto.request.order.AddToCartRequest;
+import com.example.hoangyenbakery.entity.dto.response.order.AddToCartResponse;
+import com.example.hoangyenbakery.entity.dto.response.order.CartResponse;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
+import com.example.hoangyenbakery.entity.dto.response.order.OrderDashboardResponse;
+import com.example.hoangyenbakery.entity.dto.response.order.OrderResponse;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import vn.payos.model.v2.paymentRequests.CreatePaymentLinkResponse;
+
+import java.math.BigDecimal;
 
 public interface OrderService {
 
     ServiceResult<AddToCartResponse> addToCart(AddToCartRequest  request);
 
-    ServiceResult<CartResponse> showCart(Long customerId);
+    ServiceResult<CartResponse> showCart(Long orderId);
+
+    ServiceResult<CreatePaymentLinkResponse> createPaymentLink(Long orderId);
+
+    ServiceResult<Page<OrderResponse>> getOrderList(Pageable pageable);
+
+    ServiceResult<Page<OrderResponse>> searchOrderList(String search, Pageable pageable);
+
+    ServiceResult<Page<OrderResponse>> searchListOrderByPriceRange(BigDecimal minPrice, BigDecimal maxPrice, Pageable pageable);
+
+    ServiceResult<Page<OrderResponse>> getOrdersByCustomerId(Long customerId,Pageable pageable);
+
+    ServiceResult<OrderDashboardResponse> getOrderDashboard();
+
+    ServiceResult<Page<OrderResponse>> getOrdersByStatus(String status, Pageable pageable);
 }

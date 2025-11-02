@@ -1,6 +1,7 @@
 package com.example.hoangyenbakery.repository;
 
 import com.example.hoangyenbakery.entity.Material;
+import com.example.hoangyenbakery.entity.dto.jpa.MaterialCountDto;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.*;
@@ -17,8 +18,20 @@ public interface MaterialRepository extends JpaRepository<Material, Long> {
 
     boolean existsByMaterialNameIgnoreCase(String materialName);
 
-    @Query("SELECT m FROM Material m WHERE m.isDeleted = false")
-    Page<Material> findAllActive(Pageable pageable);
+    @Query("""
+            SELECT new com.example.hoangyenbakery.entity.dto.jpa.MaterialCountDto(
+                m.materialCode,
+                m.materialName,
+                m.unitOfMeasure,
+                SUM(m.quantity) 
+            )
+            FROM Material m
+            WHERE m.isDeleted = false AND m.status = 'AVAILABLE'
+            GROUP BY m.materialCode, m.materialName, m.unitOfMeasure
+            """)
+    Page<MaterialCountDto> findAllActive(Pageable pageable);
+
+    Page<Material> findByIsDeletedIsFalseAndMaterialCode(String materialCode,Pageable pageable);
 
     @Query("SELECT m FROM Material m WHERE m.materialId = :id AND m.isDeleted = false")
     Optional<Material> findActiveById(@Param("id") Long id);

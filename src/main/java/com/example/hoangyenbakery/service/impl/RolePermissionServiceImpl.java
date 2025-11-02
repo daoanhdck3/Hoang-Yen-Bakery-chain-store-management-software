@@ -3,7 +3,6 @@ package com.example.hoangyenbakery.service.impl;
 import com.example.hoangyenbakery.entity.*;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import com.example.hoangyenbakery.entity.enums.PermissionAction;
-import com.example.hoangyenbakery.entity.enums.PermissionName;
 import com.example.hoangyenbakery.entity.dto.request.PermissionUpdateDTOSub;
 import com.example.hoangyenbakery.entity.dto.request.UpdatePermissionDTO;
 import com.example.hoangyenbakery.exception.NoPermissionException;
@@ -13,7 +12,7 @@ import com.example.hoangyenbakery.service.PermissionService;
 import com.example.hoangyenbakery.service.RolePermissionService;
 import com.example.hoangyenbakery.service.RoleService;
 import com.example.hoangyenbakery.utils.jwt.JwtService;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -23,26 +22,34 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
+@AllArgsConstructor
 public class RolePermissionServiceImpl implements RolePermissionService {
 
-    @Autowired
-    private RoleService roleService;
-    @Autowired
-    private PermissionService permissionService;
-    @Autowired
-    private RolePermissionRepository rolePermissionRepository;
-    @Autowired
-    private JwtService jwtService;
+    private final RoleService roleService;
+    private final PermissionService permissionService;
+    private final RolePermissionRepository rolePermissionRepository;
+    private final JwtService jwtService;
 
     @Override
-    public Map<String,Integer> getRolePermissions(Roles role) {
+    public ServiceResult<Map<String,Integer>> getRolePermissionsByRole(Long roleId) {
         Map<String,Integer> action = new HashMap<>();
-       List<RolePermission> rolePermissionList = rolePermissionRepository.findRolePermissionByRole(role);
+       List<RolePermission> rolePermissionList = rolePermissionRepository.findByRole_Id(roleId);
 
        for (RolePermission rolePermission : rolePermissionList) {
            action.put(rolePermission.getPermission().getName(),rolePermission.getPermissionMask());
        }
-       return action;
+       return ServiceResult.success(action,"Get Permissions Success");
+    }
+
+    @Override
+    public Map<String,Integer> getRolePermissions(Roles role) {
+        Map<String,Integer> action = new HashMap<>();
+        List<RolePermission> rolePermissionList = rolePermissionRepository.findRolePermissionByRole(role);
+
+        for (RolePermission rolePermission : rolePermissionList) {
+            action.put(rolePermission.getPermission().getName(),rolePermission.getPermissionMask());
+        }
+        return action;
     }
 
     @Override

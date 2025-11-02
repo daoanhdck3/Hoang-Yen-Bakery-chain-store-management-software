@@ -14,7 +14,7 @@ import java.util.Optional;
 
 @Repository
 public interface InventoryThresholdRepository extends JpaRepository<InventoryThreshold, Long> {
-    Optional<InventoryThreshold> findByProductIdandWarehouseId(Long productId, Long warehouseId);
+    Optional<InventoryThreshold> findByProductIdAndWarehouseId(Long productId, Long warehouseId);
 
     List<InventoryThreshold> findByProductId(Long productId);
 

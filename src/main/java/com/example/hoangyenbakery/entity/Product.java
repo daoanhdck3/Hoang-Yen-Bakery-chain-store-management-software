@@ -76,4 +76,7 @@ public class Product {
 
     @Column(name = "is_deleted", nullable = false)
     private Boolean isDeleted = false;
+
+    @Column(name = "branch_id")
+    private Long branchId;
 }

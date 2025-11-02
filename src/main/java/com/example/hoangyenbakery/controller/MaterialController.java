@@ -4,6 +4,8 @@ import com.example.hoangyenbakery.entity.Material;
 import com.example.hoangyenbakery.entity.dto.response.ApiResponse;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import com.example.hoangyenbakery.service.MaterialService;
+import lombok.AllArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
@@ -13,13 +15,10 @@ import java.time.LocalDateTime;
 
 @RestController
 @RequestMapping("/materials")
+@AllArgsConstructor
 public class MaterialController {
 
     private final MaterialService materialService;
-
-    public MaterialController(MaterialService materialService) {
-        this.materialService = materialService;
-    }
 
     // Get all materials (paginated)
     @GetMapping
@@ -37,6 +36,15 @@ public class MaterialController {
         ServiceResult<?> result = materialService.getMaterialById(id);
         return ResponseEntity.status(HttpStatus.OK)
                 .body(ApiResponse.success(result.getData(), result.getMessage()));
+    }
+
+    @GetMapping("/code/{materialCode}")
+    public ResponseEntity<ApiResponse<Page<Material>>> getAllMaterialsByMaterialCode(
+            @PathVariable String materialCode,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        ServiceResult<Page<Material>> serviceResult = materialService.getMaterialByMaterialCode(materialCode,page, size);
+        return ResponseEntity.status(HttpStatus.OK).body(ApiResponse.success(serviceResult.getData(), serviceResult.getMessage()));
     }
 
     // Create new material

@@ -1,0 +1,56 @@
+package com.example.hoangyenbakery.controller;
+
+import com.example.hoangyenbakery.entity.dto.response.ApiResponse;
+import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
+import com.example.hoangyenbakery.entity.dto.response.order.OrderDashboardResponse;
+import com.example.hoangyenbakery.entity.dto.response.order.OrderResponse;
+import com.example.hoangyenbakery.service.OrderService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.math.BigDecimal;
+
+@RestController
+@RequestMapping("/pos/dashboard")
+@RequiredArgsConstructor
+public class DashboadPOSController {
+
+    private final OrderService orderService;
+
+    @GetMapping("/order-numer")
+    public ResponseEntity<ApiResponse<OrderDashboardResponse>> getOrderDashboard() {
+        ServiceResult<OrderDashboardResponse> result = orderService.getOrderDashboard();
+        return ResponseEntity.ok(ApiResponse.success(result.getData(), result.getMessage()));
+    }
+
+    @GetMapping("/order/search")
+    public ResponseEntity<ApiResponse<Page<OrderResponse>>> searchOrderList(@PageableDefault(page = 0, size = 10, sort = "createdAt", direction = org.springframework.data.domain.Sort.Direction.DESC)
+                                                                            @RequestParam String search,
+                                                                            Pageable pageable) {
+        ServiceResult<Page<OrderResponse>> result = orderService.searchOrderList(search, pageable);
+
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(ApiResponse.success(result.getData(), result.getMessage()));
+    }
+
+    @GetMapping("/order/order-price-range")
+    public ResponseEntity<ApiResponse<Page<OrderResponse>>> searchListOrderByPriceRange(@PageableDefault(page = 0, size = 10, sort = "createdAt", direction = org.springframework.data.domain.Sort.Direction.DESC)
+                                                                                        @RequestParam BigDecimal mixPrice,
+                                                                                        @RequestParam BigDecimal maxPrice,
+                                                                                        Pageable pageable) {
+        ServiceResult<Page<OrderResponse>> result = orderService.searchListOrderByPriceRange(mixPrice, maxPrice, pageable);
+
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(ApiResponse.success(result.getData(), result.getMessage()));
+    }
+}

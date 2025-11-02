@@ -12,4 +12,5 @@ public interface BranchRepository extends JpaRepository<Branch, Long> {
     List<Branch> findByStatus(String status);
 
     Optional<Branch> findByBranchId(Long branchId);
+    Optional<Branch> findByBranchIdAndIsDeletedFalse(Long branchId);
 }
