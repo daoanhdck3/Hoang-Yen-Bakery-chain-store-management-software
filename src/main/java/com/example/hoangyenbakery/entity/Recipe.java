@@ -32,6 +32,9 @@ public class Recipe {
     @Column(name = "recipe_code")
     private String recipeCode;
 
+    @Column(name = "batch_size")
+    private Integer batchSize;
+
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 

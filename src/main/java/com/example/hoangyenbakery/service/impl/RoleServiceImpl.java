@@ -26,7 +26,7 @@ public class RoleServiceImpl implements RoleService {
 
     @Override
     public ServiceResult<Page<Roles>> findAllRoles(int page, int size) {
-        Pageable pageable = PageRequest.of(page, size, Sort.by("id").descending());
+        Pageable pageable = PageRequest.of(page, size);
         Page<Roles> list = roleRepository.findAll(pageable);
         return ServiceResult.success(list, "Get all roles successfully");
     }

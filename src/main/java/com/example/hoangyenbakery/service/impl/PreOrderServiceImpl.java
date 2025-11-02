@@ -43,7 +43,7 @@ public class PreOrderServiceImpl implements PreOrderService {
     public ServiceResult<Page<PreOrder>> getAllPreOrders(int page,int size) {
         User currentUser = generalService.getCurrentUser();
         Employee employee = employeeRepository.findByUserId(currentUser.getId());
-        Pageable pageable = PageRequest.of(page, size, Sort.by("id").descending());
+        Pageable pageable = PageRequest.of(page, size);
         Page<PreOrder> preOrderPage = preOrderRepository.findAllByIsDeletedIsFalseAndBranchId(pageable,employee.getBranchId());
 
         return ServiceResult.success(preOrderPage,"Get All Pre Order by branch Success");

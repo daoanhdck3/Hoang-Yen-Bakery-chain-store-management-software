@@ -57,7 +57,7 @@ public class ProductServiceImpl implements ProductService {
         User currentUser = generalService.getCurrentUser();
         Employee employee = employeeRepository.findByUserId(currentUser.getId());
 
-        Pageable pageable = PageRequest.of(page, size, Sort.by("id").descending());
+        Pageable pageable = PageRequest.of(page, size);
         Page<Product> result = productRepository.findByBranchIdAndIsDeletedFalse(employee.getBranchId(), pageable);
 
         return ServiceResult.success(result, "Get products by branch successfully");

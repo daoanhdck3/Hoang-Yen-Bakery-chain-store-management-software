@@ -1,0 +1,112 @@
+package com.example.hoangyenbakery.service.impl;
+
+import com.example.hoangyenbakery.entity.*;
+import com.example.hoangyenbakery.entity.dto.request.productionplan.PlanDetailReq;
+import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
+import com.example.hoangyenbakery.exception.NotFound;
+import com.example.hoangyenbakery.repository.*;
+import com.example.hoangyenbakery.service.ProductCodeService;
+import com.example.hoangyenbakery.service.ProductionPlanDetailService;
+import com.example.hoangyenbakery.service.RecipeService;
+import com.example.hoangyenbakery.utils.GeneralService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.*;
+import java.util.stream.Collectors;
+
+@Service
+public class ProductionPlanDetailImpl implements ProductionPlanDetailService {
+
+    @Autowired
+    private ProductionPlanDetailRepository productionPlanDetailRepository;
+    @Autowired
+    private ProductionPlanRepository productionPlanRepository;
+    @Autowired
+    private GeneralService generalService;
+    @Autowired
+    private RecipeDetailRepository recipeDetailRepository;
+    @Autowired
+    private MaterialRepository materialRepository;
+    @Autowired
+    private MaterialForProductionRepository materialForProductionRepository;
+    private final RecipeService recipeService;
+    private final ProductCodeService productCodeService;
+
+    public ProductionPlanDetailImpl(RecipeService recipeService, ProductCodeService productCodeService) {
+        this.recipeService = recipeService;
+        this.productCodeService = productCodeService;
+    }
+
+    @Transactional
+    @Override
+    public ServiceResult<List<ProductionPlanDetail>> createListProductionPlanDetail(Long productionPlanId, List<PlanDetailReq> planDetailReqs) {
+        ProductionPlan plan = productionPlanRepository.findByPlanId(productionPlanId).orElseThrow(() -> new NotFound("productionPlanId"));
+
+        List<ProductionPlanDetail> listSave = new ArrayList<>();
+
+        //nguyên liệu tiêu hao cộng tổng theo loại nguyên lệu
+        Map<String, BigDecimal> materialConsumption = new HashMap<>();
+        // Lấy toàn bộ recipeId cần dùng
+        Set<Long> recipeIds = planDetailReqs.stream()
+                .map(req -> recipeService.findByProductCode(req.getProductCode()).getData().getRecipeId())
+                .collect(Collectors.toSet());
+
+        // Query toàn bộ RecipeDetail trong 1 lần
+        List<RecipeDetail> allRecipeDetails = recipeDetailRepository.findByRecipeIdIn(recipeIds);
+
+        // Gom recipeDetail theo recipeId để truy cập nhanh
+        Map<Long, List<RecipeDetail>> recipeDetailMap = allRecipeDetails.stream()
+                .collect(Collectors.groupingBy(RecipeDetail::getRecipeId));
+
+        for (PlanDetailReq planDetailReq : planDetailReqs) {
+            ServiceResult<ProductCode> productCode = productCodeService.findByProductCode(planDetailReq.getProductCode());
+            ServiceResult<Recipe> recipeServiceResult = recipeService.findByProductCode(planDetailReq.getProductCode());
+            Recipe recipe = recipeServiceResult.getData();
+
+            //số_làm_tròn = ((số_yêu_cầu + min - 1) / min) * min
+            int numberOfCakeProduction = ((planDetailReq.getQuantity() + recipe.getBatchSize() -1)/recipe.getBatchSize() ) * recipe.getBatchSize();
+            //gấp số lần batchSize -> tính nguyên liệu tiêu hao
+            int gap = numberOfCakeProduction/recipe.getBatchSize();
+
+            ProductionPlanDetail productionPlanDetail = ProductionPlanDetail.builder()
+                    .quantity(numberOfCakeProduction)
+                    .note(planDetailReq.getNote())
+                    .recipeId(recipe.getRecipeId())
+                    .createdBy(generalService.getCurrentUser().getUsername())
+                    .createdAt(LocalDateTime.now())
+                    .isDeleted(false)
+                    .productCode(productCode.getData().getProductCode())
+                    .planId(plan.getPlanId())
+                    .build();
+
+            listSave.add(productionPlanDetail);
+
+            List<RecipeDetail> recipeDetails = recipeDetailMap.get(recipe.getRecipeId());
+            if (recipeDetails == null) continue;
+
+            //cộng tổng nguyên liệu tiêu hao theo từng materialCode
+            for (RecipeDetail rd : recipeDetails) {
+                BigDecimal totalMaterial = rd.getQuantityRequired().multiply(BigDecimal.valueOf(gap));
+                materialConsumption.merge(rd.getMaterialCode(), totalMaterial, BigDecimal::add);
+            }
+        }
+
+        // (Optional) Lưu bảng nguyên liệu tiêu hao
+        List<MaterialForProduction> materialRequests = materialConsumption.entrySet().stream()
+                .map(entry -> MaterialForProduction.builder()
+                        .planId(productionPlanId)
+                        .materialCode(entry.getKey())
+                        .consumableMaterial(entry.getValue())
+                        .build())
+                .collect(Collectors.toList());
+
+        materialForProductionRepository.saveAll(materialRequests);
+        productionPlanDetailRepository.saveAll(listSave);
+
+        return ServiceResult.success(listSave,"productionPlanDetail created");
+    }
+}

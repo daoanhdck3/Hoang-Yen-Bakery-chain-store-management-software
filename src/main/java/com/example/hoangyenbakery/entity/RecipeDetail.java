@@ -20,8 +20,12 @@ public class RecipeDetail {
     @Column(name = "recipe_detail_id")
     private Long recipeDetailId;
 
+    @SuppressWarnings("không dùng nữa nhé")
     @Column(name = "material_id", nullable = false)
     private Long materialId;
+
+    @Column(name = "recipe_id")
+    private Long recipeId;
 
     @Column(name = "quantity_required", precision = 15, scale = 2, nullable = false)
     private BigDecimal quantityRequired;
@@ -37,5 +41,8 @@ public class RecipeDetail {
 
     @Column(name = "is_deleted", nullable = false)
     private Boolean isDeleted = false;
+
+    @Column(name = "material_code")
+    private String materialCode;
 }
 

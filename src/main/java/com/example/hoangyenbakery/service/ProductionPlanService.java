@@ -10,12 +10,14 @@ import java.time.LocalDate;
 
 @Service
 public interface ProductionPlanService {
-    ServiceResult<Page<ProductionPlan>> getAllProductionPlan(Pageable pageable);
+    ServiceResult<Page<ProductionPlan>> getAllProductionPlan(int page, int size);
     ServiceResult<ProductionPlan> getProductionPlanByCode(String planCode);
     ServiceResult<ProductionPlan> getProductionPlanByName(String name);
 
     ServiceResult<ProductionPlan> findOrInitializeProductionPlanAuto(ProductionPlan productionPlan);
     ServiceResult<ProductionPlan> updateProductionPlan(String planCode, ProductionPlan productionPlan);
     ServiceResult<ProductionPlan> deleteProductionPlan(String planCode);
+
+    ServiceResult<ProductionPlan> createProductionPlan(ProductionPlan productionPlan);
 
 }

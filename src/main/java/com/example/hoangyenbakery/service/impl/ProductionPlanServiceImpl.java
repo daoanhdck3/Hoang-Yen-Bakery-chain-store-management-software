@@ -8,6 +8,7 @@ import com.example.hoangyenbakery.service.ProductionPlanService;
 import com.example.hoangyenbakery.utils.GeneralService;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
@@ -19,8 +20,10 @@ public class ProductionPlanServiceImpl implements ProductionPlanService {
     private final GeneralService generalService;
 
     @Override
-    public ServiceResult<Page<ProductionPlan>> getAllProductionPlan(Pageable pageable) {
-        return null;
+    public ServiceResult<Page<ProductionPlan>> getAllProductionPlan(int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        Page<ProductionPlan> productionPlans = productionPlanRepository.findByIsDeletedIsFalse(pageable);
+        return ServiceResult.success(productionPlans,"Get All Production Plan Successfully");
     }
 
     @Override
@@ -55,5 +58,17 @@ public class ProductionPlanServiceImpl implements ProductionPlanService {
     @Override
     public ServiceResult<ProductionPlan> deleteProductionPlan(String planCode) {
         return null;
+    }
+
+    @Override
+    public ServiceResult<ProductionPlan> createProductionPlan(ProductionPlan productionPlan) {
+        String planCode = generalService.generatePlanCode(productionPlan.getPlanDate(),
+                ProductionShift.valueOf(productionPlan.getProductionShift()));
+
+        productionPlan.setPlanCode(planCode);
+        productionPlan.setCreatedBy(generalService.getCurrentUser().getId());
+        productionPlanRepository.save(productionPlan);
+
+        return ServiceResult.success(productionPlan,"Create Production Plan");
     }
 }

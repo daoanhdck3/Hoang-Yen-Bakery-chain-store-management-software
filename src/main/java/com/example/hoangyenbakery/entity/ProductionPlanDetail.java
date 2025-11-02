@@ -17,8 +17,12 @@ public class ProductionPlanDetail {
     @Column(name = "plan_detail_id")
     private Long planDetailId;
 
+    @SuppressWarnings("Khong dung nua nhe ")
     @Column(name = "product_id")
     private Long productId;
+
+    @Column(name = "product_code")
+    private String productCode;
 
     @Column(name = "plan_id")
     private Long planId;
