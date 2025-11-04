@@ -65,8 +65,8 @@ public class OtherController {
     }
 
     @PutMapping("/min-of-stock-product")
-    public ResponseEntity<ApiResponse<UpdateMinOfStockForProductReq>> updateMinOfStockProduct(@RequestBody UpdateMinOfStockForProductReq updateMinOfStockForProductReq) {
-        ServiceResult<UpdateMinOfStockForProductReq> result = otherService.updateMinOfStockForProduct(updateMinOfStockForProductReq);
+    public ResponseEntity<ApiResponse<List<UpdateMinOfStockForProductReq>>> updateMinOfStockProduct(@RequestBody List<UpdateMinOfStockForProductReq> updateMinOfStockForProductReq) {
+        ServiceResult<List<UpdateMinOfStockForProductReq>> result = otherService.updateMinOfStockForProduct(updateMinOfStockForProductReq);
         return ResponseEntity.ok(ApiResponse.success(result.getData(), result.getMessage()));
     }
 

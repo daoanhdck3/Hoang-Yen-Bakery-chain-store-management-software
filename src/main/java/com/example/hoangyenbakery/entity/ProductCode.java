@@ -27,6 +27,9 @@ public class ProductCode {
     @Column(name = "price")
     private BigDecimal price;
 
+    @Column(name = "min_value")
+    private BigDecimal minValue;
+
     @Column(name = "created_at")
     private LocalDateTime createdAt;
 

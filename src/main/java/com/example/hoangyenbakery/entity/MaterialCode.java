@@ -3,6 +3,7 @@ package com.example.hoangyenbakery.entity;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
@@ -24,6 +25,9 @@ public class MaterialCode {
 
     @Column(name = "material_name")
     private String materialName;
+
+    @Column(name = "min_value")
+    private BigDecimal minValue;
 
     @Column(name = "description")
     private String description;
