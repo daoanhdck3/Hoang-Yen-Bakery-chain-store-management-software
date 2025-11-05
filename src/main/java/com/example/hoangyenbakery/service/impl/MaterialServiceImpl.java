@@ -104,8 +104,8 @@ public class MaterialServiceImpl implements MaterialService {
     }
 
     @Override
-    public ServiceResult<List<Material>> searchMaterialsByName(String name) {
-        List<Material> list = materialRepository.searchByName(name);
+    public ServiceResult<List<MaterialCountDto>> searchMaterialsByName(String name) {
+        List<MaterialCountDto> list = materialRepository.searchByName(name);
         if (list.isEmpty()) throw new NotFound("No materials found with name: " + name);
         return ServiceResult.success(list, "Fetched materials successfully");
     }

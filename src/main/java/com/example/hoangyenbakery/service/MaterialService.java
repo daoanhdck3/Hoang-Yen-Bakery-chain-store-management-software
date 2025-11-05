@@ -18,7 +18,7 @@ public interface MaterialService {
     ServiceResult<Material> updateMaterial(Long materialId, Material materialDetails);
     ServiceResult<String> deleteMaterial(Long materialId);
 
-    ServiceResult<List<Material>> searchMaterialsByName(String name);
+    ServiceResult<List<MaterialCountDto>> searchMaterialsByName(String name);
     ServiceResult<List<Material>> getMaterialsByStatus(String status);
     ServiceResult<List<Material>> getMaterialsByStatusAndQuantity(String status, BigDecimal quantity);
     ServiceResult<List<Material>> getLowStockMaterials();
