@@ -46,4 +46,7 @@ public class MaterialCode {
 
     @Column(name = "is_deleted", nullable = false)
     private Boolean isDeleted = false;
+
+    @Column(name = "uom")
+    private String uom;
 }

@@ -87,4 +87,12 @@ public class GeneralService {
         return "SUP" + String.format("%03d", nextVal);
     }
 
+    public String generateMaterialCode(){
+        Long nextVal = ((Number) entityManager
+                .createNativeQuery("SELECT nextval('seq_material_code')")
+                .getSingleResult()).longValue();
+
+        return "MAT" + String.format("%03d", nextVal);
+    }
+
 }

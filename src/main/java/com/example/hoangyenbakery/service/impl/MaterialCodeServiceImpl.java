@@ -1,6 +1,8 @@
 package com.example.hoangyenbakery.service.impl;
 
 import com.example.hoangyenbakery.entity.MaterialCode;
+import com.example.hoangyenbakery.entity.dto.request.CreateMaterialCodeReq;
+import com.example.hoangyenbakery.entity.dto.request.UpdateMaterialCodeReq;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import com.example.hoangyenbakery.exception.NotFound;
 import com.example.hoangyenbakery.exception.RequestNullException;
@@ -40,46 +42,35 @@ public class MaterialCodeServiceImpl implements MaterialCodeService {
     }
 
     @Override
-    public ServiceResult<MaterialCode> add(MaterialCode materialCode) {
-        if (materialCode == null)
+    public ServiceResult<MaterialCode> add(CreateMaterialCodeReq materialCodeReq) {
+        if (materialCodeReq == null)
             throw new RequestNullException("MaterialCode cannot be null");
 
-        if (repository.existsByMaterialCodeIgnoreCase(materialCode.getMaterialCode()))
-            throw new ResourceExistException("Material code already exists: " + materialCode.getMaterialCode());
+        if (repository.existsByMaterialNameIgnoreCase(materialCodeReq.getMaterialName()))
+            throw new ResourceExistException("Material name already exists: " + materialCodeReq.getMaterialName());
 
-        if (repository.existsByMaterialNameIgnoreCase(materialCode.getMaterialName()))
-            throw new ResourceExistException("Material name already exists: " + materialCode.getMaterialName());
-
-        var currentUser = generalService.getCurrentUser();
-        materialCode.setCreatedBy(currentUser.getUsername());
-        materialCode.setCreatedAt(LocalDateTime.now());
-        materialCode.setUpdatedAt(LocalDateTime.now());
-        materialCode.setIsDeleted(false);
+        MaterialCode materialCode = MaterialCode.builder()
+                .materialCode(generalService.generateMaterialCode())
+                .materialName(materialCodeReq.getMaterialName())
+                .description(materialCodeReq.getDescription())
+                .minValue(materialCodeReq.getMinValue())
+                .uom(materialCodeReq.getUom())
+                .createdAt(LocalDateTime.now())
+                .createdBy(generalService.getCurrentUser().getUsername())
+                .isDeleted(false)
+                .build();
 
         MaterialCode saved = repository.save(materialCode);
         return ServiceResult.success(saved, "MaterialCode created successfully");
     }
 
     @Override
-    public ServiceResult<MaterialCode> update(Long id, MaterialCode details) {
+    public ServiceResult<MaterialCode> update(Long id, UpdateMaterialCodeReq materialCodeReq) {
         MaterialCode existing = repository.findActiveById(id)
                 .orElseThrow(() -> new NotFound("MaterialCode not found with ID: " + id));
 
-        if (details.getMaterialCode() != null &&
-                !details.getMaterialCode().equalsIgnoreCase(existing.getMaterialCode()) &&
-                repository.existsByMaterialCodeIgnoreCase(details.getMaterialCode())) {
-            throw new ResourceExistException("Material code already exists");
-        }
-
-        if (details.getMaterialName() != null &&
-                !details.getMaterialName().equalsIgnoreCase(existing.getMaterialName()) &&
-                repository.existsByMaterialNameIgnoreCase(details.getMaterialName())) {
-            throw new ResourceExistException("Material name already exists");
-        }
-
-        existing.setMaterialCode(details.getMaterialCode());
-        existing.setMaterialName(details.getMaterialName());
-        existing.setDescription(details.getDescription());
+        existing.setMaterialName(materialCodeReq.getMaterialName());
+        existing.setDescription(materialCodeReq.getDescription());
         existing.setUpdatedAt(LocalDateTime.now());
         existing.setUpdatedBy(generalService.getCurrentUser().getUsername());
 
