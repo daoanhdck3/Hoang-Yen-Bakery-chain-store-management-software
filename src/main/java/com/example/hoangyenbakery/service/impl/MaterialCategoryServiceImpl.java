@@ -21,10 +21,18 @@ public class MaterialCategoryServiceImpl implements MaterialCategoryService {
 
 
     @Override
-    public ServiceResult<Page<MaterialCategory>> getAllCategories(Pageable pageable) {
-        Page<MaterialCategory> categories = materialCategoryRepository.findAllActive(pageable);
-        return ServiceResult.success(categories, "Fetched active categories successfully");
+    public ServiceResult<Page<MaterialCategory>> getAllCategories(Pageable pageable, String search) {
+        Page<MaterialCategory> categories;
+
+        if (search != null && !search.trim().isEmpty()) {
+            categories = materialCategoryRepository.searchByName(search, pageable);
+            return ServiceResult.success(categories, "Fetched categories by search successfully");
+        } else {
+            categories = materialCategoryRepository.findAllActive(pageable);
+            return ServiceResult.success(categories, "Fetched active categories successfully");
+        }
     }
+
 
     @Override
     public ServiceResult<MaterialCategory> getCategoryById(Long id) {

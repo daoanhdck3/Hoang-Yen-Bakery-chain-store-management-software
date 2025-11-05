@@ -1,6 +1,8 @@
 package com.example.hoangyenbakery.controller;
 
 import com.example.hoangyenbakery.entity.Supplier;
+import com.example.hoangyenbakery.entity.dto.request.CreateSupplierReq;
+import com.example.hoangyenbakery.entity.dto.request.UpdateSupplierReq;
 import com.example.hoangyenbakery.entity.dto.response.ApiResponse;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import com.example.hoangyenbakery.service.SupplierService;
@@ -39,7 +41,7 @@ public class SupplierController {
 
     // Create supplier
     @PostMapping
-    public ResponseEntity<ApiResponse<?>> createSupplier(@RequestBody Supplier supplier) {
+    public ResponseEntity<ApiResponse<?>> createSupplier(@RequestBody CreateSupplierReq supplier) {
         ServiceResult<?> result = supplierService.createSupplier(supplier);
         return ResponseEntity
                 .status(HttpStatus.CREATED)
@@ -48,7 +50,7 @@ public class SupplierController {
 
     // Update supplier
     @PutMapping("/{id}")
-    public ResponseEntity<ApiResponse<?>> updateSupplier(@PathVariable Long id, @RequestBody Supplier supplier) {
+    public ResponseEntity<ApiResponse<?>> updateSupplier(@PathVariable Long id, @RequestBody UpdateSupplierReq supplier) {
         ServiceResult<?> result = supplierService.updateSupplier(id, supplier);
         return ResponseEntity
                 .status(HttpStatus.OK)

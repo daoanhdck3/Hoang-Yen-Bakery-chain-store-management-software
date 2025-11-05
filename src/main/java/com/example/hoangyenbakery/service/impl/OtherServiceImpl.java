@@ -41,6 +41,8 @@ public class OtherServiceImpl implements OtherService {
     private final InventoryThresholdRepository inventoryThresholdRepository;
     private final BranchRepository branchRepository;
     private final WarehouseRepository warehouseRepository;
+    private final MaterialCodeRepository materialCodeRepository;
+    private final ProductCodeRepository productCodeRepository;
 
     @Override
     public ServiceResult<UomConversion> updateUom(Long uomId, UpdateUom newRate) {
@@ -147,47 +149,34 @@ public class OtherServiceImpl implements OtherService {
     //nếu isUpdateAllWarehouse == false thì duyệt for cho tất cả bản ghi trong list
     //nếu == true thì lấy ra bản ghi đầu và cập nhật cho tất cả chi nhánh
     @Override
-    public ServiceResult<UpdateMinOfStockForProductReq> updateMinOfStockForProduct(UpdateMinOfStockForProductReq updateMinOfStockForProductReq) {
-        List<InventoryThreshold> list = new ArrayList<InventoryThreshold>();
-        if (updateMinOfStockForProductReq.getUpdateMinOfStockSubReqList().size()>0) {
-            if (updateMinOfStockForProductReq.isUpdateAllWarehouse() == false) {
-                for (UpdateMinOfStockSubForProductReq u : updateMinOfStockForProductReq.getUpdateMinOfStockSubReqList()) {
-                    InventoryThreshold inventoryThreshold = inventoryThresholdRepository
-                            .findByProductIdAndWarehouseId(u.getProductId()
-                                    , u.getWarehouseId())
-                            .orElseThrow(() -> new NotFound("Not Found Inventory Threshold"));
-                    list.add(inventoryThreshold);
-                }
-            } else {
-                if (updateMinOfStockForProductReq.getUpdateMinOfStockSubReqList().size() < 2) {
-                    UpdateMinOfStockSubForProductReq updateMinOfStockSubReq = updateMinOfStockForProductReq.getUpdateMinOfStockSubReqList().get(0);
+    public ServiceResult<List<UpdateMinOfStockForProductReq>> updateMinOfStockForProduct(List<UpdateMinOfStockForProductReq> updateMinOfStockForProductReq) {
+        if (updateMinOfStockForProductReq.isEmpty()) {
 
-                    List<InventoryThreshold> thresholds =
-                            inventoryThresholdRepository.findByProductId(updateMinOfStockSubReq.getProductId());
+            List<String> productCodeStringFromRed = updateMinOfStockForProductReq.stream()
+                    .map(UpdateMinOfStockForProductReq::getProductCode).toList();
+            List<ProductCode> productCodeList = productCodeRepository.findByIsDeletedIsFalseAndProductCodeIn(productCodeStringFromRed);
 
-                    if (thresholds.isEmpty()) {
-                        throw new NotFound("No InventoryThreshold found for product ID: " + updateMinOfStockSubReq.getProductId());
-                    }
-
-                    // Lấy danh sách ID để truyền vào query
-                    List<Long> ids = thresholds.stream()
-                            .map(InventoryThreshold::getId)
-                            .toList();
-
-                    // Gọi update query chỉ 1 lần
-                    int updatedCount = inventoryThresholdRepository.updateWarningValueForProductByIds(
-                            ids,
-                            updateMinOfStockSubReq.getWarnningValue()
-                    );
-
-                    if (updatedCount == 0) {
-                        throw new RequestNullException("No records were updated");
-                    }
-                }else throw new RequestNullException("update all need follow 1 record");
+            if (productCodeList.isEmpty()) {
+                throw new NotFound("Not found ProductCode in Req");
             }
-            inventoryThresholdRepository.saveAll(list);
+
+            Map<String,UpdateMinOfStockForProductReq> reqMap = updateMinOfStockForProductReq.stream()
+                    .collect(Collectors.toMap(UpdateMinOfStockForProductReq::getProductCode, req -> req));
+
+            List<ProductCode> listSave = new ArrayList<>();
+            for (ProductCode productCode : productCodeList) {
+                UpdateMinOfStockForProductReq productCodeFromReq = reqMap.get(productCode.getProductCode());
+                if (productCode.getProductCode().equals(productCodeFromReq.getProductCode())) {
+                    productCode.setMinValue(productCodeFromReq.getWarnningValue());
+
+                    listSave.add(productCode);
+                }
+            }
+
+            productCodeRepository.saveAll(listSave);
+
             return ServiceResult.success(updateMinOfStockForProductReq, "Successfully updated minimum stock for products");
-        }else throw new RequestNullException("UpdateMinOfStockForProductReq is required");
+        } else throw new RequestNullException("UpdateMinOfStockForProductReq is required");
     }
 
     @Override
@@ -196,34 +185,35 @@ public class OtherServiceImpl implements OtherService {
             throw new RequestNullException("update all need follow 1 record");
         }
 
-        // Lấy tất cả materialId từ request
-        List<Long> materialIds = updateMinOfStockForMaterialReq.stream()
-                .map(UpdateMinOfStockForMaterialReq::getMaterialId)
+        // Lấy tất cả materialCode từ request
+        List<String> materialCodes = updateMinOfStockForMaterialReq.stream()
+                .map(UpdateMinOfStockForMaterialReq::getMaterialCode)
                 .toList();
 
-        // Lấy danh sách threshold tương ứng trong DB
-        List<InventoryThreshold> thresholds = inventoryThresholdRepository.findByMaterialIdIn(materialIds);
+        // Lấy danh sách materialCode tương ứng trong DB
+        List<MaterialCode> materialCodeList = materialCodeRepository.findByIsDeletedIsFalseAndMaterialCodeIn(materialCodes);
 
-        if (thresholds.isEmpty()) {
+        if (materialCodeList.isEmpty()) {
             throw new NotFound("No InventoryThreshold found");
         }
 
-        // Dùng Map để tra nhanh theo materialId
-        Map<Long, UpdateMinOfStockForMaterialReq> reqMap = updateMinOfStockForMaterialReq.stream()
-                .collect(Collectors.toMap(UpdateMinOfStockForMaterialReq::getMaterialId, req -> req));
+        // Dùng Map để tra nhanh theo materialCode
+        Map<String, UpdateMinOfStockForMaterialReq> reqMap = updateMinOfStockForMaterialReq.stream()
+                .collect(Collectors.toMap(UpdateMinOfStockForMaterialReq::getMaterialCode, req -> req));
 
-        // Cập nhật các bản ghi trong DB
-        for (InventoryThreshold inventoryThreshold : thresholds) {
-            UpdateMinOfStockForMaterialReq req = reqMap.get(inventoryThreshold.getMaterialId());
-            if (req != null) {
-                inventoryThreshold.setWarnningValue(req.getWarnningValue());
-                inventoryThreshold.setDescription(req.getDescription());
+        List<MaterialCode> listSave = new ArrayList<>();
+        for (MaterialCode materialCode : materialCodeList) {
+            UpdateMinOfStockForMaterialReq materialcodeFromReq = reqMap.get(materialCode.getMaterialCode());
+            if (materialCode.getMaterialCode().equals(materialcodeFromReq.getMaterialCode())) {
+                materialCode.setMinValue(materialcodeFromReq.getWarnningValue());
+
+                listSave.add(materialCode);
             }
         }
 
-        inventoryThresholdRepository.saveAll(thresholds);
+        materialCodeRepository.saveAll(listSave);
 
-        return ServiceResult.success(updateMinOfStockForMaterialReq,"updated minimum stock for materials");
+        return ServiceResult.success(updateMinOfStockForMaterialReq, "updated minimum stock for materials");
     }
 
     //TODO: làm quản lý các chi nhánh lấy ra branch -> warehouse và lấy ra employee của chi nhánh đó
@@ -244,12 +234,12 @@ public class OtherServiceImpl implements OtherService {
             resList.add(allBranchRes);
         });
 
-        return ServiceResult.success(resList,"Successfully retrieved all employees");
+        return ServiceResult.success(resList, "Successfully retrieved all employees");
     }
 
     @Transactional
     @Override
-    public ServiceResult<BranchDTO> updateAllBranch(long branchId,BranchDTO branchDTO) {
+    public ServiceResult<BranchDTO> updateAllBranch(long branchId, BranchDTO branchDTO) {
         Branch branch = branchRepository.findByBranchId(branchId)
                 .orElseThrow(() -> new NotFound("Branch not found"));
 
@@ -270,7 +260,7 @@ public class OtherServiceImpl implements OtherService {
         warehouse.setModifiedDate(LocalDateTime.now());
         warehouseRepository.save(warehouse);
 
-        return ServiceResult.success(branchDTO,"Successfully updated branch");
+        return ServiceResult.success(branchDTO, "Successfully updated branch");
         //TODO: chưa có nghiệp vụ cho đoạn update branch thì employee điều chuyển như nào
         //chỗ này làm một api riêng cho update employee
     }

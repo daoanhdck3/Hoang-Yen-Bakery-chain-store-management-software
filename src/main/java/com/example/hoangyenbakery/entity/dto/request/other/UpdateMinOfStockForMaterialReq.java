@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 @Getter
 @Setter
 public class UpdateMinOfStockForMaterialReq {
-    private Long materialId;
+    private String materialCode;
 
     private BigDecimal warnningValue;
     private String description;

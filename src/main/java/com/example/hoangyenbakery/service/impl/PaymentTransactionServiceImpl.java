@@ -1,0 +1,66 @@
+package com.example.hoangyenbakery.service.impl;
+
+import com.example.hoangyenbakery.entity.PaymentTransaction;
+import com.example.hoangyenbakery.entity.dto.request.paymenttransaction.PaymentTransactionRequest;
+import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
+import com.example.hoangyenbakery.exception.RequestNullException;
+import com.example.hoangyenbakery.repository.PaymentTransactionRepository;
+import com.example.hoangyenbakery.service.PaymentTransactionService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+import static com.example.hoangyenbakery.entity.enums.PaymentStatus.SUCCESS;
+import static javax.management.remote.JMXConnectionNotification.FAILED;
+
+@Service
+@RequiredArgsConstructor
+public class PaymentTransactionServiceImpl implements PaymentTransactionService {
+
+    private final PaymentTransactionRepository paymentTransactionRepository;
+
+
+    @Override
+    public ServiceResult<PaymentTransaction> addPaymentTransaction(PaymentTransactionRequest request) {
+        if(request == null)
+            throw new RequestNullException("Payment transaction data cannot be null");
+        PaymentTransaction transaction = new PaymentTransaction();
+        transaction.setOrderId(request.getOrderId());
+        transaction.setAmount(request.getAmount());
+        transaction.setStatus(request.getStatus());
+        transaction.setPreorderId(request.getPreorderId());
+        transaction.setPaymentMethod(request.getPaymentMethod());
+        transaction.setTransactionType(request.getTransactionType());
+        transaction.setTransactionDate(request.getTransactionDate());
+        transaction.setReferenceNo(request.getReferenceNo());
+        PaymentTransaction response = paymentTransactionRepository.save(transaction);
+        return ServiceResult.success(response, "Create payment transaction successfully");
+    }
+
+    @Override
+    public ServiceResult<PaymentTransaction> successPaymentTransaction(String orderCode){
+        if(orderCode == null)
+            throw new RequestNullException("Payment transaction data cannot be null");
+        PaymentTransaction transaction = paymentTransactionRepository.findByReferenceNoAndIsDeletedFalse(orderCode);
+        if(transaction == null)
+            throw new RequestNullException("Payment transaction not found");
+        transaction.setStatus(String.valueOf(SUCCESS));
+        PaymentTransaction response = paymentTransactionRepository.save(transaction);
+        return ServiceResult.success(response, "Update payment transaction successfully");
+
+    }
+    @Override
+    public ServiceResult<PaymentTransaction> failedPaymentTransaction(String orderCode, String reason){
+        if(orderCode == null)
+            throw new RequestNullException("Payment transaction data cannot be null");
+        PaymentTransaction transaction = paymentTransactionRepository.findByReferenceNoAndIsDeletedFalse(orderCode);
+        if(transaction == null)
+            throw new RequestNullException("Payment transaction not found");
+        transaction.setStatus(FAILED);
+        transaction.setNote(reason);
+        PaymentTransaction response = paymentTransactionRepository.save(transaction);
+        return ServiceResult.success(response, "Update payment transaction successfully");
+
+    }
+
+
+}

@@ -36,8 +36,19 @@ public interface MaterialRepository extends JpaRepository<Material, Long> {
     @Query("SELECT m FROM Material m WHERE m.materialId = :id AND m.isDeleted = false")
     Optional<Material> findActiveById(@Param("id") Long id);
 
-    @Query("SELECT m FROM Material m WHERE LOWER(m.materialName) LIKE LOWER(CONCAT('%', :name, '%')) AND m.isDeleted = false")
-    List<Material> searchByName(@Param("name") String name);
+    @Query("""
+            SELECT new com.example.hoangyenbakery.entity.dto.jpa.MaterialCountDto(
+                m.materialCode,
+                m.materialName,
+                m.unitOfMeasure,
+                SUM(m.quantity) 
+            )
+            FROM Material m
+            WHERE m.isDeleted = false AND m.status = 'AVAILABLE' And 
+                        LOWER(m.materialName) LIKE LOWER(CONCAT('%', :name, '%'))
+            GROUP BY m.materialCode, m.materialName, m.unitOfMeasure
+            """)
+    List<MaterialCountDto> searchByName(@Param("name") String name);
 
     @Query("SELECT m FROM Material m WHERE m.isDeleted = false AND m.status = :status")
     List<Material> findByStatus(@Param("status") String status);

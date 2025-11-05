@@ -13,6 +13,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@SuppressWarnings("bảng này không dùng nữa nhé")
 public class InventoryThreshold {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
