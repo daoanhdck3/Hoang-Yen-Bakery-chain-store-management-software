@@ -2,6 +2,7 @@ package com.example.hoangyenbakery.service.impl;
 
 import com.example.hoangyenbakery.entity.Supplier;
 import com.example.hoangyenbakery.entity.dto.request.CreateSupplierReq;
+import com.example.hoangyenbakery.entity.dto.request.SearchDateReq;
 import com.example.hoangyenbakery.entity.dto.request.UpdateSupplierReq;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import com.example.hoangyenbakery.exception.NotFound;
@@ -10,12 +11,18 @@ import com.example.hoangyenbakery.exception.ResourceExistException;
 import com.example.hoangyenbakery.repository.SupplierRepository;
 import com.example.hoangyenbakery.service.SupplierService;
 import com.example.hoangyenbakery.utils.GeneralService;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.Query;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 @Service
 @AllArgsConstructor
@@ -23,6 +30,7 @@ public class SupplierServiceImpl implements SupplierService {
 
     private final SupplierRepository supplierRepository;
     private final GeneralService generalService;
+    private final EntityManager entityManager;
 
     @Override
     public ServiceResult<Page<Supplier>> getAllSuppliers(Pageable pageable) {
@@ -109,5 +117,53 @@ public class SupplierServiceImpl implements SupplierService {
         supplierRepository.save(existing);
 
         return ServiceResult.success("Supplier deleted successfully", "Success");
+    }
+
+    @Override
+    public ServiceResult<Page<Supplier>> searchSupplier(Pageable pageable, String supplierCode,
+                                                        String supplierName, String address, String contactNumber,
+                                                        String email, SearchDateReq searchDateReq) {
+        StringBuilder sql = new StringBuilder("SELECT * FROM supplier s WHERE s.is_deleted = false");
+        Map<String, Object> params = new HashMap<>();
+
+        if (supplierCode != null && !supplierCode.isBlank()) {
+            sql.append(" AND LOWER(s.supplier_code) LIKE LOWER(CONCAT('%', :supplierCode, '%'))");
+            params.put("supplierCode", supplierCode);
+        }
+        if (supplierName != null && !supplierName.isBlank()) {
+            sql.append(" AND LOWER(s.supplier_name) LIKE LOWER(CONCAT('%', :supplierName, '%'))");
+            params.put("supplierName", supplierName);
+        }
+        if (address != null && !address.isBlank()) {
+            sql.append(" AND LOWER(s.address) LIKE LOWER(CONCAT('%', :address, '%'))");
+            params.put("address", address);
+        }
+        if (contactNumber != null && !contactNumber.isBlank()) {
+            sql.append(" AND LOWER(s.contactNumber) LIKE LOWER(CONCAT('%', :contactNumber, '%'))");
+            params.put("contactNumber", contactNumber);
+        }
+        if (email != null && !email.isBlank()) {
+            sql.append(" AND LOWER(s.email) LIKE LOWER(CONCAT('%', :email, '%'))");
+            params.put("email", email);
+        }
+        if (searchDateReq != null) {
+            if (searchDateReq.getStartDate() != null) {
+                sql.append(" AND s.created_date >= :startDate");
+                params.put("startDate", searchDateReq.getStartDate().atStartOfDay());
+            }
+            if (searchDateReq.getEndDate() != null) {
+                sql.append(" AND s.created_date <= :endDate");
+                params.put("endDate", searchDateReq.getEndDate().atTime(23, 59, 59));
+            }
+        }
+
+
+        Query query = entityManager.createNativeQuery(sql.toString(), Supplier.class);
+        params.forEach(query::setParameter);
+
+        List<Supplier> supplierList = query.getResultList();
+        Page<Supplier> result = new PageImpl<>(supplierList,pageable,supplierList.size());
+
+        return ServiceResult.success(result, "Supplier searched successfully");
     }
 }
