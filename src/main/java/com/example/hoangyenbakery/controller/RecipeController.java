@@ -1,6 +1,8 @@
 package com.example.hoangyenbakery.controller;
 
 import com.example.hoangyenbakery.entity.Recipe;
+import com.example.hoangyenbakery.entity.dto.request.CreateRecipeReq;
+import com.example.hoangyenbakery.entity.dto.request.UpdateRecipeReq;
 import com.example.hoangyenbakery.entity.dto.response.ApiResponse;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import com.example.hoangyenbakery.service.RecipeService;
@@ -55,14 +57,14 @@ public class RecipeController {
     }
 
     @PostMapping
-    public ResponseEntity<ApiResponse<Recipe>> createRecipe(@RequestBody Recipe recipe) {
+    public ResponseEntity<ApiResponse<Recipe>> createRecipe(@RequestBody CreateRecipeReq recipe) {
         ServiceResult<Recipe> result = recipeService.createRecipe(recipe);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.created(result.getData(), result.getMessage()));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<ApiResponse<Recipe>> updateRecipe(@PathVariable Long id, @RequestBody Recipe recipe) {
+    public ResponseEntity<ApiResponse<Recipe>> updateRecipe(@PathVariable Long id, @RequestBody UpdateRecipeReq recipe) {
         ServiceResult<Recipe> result = recipeService.updateRecipe(id, recipe);
         return ResponseEntity.status(HttpStatus.OK)
                 .body(ApiResponse.success(result.getData(), result.getMessage()));

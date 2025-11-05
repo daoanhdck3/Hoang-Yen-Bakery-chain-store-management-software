@@ -103,4 +103,12 @@ public class GeneralService {
         return "CAKE" + String.format("%05d", nextVal);
     }
 
+    public String generateRecipeCode(){
+        Long nextVal = ((Number) entityManager
+                .createNativeQuery("SELECT nextval('seq_recipe_code')")
+                .getSingleResult()).longValue();
+
+        return "RC" + String.format("%04d", nextVal);
+    }
+
 }

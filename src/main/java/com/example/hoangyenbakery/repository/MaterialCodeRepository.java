@@ -31,4 +31,6 @@ public interface MaterialCodeRepository extends JpaRepository<MaterialCode, Long
                                             @Param("end") LocalDateTime end);
 
     List<MaterialCode> findByIsDeletedIsFalseAndMaterialCodeIn(List<String> materialCodes);
+
+    Optional<MaterialCode> findByIsDeletedIsFalseAndMaterialCode(String materialCode);
 }

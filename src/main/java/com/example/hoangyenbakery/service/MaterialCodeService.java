@@ -18,4 +18,5 @@ public interface MaterialCodeService {
     ServiceResult<String> delete(Long id);
     ServiceResult<List<MaterialCode>> searchByName(String name);
     ServiceResult<List<MaterialCode>> getCreatedBetween(LocalDateTime start, LocalDateTime end);
+    ServiceResult<MaterialCode> findByMaterialCode(String materialCode);
 }

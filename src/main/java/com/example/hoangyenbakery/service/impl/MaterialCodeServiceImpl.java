@@ -100,4 +100,10 @@ public class MaterialCodeServiceImpl implements MaterialCodeService {
         List<MaterialCode> list = repository.findByCreatedBetween(start, end);
         return ServiceResult.success(list, "Fetched by date range successfully");
     }
+
+    @Override
+    public ServiceResult<MaterialCode> findByMaterialCode(String materialCode) {
+        MaterialCode result = repository.findByIsDeletedIsFalseAndMaterialCode(materialCode).orElseThrow(() -> new NotFound("Not Found Material"));
+        return  ServiceResult.success(result, "Fetched material code successfully");
+    }
 }
