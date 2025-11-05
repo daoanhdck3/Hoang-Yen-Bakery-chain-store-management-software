@@ -6,4 +6,6 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface PaymentTransactionRepository extends JpaRepository<PaymentTransaction, Long> {
+    PaymentTransaction findByReferenceNoAndIsDeletedFalse(String referenceNo);
+
 }

@@ -1,11 +1,13 @@
 package com.example.hoangyenbakery.controller;
 
+import com.example.hoangyenbakery.entity.PaymentTransaction;
 import com.example.hoangyenbakery.entity.dto.request.order.AddToCartRequest;
 import com.example.hoangyenbakery.entity.dto.response.*;
 import com.example.hoangyenbakery.entity.dto.response.order.AddToCartResponse;
 import com.example.hoangyenbakery.entity.dto.response.order.CartResponse;
 import com.example.hoangyenbakery.entity.dto.response.order.OrderResponse;
 import com.example.hoangyenbakery.service.OrderService;
+import com.example.hoangyenbakery.service.PaymentTransactionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -15,12 +17,15 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import vn.payos.model.v2.paymentRequests.CreatePaymentLinkResponse;
 
+import java.math.BigDecimal;
+
 @RestController
 @RequestMapping("/pos/cart")
 @RequiredArgsConstructor
 public class OrderController {
 
     private final OrderService orderService;
+    private final PaymentTransactionService paymentTransactionService;
 
     @PostMapping("/add")
     public ResponseEntity<ApiResponse<AddToCartResponse>> addToCart(@RequestBody AddToCartRequest request) {
@@ -52,19 +57,36 @@ public class OrderController {
     }
 
     @GetMapping("/success")
-    public ResponseEntity<ApiResponse<String>> successPayment() {
-
-        return ResponseEntity
-                .status(HttpStatus.OK)
-                .body(ApiResponse.success(null, "Payment successful"));
+    public ResponseEntity<ApiResponse<?>> successPayment(
+            @RequestParam("orderCode") String orderCode,
+            @RequestParam("status") String status,
+            @RequestParam("amount") BigDecimal amount,
+            @RequestParam(value = "transactionId", required = false) String transactionId,
+            @RequestParam(value = "signature", required = false) String signature) {
+        ServiceResult<PaymentTransaction> result = paymentTransactionService.successPaymentTransaction(orderCode);
+        if (result.isSuccess()) {
+            return ResponseEntity
+                    .status(HttpStatus.OK)
+                    .body(ApiResponse.success(result.getData(), result.getMessage()));
+        }else return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(ApiResponse.fail(HttpStatus.BAD_REQUEST, result.getMessage()));
     }
 
     @GetMapping("/failed")
-    public ResponseEntity<ApiResponse<String>> failedPayment() {
+    public ResponseEntity<ApiResponse<?>> failedPayment(
+            @RequestParam("orderCode") String orderCode,
+            @RequestParam("status") String status,
+            @RequestParam(value = "reason", required = false) String reason) {
 
-        return ResponseEntity
-                .status(HttpStatus.OK)
-                .body(ApiResponse.success(null, "Payment successful"));
+        ServiceResult<PaymentTransaction> result = paymentTransactionService.failedPaymentTransaction(orderCode, reason);
+        if (result.isSuccess()) {
+            return ResponseEntity
+                    .status(HttpStatus.OK)
+                    .body(ApiResponse.success(result.getData(), result.getMessage()));
+        }else return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(ApiResponse.fail(HttpStatus.BAD_REQUEST, result.getMessage()));
     }
 
     @GetMapping("/orders")

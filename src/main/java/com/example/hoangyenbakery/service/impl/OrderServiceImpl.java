@@ -1,9 +1,6 @@
 package com.example.hoangyenbakery.service.impl;
 
-import com.example.hoangyenbakery.entity.Customer;
-import com.example.hoangyenbakery.entity.Order;
-import com.example.hoangyenbakery.entity.OrderDetail;
-import com.example.hoangyenbakery.entity.Product;
+import com.example.hoangyenbakery.entity.*;
 import com.example.hoangyenbakery.entity.dto.request.order.AddToCartRequest;
 import com.example.hoangyenbakery.entity.dto.request.ProductCartRequest;
 import com.example.hoangyenbakery.entity.dto.response.order.*;
@@ -18,7 +15,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.HttpServerErrorException;
 import vn.payos.PayOS;
 import vn.payos.model.v2.paymentRequests.CreatePaymentLinkRequest;
 import vn.payos.model.v2.paymentRequests.CreatePaymentLinkResponse;
@@ -34,6 +30,8 @@ import java.util.stream.Collectors;
 
 import static com.example.hoangyenbakery.entity.enums.OrderStatus.PENDING;
 import static com.example.hoangyenbakery.entity.enums.OrderStatus.WAITING_PAYMENT;
+import static com.example.hoangyenbakery.entity.enums.PaymenMethod.BANK_TRANSFER;
+import static com.example.hoangyenbakery.entity.enums.TransactionType.PAYMENT;
 
 @Service
 @RequiredArgsConstructor
@@ -44,7 +42,7 @@ public class OrderServiceImpl implements OrderService {
     private final ProductRepository productRepository;
     private final WarehouseRepository warehouseRepository;
     private final CustomerRepository customerRepository;
-
+    private final PaymentTransactionRepository paymentTransactionRepository;
     private final PayOS payOS;
 
     private final String returnUrl = "http://localhost:8080/pos/cart/success";
@@ -165,6 +163,14 @@ public class OrderServiceImpl implements OrderService {
             CreatePaymentLinkResponse data = payOS.paymentRequests().create(paymentData);
             order.setStatus(String.valueOf(WAITING_PAYMENT));
             orderRepository.save(order);
+            PaymentTransaction paymentTransaction = new PaymentTransaction();
+            paymentTransaction.setOrderId(order.getOrderId());
+            paymentTransaction.setTransactionType(String.valueOf(PAYMENT));
+            paymentTransaction.setPaymentMethod(String.valueOf(BANK_TRANSFER));
+            paymentTransaction.setTransactionDate(LocalDateTime.now());
+            paymentTransaction.setStatus(String.valueOf(PENDING));
+            paymentTransaction.setReferenceNo(String.valueOf(orderCode));
+            paymentTransactionRepository.save(paymentTransaction);
             return ServiceResult.success(data, "Payment link has been created successfully");
 
         } catch (Exception e) {
