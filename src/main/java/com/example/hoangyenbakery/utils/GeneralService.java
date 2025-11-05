@@ -79,4 +79,12 @@ public class GeneralService {
         }else return ProductionShift.PM;
     }
 
+    public String generateSupCode(){
+        Long nextVal = ((Number) entityManager
+                .createNativeQuery("SELECT nextval('seq_sup_code')")
+                .getSingleResult()).longValue();
+
+        return "SUP" + String.format("%03d", nextVal);
+    }
+
 }
