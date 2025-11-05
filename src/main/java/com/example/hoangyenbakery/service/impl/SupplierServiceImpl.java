@@ -55,7 +55,7 @@ public class SupplierServiceImpl implements SupplierService {
                 .supplierCode(generalService.generateSupCode())
                 .supplierName(supplierReq.getSupplierName())
                 .address(supplierReq.getAddress())
-                .contactNumber(generalService.generateSupCode())
+                .contactNumber(supplierReq.getContactNumber())
                 .email(supplierReq.getEmail())
                 .startDate(supplierReq.getStartDate())
                 .endDate(supplierReq.getEndDate())
