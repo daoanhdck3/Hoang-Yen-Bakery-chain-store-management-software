@@ -95,4 +95,12 @@ public class GeneralService {
         return "MAT" + String.format("%03d", nextVal);
     }
 
+    public String generateProductCode(){
+        Long nextVal = ((Number) entityManager
+                .createNativeQuery("SELECT nextval('seq_product_code')")
+                .getSingleResult()).longValue();
+
+        return "CAKE" + String.format("%05d", nextVal);
+    }
+
 }
