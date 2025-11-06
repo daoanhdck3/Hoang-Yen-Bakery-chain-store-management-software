@@ -14,7 +14,9 @@ import java.math.BigDecimal;
 
 public interface OrderService {
 
-    ServiceResult<AddToCartResponse> addToCart(AddToCartRequest  request);
+    ServiceResult<AddToCartResponse> addToCart(AddToCartRequest request);
+
+    ServiceResult<AddToCartResponse> payOfflineSuccess(Long orderId);
 
     ServiceResult<CartResponse> showCart(Long orderId);
 
