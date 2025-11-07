@@ -32,6 +32,9 @@ public class ProductionPlan {
     @Column(name = "status", length = 50)
     private String status = "PLANNED";
 
+    @Column(name = "note")
+    private String note;
+
     @Column(name = "created_by")
     private Long createdBy;
 

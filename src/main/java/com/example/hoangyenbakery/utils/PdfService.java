@@ -1,0 +1,178 @@
+package com.example.hoangyenbakery.utils;
+
+import com.example.hoangyenbakery.entity.Applications;
+import com.example.hoangyenbakery.entity.MaterialForProduction;
+import com.example.hoangyenbakery.entity.ProductionPlan;
+import com.example.hoangyenbakery.entity.ProductionPlanDetail;
+import com.example.hoangyenbakery.entity.dto.response.MaterialForProductionDto;
+import com.example.hoangyenbakery.exception.NotFound;
+import com.example.hoangyenbakery.repository.ApplicationsRepository;
+import com.example.hoangyenbakery.repository.MaterialForProductionRepository;
+import com.example.hoangyenbakery.repository.ProductionPlanDetailRepository;
+import com.example.hoangyenbakery.repository.ProductionPlanRepository;
+import lombok.AllArgsConstructor;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.stereotype.Service;
+import com.openhtmltopdf.pdfboxout.PdfRendererBuilder;
+import org.thymeleaf.TemplateEngine;
+import org.thymeleaf.context.Context;
+
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+@Service
+@AllArgsConstructor
+public class PdfService {
+    private final TemplateEngine templateEngine;
+    private final MaterialForProductionRepository materialForProductionRepository;
+    private final ApplicationsRepository applicationsRepository;
+    private final ProductionPlanRepository productionPlanRepository;
+    private final ProductionPlanDetailRepository productionPlanDetailRepository;
+
+    public byte[] generateBienBan(Map<String, Object> data) {
+        Context context = new Context();
+        context.setVariables(data);
+
+        String htmlContent = templateEngine.process("bien-ban", context);
+
+        try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
+            PdfRendererBuilder builder = new PdfRendererBuilder();
+
+            // ✅ Nạp font DejaVu Sans (hỗ trợ tiếng Việt)
+            var fontFile = new ClassPathResource("/fonts/DejaVuSans.ttf");
+            builder.useFont(() -> {
+                try {
+                    return fontFile.getInputStream();
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
+            }, "DejaVu Sans");
+
+            // ✅ Gán HTML và font mặc định
+            builder.withHtmlContent(htmlContent, null);
+            builder.defaultTextDirection(PdfRendererBuilder.TextDirection.LTR);
+            builder.useDefaultPageSize(210, 297, PdfRendererBuilder.PageSizeUnits.MM);
+
+            builder.toStream(baos);
+            builder.run();
+
+            return baos.toByteArray();
+        } catch (IOException e) {
+            throw new RuntimeException("Không đọc được file font", e);
+        } catch (Exception e) {
+            throw new RuntimeException("Lỗi khi sinh PDF", e);
+        }
+    }
+
+    public byte[] generatePhieuXuatPdf(Applications dto) {
+        List<MaterialForProduction> listMaterial = materialForProductionRepository.findByApplicationId(dto.getId());
+        Map<String, Object> data = new HashMap<>();
+        data.put("tenDoanhNghiep", dto.getCompanyName());
+        data.put("diaChi", dto.getAddress());
+        data.put("maSoThue", dto.getTaxCode());
+        data.put("soPhieu", dto.getReceiptNumber());
+        data.put("ngayLap", dto.getCreatedDate());
+        data.put("nguoiLap", dto.getCreatedBy());
+        data.put("boPhanYeuCau", dto.getRequestingDepartment());
+        data.put("khoXuat", dto.getExportWarehouse());
+        data.put("khoNhap", dto.getImportWarehouse());
+        data.put("lyDoXuatKho", dto.getExportReason());
+        data.put("nguoiNhan", dto.getReceiver());
+        data.put("nguyenLieuList", listMaterial);
+        data.put("tongTien", dto.getTotalAmount());
+        data.put("bangChu", dto.getAmountInWords());
+        data.put("ghiChuThem", dto.getAdditionalNotes());
+
+        // Dùng Thymeleaf để render HTML
+        Context context = new Context();
+        context.setVariables(data);
+        String html = templateEngine.process("phieu-xuat-nguyen-lieu", context);
+
+        try (ByteArrayOutputStream outputStream = new ByteArrayOutputStream()) {
+            PdfRendererBuilder builder = new PdfRendererBuilder();
+            builder.useFastMode();
+
+            // Dùng font hỗ trợ tiếng Việt
+            var fontFile = new ClassPathResource("/fonts/DejaVuSans.ttf");
+            builder.useFont(() -> {
+                try {
+                    return fontFile.getInputStream();
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
+            }, "DejaVu Sans");
+
+            builder.withHtmlContent(html, null);
+            builder.toStream(outputStream);
+            builder.run();
+
+            return outputStream.toByteArray();
+        } catch (Exception e) {
+            throw new RuntimeException("Error generating PDF", e);
+        }
+    }
+
+    public byte[] generateProductionPlanPdf(Applications applications) {
+        ProductionPlan plan = productionPlanRepository.findByPlanId(applications.getPlanId())
+                .orElseThrow(() -> new NotFound("Not found ProductionPlan"));
+
+        List<ProductionPlanDetail> planDetails = productionPlanDetailRepository.findByPlanId(plan.getPlanId());
+
+        List<MaterialForProductionDto> materialList = materialForProductionRepository.findListMaterialForProduction(plan.getPlanId());
+
+        Map<String, Object> data = new HashMap<>();
+        data.put("tenDoanhNghiep", "Hoàng Yến Bakery");
+        data.put("diaChi", "Hà Nội");
+        data.put("maSoThue", applications.getTaxCode());
+        data.put("maKeHoach", plan.getPlanCode());
+        data.put("ngayLap", plan.getPlanDate());
+        data.put("caSanXuat", plan.getProductionShift());
+        data.put("nguoiLap", plan.getCreatedBy());
+
+        // Tổng số loại sản phẩm và tổng số lượng
+        data.put("tongLoaiSanPham", planDetails.size());
+        int totalQuantity = planDetails.stream().mapToInt(ProductionPlanDetail::getQuantity).sum();
+        data.put("tongSoLuong", totalQuantity);
+        data.put("ghiChuThem", plan.getNote() != null ? plan.getNote() : "");
+        data.put("soNgayChuanBi", 1); // ví dụ 1 ngày chuẩn bị
+        data.put("yeuCauKhac", "-");
+
+        // Danh sách sản phẩm
+        data.put("sanPhamList", planDetails);
+
+        // Danh sách nguyên liệu tiêu hao
+        data.put("nguyenLieuTieuHao", materialList);
+
+        // Dùng Thymeleaf để render HTML
+        Context context = new Context();
+        context.setVariables(data);
+        String html = templateEngine.process("production_plan", context);
+
+        try (ByteArrayOutputStream outputStream = new ByteArrayOutputStream()) {
+            PdfRendererBuilder builder = new PdfRendererBuilder();
+            builder.useFastMode();
+
+            // Dùng font hỗ trợ tiếng Việt
+            var fontFile = new ClassPathResource("/fonts/DejaVuSans.ttf");
+            builder.useFont(() -> {
+                try {
+                    return fontFile.getInputStream();
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
+            }, "DejaVu Sans");
+
+            builder.withHtmlContent(html, null);
+            builder.toStream(outputStream);
+            builder.run();
+
+            return outputStream.toByteArray();
+        } catch (Exception e) {
+            throw new RuntimeException("Error generating Production Plan PDF", e);
+        }
+    }
+
+}

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body {
+            font-family: 'DejaVu Sans', sans-serif;
+            font-size: 13px;
+            line-height: 1.5;
+            margin: 40px;
+        }
+        h2 {
+            text-align: center;
+            text-transform: uppercase;
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+        .section-title {
+            font-weight: bold;
+            text-decoration: underline;
+            margin-top: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 8px;
+        }
+        th, td {
+            border: 1px solid #000;
+            padding: 6px;
+            text-align: center;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        .no-border td {
+            border: none;
+            padding: 2px 0;
+        }
+        .sign-section {
+            width: 100%;
+            text-align: center;
+            margin-top: 30px;
+        }
+        .sign-section td {
+            border: none;
+            padding: 5px;
+        }
+        .signature-title {
+            font-weight: bold;
+        }
+        .text-left {
+            text-align: left;
+        }
+        .note {
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+<h2>PHIẾU XUẤT NGUYÊN LIỆU ĐỂ SẢN XUẤT</h2>
+
+<table class="no-border">
+    <tr>
+        <td class="text-left">Tên doanh nghiệp: ${tenDoanhNghiep}</td>
+        <td class="text-left">Mã số thuế: ${maSoThue}</td>
+    </tr>
+    <tr>
+        <td class="text-left" colspan="2">Địa chỉ: ${diaChi}</td>
+    </tr>
+    <tr>
+        <td class="text-left">Số phiếu: PXNL-${soPhieu}</td>
+        <td class="text-left">Ngày lập phiếu: ${ngayLap}</td>
+    </tr>
+</table>
+
+<div class="section-title">1. Thông tin chung</div>
+<table>
+    <tr>
+        <th>Trường thông tin</th>
+        <th>Nội dung</th>
+    </tr>
+    <tr><td>Người lập phiếu</td><td>${nguoiLap}</td></tr>
+    <tr><td>Bộ phận yêu cầu xuất</td><td>${boPhanYeuCau}</td></tr>
+    <tr><td>Kho xuất</td><td>${khoXuat}</td></tr>
+    <tr><td>Kho nhập</td><td>${khoNhap}</td></tr>
+    <tr><td>Lý do xuất kho</td><td>${lyDoXuatKho}</td></tr>
+    <tr><td>Người nhận</td><td>${nguoiNhan}</td></tr>
+</table>
+
+<div class="section-title">2. Chi tiết nguyên liệu xuất kho</div>
+<table>
+    <tr>
+        <th>STT</th>
+        <th>Mã nguyên liệu</th>
+        <th>Tên nguyên liệu</th>
+        <th>ĐVT</th>
+        <th>Số lượng yêu cầu</th>
+        <th>Số lượng xuất</th>
+        <th>Đơn giá (VNĐ)</th>
+        <th>Thành tiền (VNĐ)</th>
+        <th>Ghi chú</th>
+    </tr>
+    <!-- Lặp danh sách nguyên liệu -->
+    <#list nguyenLieuList as item>
+    <tr>
+        <td>${item_index + 1}</td>
+        <td>${item.materialCode}</td>
+        <td>${item.materialName}</td>
+        <td>${item.unit}</td>
+        <td>${item.requestedQuantity}</td>
+        <td>${item.exportedQuantity}</td>
+        <td>${item.unitPrice?string["#,##0"]}</td>
+        <td>${item.totalPrice?string["#,##0"]}</td>
+        <td>${item.note}</td>
+    </tr>
+</#list>
+</table>
+
+<div class="note">
+    <p><b>Tổng cộng:</b> ${tongTien?string["#,##0"]} VNĐ</p>
+    <p><b>Bằng chữ:</b> ${bangChu}</p>
+    <p><b>Ghi chú thêm:</b> ${ghiChuThem}</p>
+</div>
+
+<div class="section-title">3. Xác nhận</div>
+<table class="sign-section">
+    <tr class="signature-title">
+        <td>Người lập phiếu</td>
+        <td>Thủ kho (Nguyên liệu)</td>
+        <td>Thủ kho (Sản xuất)</td>
+        <td>Kế toán</td>
+        <td>Trưởng bộ phận sản xuất</td>
+    </tr>
+    <tr>
+        <td>(Ký, ghi rõ họ tên)</td>
+        <td>(Ký, ghi rõ họ tên)</td>
+        <td>(Ký, ghi rõ họ tên)</td>
+        <td>(Ký, ghi rõ họ tên)</td>
+        <td>(Ký, ghi rõ họ tên)</td>
+    </tr>
+</table>
+</body>
+</html>

@@ -29,10 +29,6 @@ public class ApproveMatrixServiceImpl implements ApproveMatrixService {
     @Autowired
     private ApprovalRequestDetailRepository approvalRequestDetailRepository;
     @Autowired
-    private JwtService jwtService;
-    @Autowired
-    private UserService userService;
-    @Autowired
     private GeneralService generalService;
 
     @Transactional
@@ -129,6 +125,17 @@ public class ApproveMatrixServiceImpl implements ApproveMatrixService {
                 .orElseThrow(() -> new NotFound("Không tìm thấy request!"));
         request.setStatus(ApprovalRequestStatus.REJECTED.toString());
         approvalRequestRepository.save(request);
+    }
+
+    @Override
+    public boolean checkApplicationApprove(Long applicationId) {
+        Applications applications = applicationsRepository.findById(applicationId).orElseThrow(() -> new NotFound("Application Not Found"));
+        ApprovalRequest approvalRequest = approvalRequestRepository.findByRecordId(applicationId);
+        ApprovalRequestDetail checkApprove = approvalRequestDetailRepository.findByRequestIdAndAction(approvalRequest.getRequestId(),ApproveRequestDetailStatus.APPROVED.toString())
+                .orElse(null);
+
+        if (checkApprove != null) return true;
+        else return false;
     }
 
 }
