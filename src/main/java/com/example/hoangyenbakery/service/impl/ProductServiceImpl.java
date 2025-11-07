@@ -3,6 +3,7 @@ package com.example.hoangyenbakery.service.impl;
 import com.example.hoangyenbakery.entity.*;
 import com.example.hoangyenbakery.entity.dto.request.product.ProductRequest;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
+import com.example.hoangyenbakery.entity.dto.response.product.ProductResponse;
 import com.example.hoangyenbakery.exception.NotFound;
 import com.example.hoangyenbakery.repository.BranchRepository;
 import com.example.hoangyenbakery.repository.EmployeeRepository;
@@ -52,12 +53,12 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public ServiceResult<Page<Product>> getProductByBrand(int page, int size) {
+    public ServiceResult<Page<ProductResponse>> getProductByBrand(int page, int size) {
         User currentUser = generalService.getCurrentUser();
         Employee employee = employeeRepository.findByUserId(currentUser.getId());
 
         Pageable pageable = PageRequest.of(page, size);
-        Page<Product> result = productRepository.findByBranchIdAndIsDeletedFalse(employee.getBranchId(), pageable);
+        Page<ProductResponse> result = productRepository.findProductsInWarehouseByBranch(employee.getBranchId(), pageable);
 
         return ServiceResult.success(result, "Get products by branch successfully");
     }
