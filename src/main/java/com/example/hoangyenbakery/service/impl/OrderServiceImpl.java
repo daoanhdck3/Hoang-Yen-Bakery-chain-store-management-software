@@ -10,6 +10,7 @@ import com.example.hoangyenbakery.exception.NotFound;
 import com.example.hoangyenbakery.exception.RequestNullException;
 import com.example.hoangyenbakery.repository.*;
 import com.example.hoangyenbakery.service.OrderService;
+import com.example.hoangyenbakery.service.WarehouseService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -28,8 +29,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-import static com.example.hoangyenbakery.entity.enums.OrderStatus.PENDING;
-import static com.example.hoangyenbakery.entity.enums.OrderStatus.WAITING_PAYMENT;
+import static com.example.hoangyenbakery.entity.enums.OrderStatus.*;
 import static com.example.hoangyenbakery.entity.enums.PaymenMethod.BANK_TRANSFER;
 import static com.example.hoangyenbakery.entity.enums.TransactionType.PAYMENT;
 
@@ -44,6 +44,8 @@ public class OrderServiceImpl implements OrderService {
     private final CustomerRepository customerRepository;
     private final PaymentTransactionRepository paymentTransactionRepository;
     private final PayOS payOS;
+
+    private final WarehouseService warehouseService;
 
     private final String returnUrl = "http://localhost:8080/pos/cart/success";
     private final String cancelUrl = "http://localhost:8080/pos/cart/failed";
@@ -106,31 +108,27 @@ public class OrderServiceImpl implements OrderService {
         order.setUpdatedAt(LocalDateTime.now());
         orderRepository.save(order);
 
-        AddToCartResponse response = new AddToCartResponse();
-        response.setOrderId(order.getOrderId());
-        response.setMessage("Products added to cart successfully");
-        response.setOrderDate(order.getOrderDate());
-        response.setStatus(order.getStatus());
-        response.setTotalAmount(total);
-        response.setBranchId(request.getBranchId());
-        response.setCustomerId(request.getCustomerId());
-        response.setPaymentMethod(request.getPaymentMethod());
-        List<OrderDetail> orderDetails = orderDetailRepository.findAllByOrderIdAndIsDeletedFalse(order.getOrderId());
-        List<CartItemResponse> itemResponses = new ArrayList<>();
-        for (OrderDetail detail : orderDetails) {
-            Product product = productRepository.findById(detail.getProductId()).orElse(null);
-            if (product == null) continue;
+        AddToCartResponse response = convertToAddToCartResponse(order);
 
-            CartItemResponse itemResponse = new CartItemResponse();
-            itemResponse.setProductId(product.getProductId());
-            itemResponse.setProductName(product.getProductName());
-            itemResponse.setQuantity(detail.getQuantity());
-            itemResponse.setUnitPrice(detail.getUnitPrice());
-            itemResponse.setSubtotal(detail.getUnitPrice().multiply(detail.getQuantity()));
-            itemResponses.add(itemResponse);
+        return ServiceResult.success(response, "AddToCartResponse successfully");
+    }
+
+    @Override
+    @Transactional
+    public ServiceResult<AddToCartResponse> payOfflineSuccess(Long orderId){
+        if(orderId == null)
+            throw new RequestNullException("orderId is null");
+        Order order = orderRepository.findByOrderIdAndStatus(orderId, String.valueOf(PENDING)).orElse(null);
+        if(order == null)
+            throw new NotFound("Order not found");
+        order.setStatus(String.valueOf(DONE));
+        order.setUpdatedAt(LocalDateTime.now());
+        orderRepository.save(order);
+        AddToCartResponse response = convertToAddToCartResponse(order);
+        Boolean updateWarehouse = warehouseService.updateWarehouseByOrderId(orderId);
+        if(!updateWarehouse){
+            throw new NotFound("Update Warehouse failed");
         }
-
-
         return ServiceResult.success(response, "AddToCartResponse successfully");
     }
 
@@ -260,4 +258,34 @@ public class OrderServiceImpl implements OrderService {
         Page<OrderResponse> response = orderRepository.findOrdersByStatus(status, pageable);
         return ServiceResult.success(response, "Orders successfully");
     }
+
+    AddToCartResponse convertToAddToCartResponse(Order order){
+        if(order == null)
+            throw new RequestNullException("order is null");
+        AddToCartResponse response = new AddToCartResponse();
+        response.setOrderId(order.getOrderId());
+        response.setMessage("Products added to cart successfully");
+        response.setOrderDate(order.getOrderDate());
+        response.setStatus(order.getStatus());
+        response.setTotalAmount(order.getTotalAmount());
+        response.setBranchId(order.getBranchId());
+        response.setCustomerId(order.getCustomerId());
+        response.setPaymentMethod(order.getPaymentMethod());
+        List<OrderDetail> orderDetails = orderDetailRepository.findAllByOrderIdAndIsDeletedFalse(order.getOrderId());
+        List<CartItemResponse> itemResponses = new ArrayList<>();
+        for (OrderDetail detail : orderDetails) {
+            Product product = productRepository.findById(detail.getProductId()).orElse(null);
+            if (product == null) continue;
+
+            CartItemResponse itemResponse = new CartItemResponse();
+            itemResponse.setProductId(product.getProductId());
+            itemResponse.setProductName(product.getProductName());
+            itemResponse.setQuantity(detail.getQuantity());
+            itemResponse.setUnitPrice(detail.getUnitPrice());
+            itemResponse.setSubtotal(detail.getUnitPrice().multiply(detail.getQuantity()));
+            itemResponses.add(itemResponse);
+        }
+        return response;
+    }
+
 }

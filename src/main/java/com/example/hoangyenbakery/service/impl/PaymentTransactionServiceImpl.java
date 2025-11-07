@@ -1,14 +1,18 @@
 package com.example.hoangyenbakery.service.impl;
 
+import com.example.hoangyenbakery.entity.Order;
 import com.example.hoangyenbakery.entity.PaymentTransaction;
 import com.example.hoangyenbakery.entity.dto.request.paymenttransaction.PaymentTransactionRequest;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import com.example.hoangyenbakery.exception.RequestNullException;
+import com.example.hoangyenbakery.repository.OrderRepository;
 import com.example.hoangyenbakery.repository.PaymentTransactionRepository;
 import com.example.hoangyenbakery.service.PaymentTransactionService;
+import com.example.hoangyenbakery.service.WarehouseService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import static com.example.hoangyenbakery.entity.enums.OrderStatus.WAITING_PAYMENT;
 import static com.example.hoangyenbakery.entity.enums.PaymentStatus.SUCCESS;
 import static javax.management.remote.JMXConnectionNotification.FAILED;
 
@@ -17,7 +21,9 @@ import static javax.management.remote.JMXConnectionNotification.FAILED;
 public class PaymentTransactionServiceImpl implements PaymentTransactionService {
 
     private final PaymentTransactionRepository paymentTransactionRepository;
+    private final OrderRepository orderRepository;
 
+    private final WarehouseService warehouseService;
 
     @Override
     public ServiceResult<PaymentTransaction> addPaymentTransaction(PaymentTransactionRequest request) {
@@ -45,6 +51,12 @@ public class PaymentTransactionServiceImpl implements PaymentTransactionService 
             throw new RequestNullException("Payment transaction not found");
         transaction.setStatus(String.valueOf(SUCCESS));
         PaymentTransaction response = paymentTransactionRepository.save(transaction);
+        Order order = orderRepository.findByOrderIdAndStatus(transaction.getOrderId(), String.valueOf(WAITING_PAYMENT)).orElse(null);
+        if(order == null)
+            throw new RequestNullException("Order not found");
+        Boolean updateWarehouse = warehouseService.updateWarehouseByOrderId(order.getOrderId());
+        if(!updateWarehouse)
+            throw new RequestNullException("Warehouse not found");
         return ServiceResult.success(response, "Update payment transaction successfully");
 
     }
