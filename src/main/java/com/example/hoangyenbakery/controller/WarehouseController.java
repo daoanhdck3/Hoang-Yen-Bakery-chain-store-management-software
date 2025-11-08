@@ -1,11 +1,52 @@
 package com.example.hoangyenbakery.controller;
 
+import com.example.hoangyenbakery.entity.dto.request.warehouse.WarehouseRequest;
+import com.example.hoangyenbakery.entity.dto.response.ApiResponse;
+import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
+import com.example.hoangyenbakery.service.WarehouseService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/warehouse")
 @RequiredArgsConstructor
 public class WarehouseController {
+
+    private final WarehouseService warehouseService;
+
+    @PostMapping
+    public ResponseEntity<ApiResponse<?>> addProductToWarehouse(
+            @RequestBody List<WarehouseRequest> warehouseRequests) {
+
+        ServiceResult<?> result = warehouseService.addProductsToWarehouse(warehouseRequests);
+
+        if (result.isSuccess()) {
+            return ResponseEntity
+                    .status(HttpStatus.CREATED)
+                    .body(ApiResponse.success(result.getData(), result.getMessage()));
+        } else {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(ApiResponse.fail(HttpStatus.BAD_REQUEST, result.getMessage()));
+        }
+    }
+
+    @PutMapping
+    public ResponseEntity<ApiResponse<?>> updateWarehouse(@RequestBody WarehouseRequest request) {
+        ServiceResult<?> result = warehouseService.updateWarehouse(request);
+
+        if (result.isSuccess()) {
+            return ResponseEntity
+                    .status(HttpStatus.OK)
+                    .body(ApiResponse.success(result.getData(), result.getMessage()));
+        } else {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(ApiResponse.fail(HttpStatus.BAD_REQUEST, result.getMessage()));
+        }
+    }
 }
