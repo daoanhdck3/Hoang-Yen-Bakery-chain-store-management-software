@@ -1,6 +1,7 @@
 package com.example.hoangyenbakery.controller;
 
 import com.example.hoangyenbakery.entity.Material;
+import com.example.hoangyenbakery.entity.dto.request.CreateMaterialReq;
 import com.example.hoangyenbakery.entity.dto.response.ApiResponse;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import com.example.hoangyenbakery.service.MaterialService;
@@ -49,7 +50,7 @@ public class MaterialController {
 
     // Create new material
     @PostMapping
-    public ResponseEntity<ApiResponse<?>> addMaterial(@RequestBody Material material) {
+    public ResponseEntity<ApiResponse<?>> addMaterial(@RequestBody CreateMaterialReq material) {
         ServiceResult<?> result = materialService.addMaterial(material);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.created(result.getData(), result.getMessage()));
