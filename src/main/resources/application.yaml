@@ -49,3 +49,6 @@ springdoc:
 
 cloudinary:
   cloudinary_url: cloudinary://577342716538944:ggo3_y8kZJs7Hlez_adsw6e7Pwo@dpkrl8ur1
+
+batch-job:
+  every-minute: "0 * * * * *"   # chạy mỗi phút một lần
