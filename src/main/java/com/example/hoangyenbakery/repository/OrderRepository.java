@@ -11,6 +11,8 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -171,4 +173,16 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     WHERE o.is_deleted = FALSE
 """, nativeQuery = true)
     OrderDashboardResponse getOrderDashboardData();
+
+    @Query("""
+    SELECT o
+    FROM Order o
+    WHERE o.status = :status
+      AND o.createdAt >= :startOfDay
+      AND o.createdAt < :startOfNextDay
+""")
+    List<Order> findOrdersByStatusAndCreatedAtBetweenExclusive(
+            @Param("status") String status,
+            @Param("startOfDay") LocalDateTime startOfDay,
+            @Param("startOfNextDay") LocalDateTime startOfNextDay);
 }

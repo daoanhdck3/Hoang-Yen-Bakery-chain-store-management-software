@@ -22,6 +22,7 @@ import vn.payos.model.v2.paymentRequests.CreatePaymentLinkResponse;
 import vn.payos.model.v2.paymentRequests.PaymentLinkItem;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -286,6 +287,19 @@ public class OrderServiceImpl implements OrderService {
             itemResponses.add(itemResponse);
         }
         return response;
+    }
+
+    @Override
+    public ServiceResult<List<Order>> getOrdersByDoneToday() {
+        LocalDate today = LocalDate.now();
+        LocalDateTime startOfDay = today.atStartOfDay();
+        LocalDateTime startOfNextDay = startOfDay.plusDays(1);
+        //date is today
+        List<Order> orders = orderRepository.findOrdersByStatusAndCreatedAtBetweenExclusive(
+                String.valueOf(DONE), startOfDay, startOfNextDay
+        );
+
+        return ServiceResult.success(orders, "Orders retrieved successfully");
     }
 
 }

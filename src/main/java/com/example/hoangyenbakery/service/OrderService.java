@@ -1,5 +1,6 @@
 package com.example.hoangyenbakery.service;
 
+import com.example.hoangyenbakery.entity.Order;
 import com.example.hoangyenbakery.entity.dto.request.order.AddToCartRequest;
 import com.example.hoangyenbakery.entity.dto.response.order.AddToCartResponse;
 import com.example.hoangyenbakery.entity.dto.response.order.CartResponse;
@@ -11,6 +12,7 @@ import org.springframework.data.domain.Pageable;
 import vn.payos.model.v2.paymentRequests.CreatePaymentLinkResponse;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 public interface OrderService {
 
@@ -33,4 +35,6 @@ public interface OrderService {
     ServiceResult<OrderDashboardResponse> getOrderDashboard();
 
     ServiceResult<Page<OrderResponse>> getOrdersByStatus(String status, Pageable pageable);
+
+    ServiceResult<List<Order>> getOrdersByDoneToday();
 }
