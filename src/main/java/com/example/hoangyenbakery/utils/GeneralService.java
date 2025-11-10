@@ -112,6 +112,13 @@ public class GeneralService {
 
         return "RC" + String.format("%04d", nextVal);
     }
+    public String generateApplicationCode(){
+        Long nextVal = ((Number) entityManager
+                .createNativeQuery("SELECT nextval('application_code_seq')")
+                .getSingleResult()).longValue();
+
+        return "RC" + String.format("%06d", nextVal);
+    }
 
     public Applications getApplication(Long id){
         return applicationsRepository.findById(id).orElseThrow(() -> new NotFound("Application Not Found"));
@@ -119,5 +126,7 @@ public class GeneralService {
     public Applications getApplicationsByPlanId(Long planId){
         return applicationsRepository.findByPlanId(planId).orElseThrow(() -> new NotFound("Application Not Found"));
     }
-
+    public User getUserFromId(Long userId){
+        return userRepository.findById(userId).orElseThrow(() -> new NotFound("User not found"));
+    }
 }

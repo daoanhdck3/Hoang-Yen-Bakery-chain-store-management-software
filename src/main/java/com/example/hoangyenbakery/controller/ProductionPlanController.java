@@ -44,5 +44,14 @@ public class ProductionPlanController {
                 .body(result.getData().getData());
     }
 
+    @PostMapping("/send-application/{planId}")
+    public ResponseEntity<ApiResponse<ProductionPlan>> sendApplication(@PathVariable Long planId) {
+        ServiceResult<ProductionPlan> result = productionPlanService.createApplicationToManager(planId);
+
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(ApiResponse.success(result.getData(), result.getMessage()));
+    }
+
 
 }

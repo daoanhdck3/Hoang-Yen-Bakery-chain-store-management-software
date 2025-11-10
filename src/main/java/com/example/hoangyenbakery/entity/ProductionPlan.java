@@ -46,4 +46,7 @@ public class ProductionPlan {
 
     @Column(name = "is_deleted")
     private Boolean isDeleted = false;
+
+    @Column(name = "description")
+    private String description;
 }

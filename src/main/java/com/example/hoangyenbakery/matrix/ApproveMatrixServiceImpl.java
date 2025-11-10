@@ -11,6 +11,7 @@ import com.example.hoangyenbakery.utils.GeneralService;
 import com.example.hoangyenbakery.utils.jwt.JwtService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
@@ -31,7 +32,7 @@ public class ApproveMatrixServiceImpl implements ApproveMatrixService {
     @Autowired
     private GeneralService generalService;
 
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRED)
     @Override
     public void createRequest(Applications applications, ModuleCode moduleCode) {
         Long userId = generalService.getCurrentUser().getId();
@@ -130,12 +131,27 @@ public class ApproveMatrixServiceImpl implements ApproveMatrixService {
     @Override
     public boolean checkApplicationApprove(Long applicationId) {
         Applications applications = applicationsRepository.findById(applicationId).orElseThrow(() -> new NotFound("Application Not Found"));
-        ApprovalRequest approvalRequest = approvalRequestRepository.findByRecordId(applicationId);
+        ApprovalRequest approvalRequest = approvalRequestRepository.findByRecordId(applicationId)
+                .orElseThrow(() -> new NotFound("Not found approval request"));;
         ApprovalRequestDetail checkApprove = approvalRequestDetailRepository.findByRequestIdAndAction(approvalRequest.getRequestId(),ApproveRequestDetailStatus.APPROVED.toString())
                 .orElse(null);
 
         if (checkApprove != null) return true;
         else return false;
+    }
+
+    @Override
+    public ApprovalRequestDetail getApprovalRequestDetail(Long applicationId) {
+        ApprovalRequest approvalRequest = approvalRequestRepository.findByRecordId(applicationId)
+                .orElseThrow(() -> new NotFound("Not found approval request"));;
+        return approvalRequestDetailRepository.findByRequestIdAndAction(approvalRequest.getRequestId(),ApproveRequestDetailStatus.APPROVED.toString())
+                .orElseThrow(() -> new NotFound("Not found approval request"));
+    }
+
+    @Override
+    public ApprovalRequest getApprovalRequest(Long applicationId) {
+        return approvalRequestRepository.findByRecordId(applicationId)
+                .orElseThrow(() -> new NotFound("Not found approval request"));
     }
 
 }

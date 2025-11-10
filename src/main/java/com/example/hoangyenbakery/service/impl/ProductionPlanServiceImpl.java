@@ -1,10 +1,13 @@
 package com.example.hoangyenbakery.service.impl;
 
 import com.example.hoangyenbakery.entity.Applications;
+import com.example.hoangyenbakery.entity.ApprovalRequest;
+import com.example.hoangyenbakery.entity.ApprovalRequestDetail;
 import com.example.hoangyenbakery.entity.ProductionPlan;
 import com.example.hoangyenbakery.entity.dto.request.CreateProductionPlanReq;
 import com.example.hoangyenbakery.entity.dto.response.PdfFileDto;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
+import com.example.hoangyenbakery.entity.enums.ModuleCode;
 import com.example.hoangyenbakery.entity.enums.ProductionShift;
 import com.example.hoangyenbakery.exception.InternalServerError;
 import com.example.hoangyenbakery.exception.NotFound;
@@ -18,6 +21,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 
@@ -87,6 +91,8 @@ public class ProductionPlanServiceImpl implements ProductionPlanService {
                 .createdAt(LocalDateTime.now())
                 .createdBy(generalService.getCurrentUser().getId())
                 .productionShift(productionPlanReq.getProductionShift())
+                .note(productionPlanReq.getDescription())
+                .description(productionPlanReq.getDescription())
                 .build();
 
         productionPlanRepository.save(plan);
@@ -94,10 +100,26 @@ public class ProductionPlanServiceImpl implements ProductionPlanService {
         return ServiceResult.success(plan,"Create Production Plan");
     }
 
+    @Transactional
     @Override
     public ServiceResult<ProductionPlan> createApplicationToManager(Long planId) {
-        
-        return null;
+        ProductionPlan plan = getProductionPlanById(planId).getData();
+
+        Applications application = Applications.builder()
+                .applicationCode(generalService.generateApplicationCode())
+                .applicationName("Kế hoạch sản xuất "+ plan.getPlanDate().toString())
+                .description(plan.getDescription())
+                .createdBy(generalService.getCurrentUser().getUsername())
+                .createdDate(LocalDateTime.now())
+                .requestingDepartment(ModuleCode.PRODUCTION.name())
+                .exportWarehouse("HQ")
+                .importWarehouse("HQ")
+                .exportReason("Xuất để sản xuất")
+                .planId(planId)
+                .build();
+
+        approveMatrixService.createRequest(application, ModuleCode.PRODUCTION);
+        return ServiceResult.success(plan,"Create Application To Manager");
     }
 
     @Override
@@ -105,10 +127,14 @@ public class ProductionPlanServiceImpl implements ProductionPlanService {
         ProductionPlan plan = getProductionPlanById(planId).getData();
         Applications applications = generalService.getApplicationsByPlanId(planId);
 
-        if (!approveMatrixService.checkApplicationApprove(applications.getId())) throw new InternalServerError("Application Not Approved");
+        ApprovalRequest approvalRequest = approveMatrixService.getApprovalRequest(applications.getId());
+        ApprovalRequestDetail approvalRequestDetail = approveMatrixService.getApprovalRequestDetail(applications.getId());
 
+        String requester = generalService.getUserFromId(approvalRequest.getRequesterId()).getDisplayName();
+        String approve = generalService.getUserFromId(approvalRequestDetail.getApproverId()).getDisplayName();
+        if (approvalRequestDetail == null) throw new InternalServerError("Application Not Approved");
         String fileName = "ke-hoach-san-xuat-"+plan.getPlanDate() + "-" + plan.getProductionShift() + ".pdf";
-        byte[] data = pdfService.generateProductionPlanPdf(applications);
+        byte[] data = pdfService.generateProductionPlanPdf(applications,requester,approve);
 
         PdfFileDto result = new PdfFileDto(data,fileName);
         return ServiceResult.success(result,"Generate Phieu Xuat Pdf Successfully");

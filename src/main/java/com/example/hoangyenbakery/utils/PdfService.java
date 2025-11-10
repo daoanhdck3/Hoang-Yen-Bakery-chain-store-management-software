@@ -1,9 +1,6 @@
 package com.example.hoangyenbakery.utils;
 
-import com.example.hoangyenbakery.entity.Applications;
-import com.example.hoangyenbakery.entity.MaterialForProduction;
-import com.example.hoangyenbakery.entity.ProductionPlan;
-import com.example.hoangyenbakery.entity.ProductionPlanDetail;
+import com.example.hoangyenbakery.entity.*;
 import com.example.hoangyenbakery.entity.dto.response.MaterialForProductionDto;
 import com.example.hoangyenbakery.exception.NotFound;
 import com.example.hoangyenbakery.repository.ApplicationsRepository;
@@ -31,6 +28,7 @@ public class PdfService {
     private final ApplicationsRepository applicationsRepository;
     private final ProductionPlanRepository productionPlanRepository;
     private final ProductionPlanDetailRepository productionPlanDetailRepository;
+    private final GeneralService generalService;
 
     public byte[] generateBienBan(Map<String, Object> data) {
         Context context = new Context();
@@ -115,7 +113,7 @@ public class PdfService {
         }
     }
 
-    public byte[] generateProductionPlanPdf(Applications applications) {
+    public byte[] generateProductionPlanPdf(Applications applications, String requester, String approve) {
         ProductionPlan plan = productionPlanRepository.findByPlanId(applications.getPlanId())
                 .orElseThrow(() -> new NotFound("Not found ProductionPlan"));
 
@@ -126,11 +124,11 @@ public class PdfService {
         Map<String, Object> data = new HashMap<>();
         data.put("tenDoanhNghiep", "Hoàng Yến Bakery");
         data.put("diaChi", "Hà Nội");
-        data.put("maSoThue", applications.getTaxCode());
+        data.put("maSoThue", "0123456-mã số thuế");
         data.put("maKeHoach", plan.getPlanCode());
         data.put("ngayLap", plan.getPlanDate());
         data.put("caSanXuat", plan.getProductionShift());
-        data.put("nguoiLap", plan.getCreatedBy());
+        data.put("nguoiLap", generalService.getUserFromId(plan.getCreatedBy()));
 
         // Tổng số loại sản phẩm và tổng số lượng
         data.put("tongLoaiSanPham", planDetails.size());
@@ -146,10 +144,16 @@ public class PdfService {
         // Danh sách nguyên liệu tiêu hao
         data.put("nguyenLieuTieuHao", materialList);
 
+        //chữ ký xác nhận
+        data.put("createdBy", requester);
+        data.put("manager", approve);
+        data.put("managerWh", approve);
+
+
         // Dùng Thymeleaf để render HTML
         Context context = new Context();
         context.setVariables(data);
-        String html = templateEngine.process("production_plan", context);
+        String html = templateEngine.process("bien_ban_san_xuat", context);
 
         try (ByteArrayOutputStream outputStream = new ByteArrayOutputStream()) {
             PdfRendererBuilder builder = new PdfRendererBuilder();

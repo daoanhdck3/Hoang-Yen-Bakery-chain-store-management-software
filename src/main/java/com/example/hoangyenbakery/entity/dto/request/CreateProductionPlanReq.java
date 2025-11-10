@@ -9,4 +9,5 @@ import java.time.LocalDate;
 public class CreateProductionPlanReq {
     private LocalDate planDate;
     private String productionShift;
+    private String description;
 }
