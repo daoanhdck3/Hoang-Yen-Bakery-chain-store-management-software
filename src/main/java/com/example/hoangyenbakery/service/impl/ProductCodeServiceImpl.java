@@ -9,15 +9,16 @@ import com.example.hoangyenbakery.exception.ResourceExistException;
 import com.example.hoangyenbakery.repository.ProductCodeRepository;
 import com.example.hoangyenbakery.service.ProductCodeService;
 import com.example.hoangyenbakery.utils.GeneralService;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import jakarta.persistence.Query;
 import lombok.AllArgsConstructor;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.List;
+import java.util.*;
 
 @Service
 @AllArgsConstructor
@@ -26,25 +27,28 @@ public class ProductCodeServiceImpl implements ProductCodeService {
     private final ProductCodeRepository productCodeRepository;
     private final GeneralService generalService;
 
+    @PersistenceContext
+    private EntityManager entityManager;
+
     @Override
     public ServiceResult<Page<ProductCode>> findAllProductCodes(int page, int size) {
         Pageable pageable = PageRequest.of(page, size, Sort.by("productCodeId").descending());
         Page<ProductCode> productCodes = productCodeRepository.findByIsDeletedIsFalse(pageable);
-        return ServiceResult.success(productCodes,"Get All Product Codes Successfully");
+        return ServiceResult.success(productCodes, "Get All Product Codes Successfully");
     }
 
     @Override
     public ServiceResult<ProductCode> findByProductCodeId(Long productCodeId) {
         ProductCode productCode = productCodeRepository.findByIsDeletedIsFalseAndProductCodeId(productCodeId)
-                .orElseThrow(()-> new NotFound("Product Code Not Found"));
-        return ServiceResult.success(productCode,"Get Product Code Successfully");
+                .orElseThrow(() -> new NotFound("Product Code Not Found"));
+        return ServiceResult.success(productCode, "Get Product Code Successfully");
     }
 
     @Override
     public ServiceResult<ProductCode> findByProductCode(String productCode) {
         ProductCode productCode1 = productCodeRepository.findByIsDeletedIsFalseAndProductCode(productCode)
-                .orElseThrow(()-> new NotFound("Product Code Not Found"));
-        return ServiceResult.success(productCode1,"Get Product Code Successfully");
+                .orElseThrow(() -> new NotFound("Product Code Not Found"));
+        return ServiceResult.success(productCode1, "Get Product Code Successfully");
     }
 
     @Override
@@ -52,14 +56,14 @@ public class ProductCodeServiceImpl implements ProductCodeService {
         List<ProductCode> productCode = productCodeRepository.findByIsDeletedIsFalseAndProductNameContainsIgnoreCase(productName);
         if (productCode.isEmpty()) {
             throw new NotFound("Product Name Not Found");
-        }else return ServiceResult.success(productCode,"Get Product Code Successfully");
+        } else return ServiceResult.success(productCode, "Get Product Code Successfully");
     }
 
     @Override
     public ServiceResult<ProductCode> createProductCode(CreateProductCodeReq productCode) {
         ProductCode checkExist = productCodeRepository.findByProductCode(productCode.getProductCode()).orElse(null);
 
-        if (checkExist != null) throw  new ResourceExistException("Product Code Already Exist");
+        if (checkExist != null) throw new ResourceExistException("Product Code Already Exist");
 
         ProductCode productCodeSave = ProductCode.builder()
                 .productCode(productCode.getProductCode())
@@ -71,7 +75,7 @@ public class ProductCodeServiceImpl implements ProductCodeService {
                 .build();
 
         productCodeRepository.save(productCodeSave);
-        return ServiceResult.success(productCodeSave,"Create Product Code Successfully");
+        return ServiceResult.success(productCodeSave, "Create Product Code Successfully");
     }
 
     @Override
@@ -86,7 +90,7 @@ public class ProductCodeServiceImpl implements ProductCodeService {
         productCodeExist.setUpdatedBy(generalService.getCurrentUser().getUsername());
 
         productCodeRepository.save(productCodeExist);
-        return ServiceResult.success(productCodeExist,"Update Product Code Successfully");
+        return ServiceResult.success(productCodeExist, "Update Product Code Successfully");
     }
 
     @Override
@@ -99,5 +103,56 @@ public class ProductCodeServiceImpl implements ProductCodeService {
 
         productCodeRepository.save(productCodeExist);
         return ServiceResult.deleteSuccess("Delete Product Code Successfully");
+    }
+
+    // 🔍 Search Dynamic
+    @Override
+    public ServiceResult<Page<ProductCode>> searchProductCode(Pageable pageable,
+                                                              String productCode,
+                                                              String productName,
+                                                              BigDecimal minPrice,
+                                                              BigDecimal maxPrice,
+                                                              LocalDateTime startDate,
+                                                              LocalDateTime endDate) {
+
+        StringBuilder sql = new StringBuilder("SELECT p FROM ProductCode p WHERE p.isDeleted = false");
+        Map<String, Object> params = new HashMap<>();
+
+        if (productCode != null && !productCode.isBlank()) {
+            sql.append(" AND LOWER(p.productCode) LIKE LOWER(CONCAT('%', :productCode, '%'))");
+            params.put("productCode", productCode);
+        }
+
+        if (productName != null && !productName.isBlank()) {
+            sql.append(" AND LOWER(p.productName) LIKE LOWER(CONCAT('%', :productName, '%'))");
+            params.put("productName", productName);
+        }
+
+        if (minPrice != null && maxPrice != null) {
+            sql.append(" AND p.price BETWEEN :minPrice AND :maxPrice");
+            params.put("minPrice", minPrice);
+            params.put("maxPrice", maxPrice);
+        }
+
+        if (startDate != null && endDate != null) {
+            sql.append(" AND p.createdAt BETWEEN :startDate AND :endDate");
+            params.put("startDate", startDate);
+            params.put("endDate", endDate);
+        }
+
+        sql.append(" ORDER BY p.createdAt DESC");
+
+        Query query = entityManager.createQuery(sql.toString(), ProductCode.class);
+        params.forEach(query::setParameter);
+
+        int total = query.getResultList().size();
+        query.setFirstResult((int) pageable.getOffset());
+        query.setMaxResults(pageable.getPageSize());
+
+        List<ProductCode> results = query.getResultList();
+        Page<ProductCode> page = new PageImpl<>(results, pageable, total);
+
+        if (results.isEmpty()) throw new NotFound("Không tìm thấy Product Code phù hợp");
+        return ServiceResult.success(page, "Tìm kiếm Product Code thành công");
     }
 }
