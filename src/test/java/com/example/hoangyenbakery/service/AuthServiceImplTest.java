@@ -4,9 +4,7 @@ import com.example.hoangyenbakery.entity.RefreshToken;
 import com.example.hoangyenbakery.entity.Roles;
 import com.example.hoangyenbakery.entity.User;
 import com.example.hoangyenbakery.entity.dto.request.LoginRequest;
-import com.example.hoangyenbakery.repository.RefreshTokenRepository;
-import com.example.hoangyenbakery.repository.RoleRepository;
-import com.example.hoangyenbakery.repository.UserRepository;
+import com.example.hoangyenbakery.repository.*;
 import com.example.hoangyenbakery.service.impl.AuthServiceImpl;
 import com.example.hoangyenbakery.utils.GeneralService;
 import com.example.hoangyenbakery.utils.jwt.JwtService;
@@ -18,7 +16,6 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.test.util.ReflectionTestUtils;
 
 import java.time.LocalDateTime;
 import java.util.*;
@@ -35,16 +32,25 @@ class AuthServiceImplTest {
     @Mock private RolePermissionService rolePermissionService;
     @Mock private RoleRepository roleRepository;
     @Mock private GeneralService generalService;
+    @Mock private EmployeeRepository employeeRepository;
+    @Mock private ApprovalMatrixRepository aMatrixRepository;
 
     private AuthServiceImpl authService;
 
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
-        authService = new AuthServiceImpl(userRepository, passwordEncoder, jwtService, refreshTokenRepository);
-        ReflectionTestUtils.setField(authService, "rolePermissionService", rolePermissionService);
-        ReflectionTestUtils.setField(authService, "roleRepository", roleRepository);
-        ReflectionTestUtils.setField(authService, "generalService", generalService);
+        authService = new AuthServiceImpl(
+                userRepository,
+                passwordEncoder,
+                jwtService,
+                refreshTokenRepository,
+                rolePermissionService,
+                roleRepository,
+                generalService,
+                employeeRepository,
+                aMatrixRepository
+        );
     }
 
     // --- SUCCESS CASE ---
@@ -78,7 +84,7 @@ class AuthServiceImplTest {
 
         RuntimeException ex = assertThrows(RuntimeException.class,
                 () -> authService.login(new LoginRequest("ghost", "123"), response));
-        assertEquals("User not found", ex.getMessage());
+        assertEquals("wrong user or password", ex.getMessage());
     }
 
     // --- WRONG PASSWORD ---
@@ -87,13 +93,14 @@ class AuthServiceImplTest {
         User user = new User();
         user.setUsername("testuser");
         user.setPasswordHash("encoded_pass");
+
         when(userRepository.findByUsername("testuser")).thenReturn(Optional.of(user));
         when(passwordEncoder.matches("wrong", "encoded_pass")).thenReturn(false);
         HttpServletResponse response = mock(HttpServletResponse.class);
 
         RuntimeException ex = assertThrows(RuntimeException.class,
                 () -> authService.login(new LoginRequest("testuser", "wrong"), response));
-        assertEquals("Invalid credentials", ex.getMessage());
+        assertEquals("wrong user or password", ex.getMessage());
     }
 
     // --- NO ROLES ---
@@ -103,10 +110,11 @@ class AuthServiceImplTest {
         user.setUsername("testuser");
         user.setPasswordHash("encoded_pass");
         user.setRoles(Collections.emptySet());
+
         when(userRepository.findByUsername("testuser")).thenReturn(Optional.of(user));
         when(passwordEncoder.matches("123456", "encoded_pass")).thenReturn(true);
-        HttpServletResponse response = mock(HttpServletResponse.class);
 
+        HttpServletResponse response = mock(HttpServletResponse.class);
         assertThrows(NoSuchElementException.class,
                 () -> authService.login(new LoginRequest("testuser", "123456"), response));
     }
@@ -136,7 +144,6 @@ class AuthServiceImplTest {
         when(request.getCookies()).thenReturn(new Cookie[]{cookie});
 
         String newAccessToken = authService.refreshToken(request);
-
         assertEquals("new_token", newAccessToken);
     }
 
@@ -180,6 +187,4 @@ class AuthServiceImplTest {
 
         assertThrows(RuntimeException.class, () -> authService.refreshToken(request));
     }
-
-
 }

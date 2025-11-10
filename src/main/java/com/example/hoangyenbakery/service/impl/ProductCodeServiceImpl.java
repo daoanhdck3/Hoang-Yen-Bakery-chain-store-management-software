@@ -1,6 +1,8 @@
 package com.example.hoangyenbakery.service.impl;
 
 import com.example.hoangyenbakery.entity.ProductCode;
+import com.example.hoangyenbakery.entity.dto.request.CreateProductCodeReq;
+import com.example.hoangyenbakery.entity.dto.request.UpdateProductCodeReq;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import com.example.hoangyenbakery.exception.NotFound;
 import com.example.hoangyenbakery.exception.ResourceExistException;
@@ -15,6 +17,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 @AllArgsConstructor
@@ -45,15 +48,18 @@ public class ProductCodeServiceImpl implements ProductCodeService {
     }
 
     @Override
-    public ServiceResult<ProductCode> findByProductName(String productName) {
-        ProductCode productCode = productCodeRepository.findByIsDeletedIsFalseAndProductNameIgnoreCase(productName)
-                .orElseThrow(()-> new NotFound("Product Code Not Found"));
-        return ServiceResult.success(productCode,"Get Product Code Successfully");
+    public ServiceResult<List<ProductCode>> findByProductName(String productName) {
+        List<ProductCode> productCode = productCodeRepository.findByIsDeletedIsFalseAndProductNameContainsIgnoreCase(productName);
+        if (productCode.isEmpty()) {
+            throw new NotFound("Product Name Not Found");
+        }else return ServiceResult.success(productCode,"Get Product Code Successfully");
     }
 
     @Override
-    public ServiceResult<ProductCode> createProductCode(ProductCode productCode) {
-        if (findByProductCode(productCode.getProductCode()).getData() != null) throw  new ResourceExistException("Product Code Already Exist");
+    public ServiceResult<ProductCode> createProductCode(CreateProductCodeReq productCode) {
+        ProductCode checkExist = productCodeRepository.findByProductCode(productCode.getProductCode()).orElse(null);
+
+        if (checkExist != null) throw  new ResourceExistException("Product Code Already Exist");
 
         ProductCode productCodeSave = ProductCode.builder()
                 .productCode(productCode.getProductCode())
@@ -69,12 +75,10 @@ public class ProductCodeServiceImpl implements ProductCodeService {
     }
 
     @Override
-    public ServiceResult<ProductCode> updateProductCode(Long productCodeId, ProductCode productCode) {
+    public ServiceResult<ProductCode> updateProductCode(Long productCodeId, UpdateProductCodeReq productCode) {
         ServiceResult<ProductCode> serviceResult = findByProductCodeId(productCodeId);
 
         ProductCode productCodeExist = serviceResult.getData();
-
-        findByProductCode(productCode.getProductCode());
 
         productCodeExist.setProductName(productCode.getProductName());
         productCodeExist.setPrice(productCode.getPrice());

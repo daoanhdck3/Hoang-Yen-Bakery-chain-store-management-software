@@ -29,4 +29,6 @@ public interface MaterialCodeRepository extends JpaRepository<MaterialCode, Long
     @Query("SELECT m FROM MaterialCode m WHERE m.isDeleted = false AND m.createdAt BETWEEN :start AND :end")
     List<MaterialCode> findByCreatedBetween(@Param("start") LocalDateTime start,
                                             @Param("end") LocalDateTime end);
+
+    List<MaterialCode> findByIsDeletedIsFalseAndMaterialCodeIn(List<String> materialCodes);
 }

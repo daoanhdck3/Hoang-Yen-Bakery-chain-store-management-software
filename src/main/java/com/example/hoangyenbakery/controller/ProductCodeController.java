@@ -1,6 +1,8 @@
 package com.example.hoangyenbakery.controller;
 
 import com.example.hoangyenbakery.entity.ProductCode;
+import com.example.hoangyenbakery.entity.dto.request.CreateProductCodeReq;
+import com.example.hoangyenbakery.entity.dto.request.UpdateProductCodeReq;
 import com.example.hoangyenbakery.entity.dto.response.ApiResponse;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import com.example.hoangyenbakery.service.ProductCodeService;
@@ -8,6 +10,8 @@ import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/product-code")
@@ -40,14 +44,14 @@ public class ProductCodeController {
     }
 
     @GetMapping("/name/{productName}")
-    public ResponseEntity<ApiResponse<ProductCode>> getProductCodeByProductName(@PathVariable String productName) {
-        ServiceResult<ProductCode> result = productCodeService.findByProductName(productName);
+    public ResponseEntity<ApiResponse<List<ProductCode>>> getProductCodeByProductName(@PathVariable String productName) {
+        ServiceResult<List<ProductCode>> result = productCodeService.findByProductName(productName);
         return ResponseEntity.status(HttpStatus.OK)
                 .body(ApiResponse.success(result.getData(), result.getMessage()));
     }
 
     @PostMapping
-    public ResponseEntity<ApiResponse<ProductCode>> createProductCode(@RequestBody ProductCode productCode) {
+    public ResponseEntity<ApiResponse<ProductCode>> createProductCode(@RequestBody CreateProductCodeReq productCode) {
         ServiceResult<ProductCode> result = productCodeService.createProductCode(productCode);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.created(result.getData(), result.getMessage()));
@@ -56,7 +60,7 @@ public class ProductCodeController {
     @PutMapping("/{id}")
     public ResponseEntity<ApiResponse<ProductCode>> updateProductCode(
             @PathVariable Long id,
-            @RequestBody ProductCode productCode) {
+            @RequestBody UpdateProductCodeReq productCode) {
         ServiceResult<ProductCode> result = productCodeService.updateProductCode(id, productCode);
         return ResponseEntity.status(HttpStatus.OK)
                 .body(ApiResponse.success(result.getData(), result.getMessage()));

@@ -14,7 +14,7 @@ public interface OtherService {
     ServiceResult<UomConversion> updateUom(Long uomId, UpdateUom updateUom);
     ServiceResult<Boolean> deleteUom(Long uomId);
     ServiceResult<CreateNewAccDTO> createNewAcc(CreateNewAccDTO createNewAccDTO);
-    ServiceResult<UpdateMinOfStockForProductReq> updateMinOfStockForProduct(UpdateMinOfStockForProductReq updateMinOfStockForProductReq);
+    ServiceResult<List<UpdateMinOfStockForProductReq>> updateMinOfStockForProduct(List<UpdateMinOfStockForProductReq> updateMinOfStockForProductReq);
     ServiceResult<List<UpdateMinOfStockForMaterialReq>> updateMinOfStockForMaterial(List<UpdateMinOfStockForMaterialReq> updateMinOfStockForMaterialReq);
     ServiceResult<List<BranchDTO>> getAllBranches();
     ServiceResult<BranchDTO> updateAllBranch(long branchId,BranchDTO branchDTO);

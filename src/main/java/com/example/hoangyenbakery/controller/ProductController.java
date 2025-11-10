@@ -20,7 +20,6 @@ import java.io.IOException;
 @RequiredArgsConstructor
 public class ProductController {
     private final ProductService productService;
-    private final ProductCategoryService productCategoryService;
     private final CloudinaryService cloudinaryService;
 
     @PostMapping("/save-image")
@@ -32,14 +31,47 @@ public class ProductController {
                 .body(ApiResponse.success(result, "Save success image"));
     }
 
-    @PostMapping("/add")
+    @PostMapping()
     public ResponseEntity<ApiResponse<?>> addProduct(
             @RequestPart("product") ProductRequest productRequest,
             @RequestParam("file") MultipartFile imageFile) throws IOException {
 
         ServiceResult<Product> result = productService.addProduct(productRequest, imageFile);
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(ApiResponse.success(result.getData(), result.getMessage()));
+
+        if (result.isSuccess()) {
+            return ResponseEntity
+                    .status(HttpStatus.CREATED)
+                    .body(ApiResponse.success(result.getData(), result.getMessage()));
+        }else return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(ApiResponse.fail(HttpStatus.BAD_REQUEST, result.getMessage()));
     }
 
+    @PutMapping("/{id}")
+    public ResponseEntity<ApiResponse<?>> updateProduct(
+            @PathVariable Long id,
+            @RequestPart("product") ProductRequest productRequest,
+            @RequestParam("file") MultipartFile imageFile) throws IOException {
+
+        ServiceResult<Product> result = productService.updateProduct(id, productRequest, imageFile);
+        if (result.isSuccess()) {
+            return ResponseEntity
+                    .status(HttpStatus.OK)
+                    .body(ApiResponse.success(result.getData(), result.getMessage()));
+        }else return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(ApiResponse.fail(HttpStatus.BAD_REQUEST, result.getMessage()));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<ApiResponse<?>> updateProduct(@PathVariable Long id){
+        ServiceResult<Void> result = productService.deleteProduct(id);
+        if (result.isSuccess()) {
+            return ResponseEntity
+                    .status(HttpStatus.OK)
+                    .body(ApiResponse.success(result.getData(), result.getMessage()));
+        }else return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(ApiResponse.fail(HttpStatus.BAD_REQUEST, result.getMessage()));
+    }
 }

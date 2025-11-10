@@ -3,6 +3,7 @@ package com.example.hoangyenbakery.service.impl;
 import com.example.hoangyenbakery.entity.Material;
 import com.example.hoangyenbakery.entity.dto.jpa.MaterialCountDto;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
+import com.example.hoangyenbakery.entity.enums.MaterialStatus;
 import com.example.hoangyenbakery.exception.NotFound;
 import com.example.hoangyenbakery.exception.RequestNullException;
 import com.example.hoangyenbakery.exception.ResourceExistException;
@@ -56,15 +57,11 @@ public class MaterialServiceImpl implements MaterialService {
         if (material.getMaterialName() == null || material.getMaterialName().trim().isEmpty())
             throw new RequestNullException("Material name cannot be empty");
 
-        if (materialRepository.existsByMaterialNameIgnoreCase(material.getMaterialName()))
-            throw new ResourceExistException("Material already exists: " + material.getMaterialName());
-
         var currentUser = generalService.getCurrentUser();
-        System.out.println("Created by: " + currentUser.getUsername());
 
         material.setCreatedAt(LocalDateTime.now());
-        material.setUpdatedAt(LocalDateTime.now());
         material.setIsDeleted(false);
+        material.setStatus(MaterialStatus.AVAILABLE.toString());
         Material saved = materialRepository.save(material);
         return ServiceResult.success(saved, "Material created successfully");
     }
@@ -107,8 +104,8 @@ public class MaterialServiceImpl implements MaterialService {
     }
 
     @Override
-    public ServiceResult<List<Material>> searchMaterialsByName(String name) {
-        List<Material> list = materialRepository.searchByName(name);
+    public ServiceResult<List<MaterialCountDto>> searchMaterialsByName(String name) {
+        List<MaterialCountDto> list = materialRepository.searchByName(name);
         if (list.isEmpty()) throw new NotFound("No materials found with name: " + name);
         return ServiceResult.success(list, "Fetched materials successfully");
     }

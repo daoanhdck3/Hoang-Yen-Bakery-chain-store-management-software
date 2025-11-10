@@ -15,7 +15,6 @@ import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -141,4 +140,89 @@ public class ProductServiceImpl implements ProductService {
         return ServiceResult.success(product, "Save product successfully");
     }
 
+    @Override
+    public ServiceResult<Product> updateProduct(Long id, ProductRequest request, MultipartFile imageFile) throws IOException{
+        if (request == null) {
+            return new ServiceResult<>(false, "Product request cannot be null", null, null);
+        }
+        if (imageFile == null || imageFile.isEmpty()) {
+            return new ServiceResult<>(false, "Image file cannot be empty", null, null);
+        }
+        if(id == null) {
+            return new ServiceResult<>(false, "Product id is required", null, null);
+        }
+        if (request.getProductCode() == null || request.getProductCode().trim().isEmpty()) {
+            return new ServiceResult<>(false, "Product code is required", null, null);
+        }
+        if (request.getProductName() == null || request.getProductName().trim().isEmpty()) {
+            return new ServiceResult<>(false, "Product name is required", null, null);
+        }
+        if (request.getPrice() == null || request.getPrice().compareTo(BigDecimal.ZERO) <= 0) {
+            return new ServiceResult<>(false, "Product price must be greater than zero", null, null);
+        }
+        if (request.getCategoryId() == null) {
+            return new ServiceResult<>(false, "Category ID is required", null, null);
+        }
+        if (request.getBranchId() == null) {
+            return new ServiceResult<>(false, "Branch ID is required", null, null);
+        }
+
+        Product product = productRepository.findByProductId(id).orElse(null);
+        if (product == null) {
+            return new ServiceResult<>(false, "Product not exists", null, null);
+        }
+        Optional<Product> existingProductCode = productRepository.findByProductCode(request.getProductCode());
+        if (existingProductCode.isPresent()) {
+            return new ServiceResult<>(false, "Product with this code already exists", null, null);
+        }
+        Optional<ProductCategory> existingProductCategory = productCategoryRepository.findByCategoryIdAndIsDeletedFalse(request.getCategoryId());
+        if (existingProductCategory.isEmpty()) {
+            return new ServiceResult<>(false, "Product category not exists", null, null);
+        }
+        Optional<Branch> existingBranch = branchRepository.findByBranchIdAndIsDeletedFalse(request.getBranchId());
+        if (existingBranch.isEmpty()) {
+            return new ServiceResult<>(false, "Branch not exists", null, null);
+        }
+        String imageUrl;
+        try {
+            imageUrl = cloudinaryService.getImageUrlAfterUpload(imageFile);
+        } catch (Exception e) {
+            return new ServiceResult<>(false, "Failed to upload image: " + e.getMessage(), null, null);
+        }
+
+        if (request.getStartDate() != null && request.getEndDate() != null) {
+            if (request.getEndDate().isBefore(request.getStartDate())) {
+                return new ServiceResult<>(false, "End date cannot be before start date", null, null);
+            }
+        }
+
+        product.setProductCode(request.getProductCode().trim());
+        product.setProductName(request.getProductName().trim());
+        product.setProductType(request.getProductType());
+        product.setUomDefault(request.getUomDefault());
+        product.setPrice(request.getPrice());
+        product.setBrand(request.getBrand());
+        product.setImageSource(imageUrl);
+        product.setSpecification(request.getSpecification());
+        product.setStartDate(request.getStartDate());
+        product.setEndDate(request.getEndDate());
+        product.setIsCurrent(request.getIsCurrent());
+        product.setCategoryId(request.getCategoryId());
+        product.setBranchId(request.getBranchId());
+
+        productRepository.save(product);
+
+        return ServiceResult.success(product, "Save product successfully");
+    }
+
+    @Override
+    public ServiceResult<Void> deleteProduct(Long id){
+        Product product = productRepository.findByProductIdAndIsDeletedFalse(id).orElse(null);
+        if (product == null) {
+            return new ServiceResult<>(false, "Product not exists", null, null);
+        }
+        product.setIsDeleted(true);
+        productRepository.save(product);
+        return ServiceResult.deleteSuccess("Delete product successfully");
+    }
 }
