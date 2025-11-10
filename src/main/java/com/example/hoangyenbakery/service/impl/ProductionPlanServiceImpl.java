@@ -5,10 +5,13 @@ import com.example.hoangyenbakery.entity.ApprovalRequest;
 import com.example.hoangyenbakery.entity.ApprovalRequestDetail;
 import com.example.hoangyenbakery.entity.ProductionPlan;
 import com.example.hoangyenbakery.entity.dto.request.CreateProductionPlanReq;
+import com.example.hoangyenbakery.entity.dto.request.UpdatePlanReq;
 import com.example.hoangyenbakery.entity.dto.response.PdfFileDto;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import com.example.hoangyenbakery.entity.enums.ModuleCode;
+import com.example.hoangyenbakery.entity.enums.PlanStatus;
 import com.example.hoangyenbakery.entity.enums.ProductionShift;
+import com.example.hoangyenbakery.exception.BadRequestException;
 import com.example.hoangyenbakery.exception.InternalServerError;
 import com.example.hoangyenbakery.exception.NotFound;
 import com.example.hoangyenbakery.matrix.ApproveMatrixService;
@@ -71,8 +74,19 @@ public class ProductionPlanServiceImpl implements ProductionPlanService {
     }
 
     @Override
-    public ServiceResult<ProductionPlan> updateProductionPlan(String planCode, ProductionPlan productionPlan) {
-        return null;
+    public ServiceResult<ProductionPlan> updateProductionPlan(Long planId, UpdatePlanReq productionPlan) {
+        ProductionPlan planUpdate = getProductionPlanById(planId).getData();
+
+        if (!PlanStatus.CREATE.toString().equals(planUpdate.getStatus())) throw new BadRequestException("Cannot Update Production Plan");
+
+        planUpdate.setPlanName(productionPlan.getPlanName());
+        planUpdate.setPlanDate(productionPlan.getPlanDate());
+        planUpdate.setProductionShift(productionPlan.getProductionShift());
+        planUpdate.setNote(productionPlan.getNote());
+
+        productionPlanRepository.save(planUpdate);
+
+        return ServiceResult.success(planUpdate,"Update Production Plan");
     }
 
     @Override
@@ -91,8 +105,9 @@ public class ProductionPlanServiceImpl implements ProductionPlanService {
                 .createdAt(LocalDateTime.now())
                 .createdBy(generalService.getCurrentUser().getId())
                 .productionShift(productionPlanReq.getProductionShift())
-                .note(productionPlanReq.getDescription())
-                .description(productionPlanReq.getDescription())
+                .note(productionPlanReq.getNote())
+                .description(productionPlanReq.getNote())
+                .isDeleted(false)
                 .build();
 
         productionPlanRepository.save(plan);

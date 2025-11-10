@@ -7,7 +7,8 @@ import java.time.LocalDate;
 
 @Data
 public class CreateProductionPlanReq {
+    private String planName;
     private LocalDate planDate;
     private String productionShift;
-    private String description;
+    private String note;
 }

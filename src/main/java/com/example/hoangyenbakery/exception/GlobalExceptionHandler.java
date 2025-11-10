@@ -56,4 +56,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                 .status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(ServiceResult.fail(ErrorCode.INTERNAL_SERVER_ERROR.getCode(), ex.getMessage()));
     }
+
+    @ExceptionHandler(BadRequestException.class)
+    public ResponseEntity<ServiceResult<Object>> handleBadRequestErrorException(BadRequestException ex) {
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(ServiceResult.fail(ErrorCode.BAD_REQUEST.getCode(), ex.getMessage()));
+    }
 }

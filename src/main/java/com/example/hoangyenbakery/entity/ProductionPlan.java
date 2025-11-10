@@ -49,4 +49,7 @@ public class ProductionPlan {
 
     @Column(name = "description")
     private String description;
+
+    @Column(name = "plan_name")
+    private String planName;
 }

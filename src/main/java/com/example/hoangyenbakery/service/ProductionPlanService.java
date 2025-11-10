@@ -3,6 +3,7 @@ package com.example.hoangyenbakery.service;
 import com.example.hoangyenbakery.entity.Applications;
 import com.example.hoangyenbakery.entity.ProductionPlan;
 import com.example.hoangyenbakery.entity.dto.request.CreateProductionPlanReq;
+import com.example.hoangyenbakery.entity.dto.request.UpdatePlanReq;
 import com.example.hoangyenbakery.entity.dto.response.PdfFileDto;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import org.springframework.data.domain.Page;
@@ -18,7 +19,7 @@ public interface ProductionPlanService {
     ServiceResult<ProductionPlan> getProductionPlanByName(String name);
     ServiceResult<ProductionPlan> getProductionPlanById(Long id);
     ServiceResult<ProductionPlan> findOrInitializeProductionPlanAuto(ProductionPlan productionPlan);
-    ServiceResult<ProductionPlan> updateProductionPlan(String planCode, ProductionPlan productionPlan);
+    ServiceResult<ProductionPlan> updateProductionPlan(Long planId, UpdatePlanReq productionPlan);
     ServiceResult<ProductionPlan> deleteProductionPlan(String planCode);
 
     ServiceResult<ProductionPlan> createProductionPlan(CreateProductionPlanReq productionPlan);

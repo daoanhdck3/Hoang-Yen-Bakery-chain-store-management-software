@@ -10,7 +10,8 @@ public enum ErrorCode {
     NOT_FOUND("003","not found"),
     EXIST("004", "EXIST"),
     REQUEST_NULL("005","request null"),
-    INTERNAL_SERVER_ERROR("006","Internal Server Error");
+    INTERNAL_SERVER_ERROR("006","Internal Server Error"),
+    BAD_REQUEST("007", "Bad Request");
 
     private final String code;
     private final String message;

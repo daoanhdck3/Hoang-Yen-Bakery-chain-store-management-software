@@ -1,12 +1,15 @@
 package com.example.hoangyenbakery.controller;
 
 import com.example.hoangyenbakery.entity.ProductionPlan;
+import com.example.hoangyenbakery.entity.ProductionPlanDetail;
 import com.example.hoangyenbakery.entity.dto.request.CreateProductionPlanReq;
 import com.example.hoangyenbakery.entity.dto.response.ApiResponse;
 import com.example.hoangyenbakery.entity.dto.response.PdfFileDto;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
+import com.example.hoangyenbakery.service.ProductionPlanDetailService;
 import com.example.hoangyenbakery.service.ProductionPlanService;
 import lombok.AllArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 
@@ -16,6 +19,27 @@ import org.springframework.web.bind.annotation.*;
 public class ProductionPlanController {
 
     private final ProductionPlanService productionPlanService;
+    private final ProductionPlanDetailService productionPlanDetailService;
+
+    @GetMapping()
+    public ResponseEntity<ApiResponse<Page<ProductionPlan>>> getAll(@RequestParam(defaultValue = "0") int page,
+                                                                    @RequestParam(defaultValue = "10") int size){
+        ServiceResult<Page<ProductionPlan>> result = productionPlanService.getAllProductionPlan(page, size);
+
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(ApiResponse.success(result.getData(),result.getMessage()));
+    }
+
+    @GetMapping("{planId}")
+    public ResponseEntity<ApiResponse<Page<ProductionPlanDetail>>> viewDetail(@PathVariable("planId") Long planId,
+                                                                              @RequestParam(defaultValue = "0") int page,
+                                                                              @RequestParam(defaultValue = "10") int size){
+        ServiceResult<Page<ProductionPlanDetail>> result = productionPlanDetailService.viewDetailProductionPlan(planId, page, size);
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(ApiResponse.success(result.getData(),result.getMessage()));
+    }
 
     @PostMapping()
     public ResponseEntity<ApiResponse<ProductionPlan>> createProductionPlan(@RequestBody CreateProductionPlanReq productionPlan) {

@@ -1,15 +1,19 @@
 package com.example.hoangyenbakery.controller;
 
 import com.example.hoangyenbakery.entity.Recipe;
+import com.example.hoangyenbakery.entity.RecipeDetail;
 import com.example.hoangyenbakery.entity.dto.request.CreateRecipeReq;
 import com.example.hoangyenbakery.entity.dto.request.UpdateRecipeReq;
 import com.example.hoangyenbakery.entity.dto.response.ApiResponse;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
+import com.example.hoangyenbakery.service.RecipeDetailService;
 import com.example.hoangyenbakery.service.RecipeService;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/recipes")
@@ -17,6 +21,7 @@ import org.springframework.web.bind.annotation.*;
 public class RecipeController {
 
     private final RecipeService recipeService;
+    private final RecipeDetailService recipeDetailService;
 
     @GetMapping
     public ResponseEntity<ApiResponse<Page<Recipe>>> getAllRecipes(
@@ -52,6 +57,13 @@ public class RecipeController {
     @GetMapping("/code/{recipeCode}")
     public ResponseEntity<ApiResponse<Recipe>> getByRecipeCode(@PathVariable String recipeCode) {
         ServiceResult<Recipe> result = recipeService.findByRecipeCode(recipeCode);
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(ApiResponse.success(result.getData(), result.getMessage()));
+    }
+
+    @GetMapping("/detail/{id}")
+    public ResponseEntity<ApiResponse<List<RecipeDetail>>> getRecipeDetailByRecipeId(@PathVariable Long id) {
+        ServiceResult<List<RecipeDetail>> result = recipeDetailService.viewDetailByRecipeId(id);
         return ResponseEntity.status(HttpStatus.OK)
                 .body(ApiResponse.success(result.getData(), result.getMessage()));
     }
