@@ -1,6 +1,7 @@
 package com.example.hoangyenbakery.matrix;
 
 import com.example.hoangyenbakery.entity.*;
+import com.example.hoangyenbakery.entity.enums.ApprovalBeanName;
 import com.example.hoangyenbakery.entity.enums.ApprovalRequestStatus;
 import com.example.hoangyenbakery.entity.enums.ApproveRequestDetailStatus;
 import com.example.hoangyenbakery.entity.enums.ModuleCode;
@@ -31,6 +32,7 @@ public class ApproveMatrixServiceImpl implements ApproveMatrixService {
     private ApprovalRequestDetailRepository approvalRequestDetailRepository;
     @Autowired
     private GeneralService generalService;
+    @Autowired ApprovalHandlerFactory approvalHandlerFactory;
 
     @Transactional(propagation = Propagation.REQUIRED)
     @Override
@@ -97,10 +99,15 @@ public class ApproveMatrixServiceImpl implements ApproveMatrixService {
                 .orElseThrow(() -> new NotFound("Không tìm thấy request!"));
         request.setStatus(ApprovalRequestStatus.APPROVED.toString());
         approvalRequestRepository.save(request);
+
+        ApprovalActionHandler handler = approvalHandlerFactory.getHandler(ApprovalBeanName.valueOf(request.getBeanName()));
+        if (handler != null) {
+            handler.onApproved(request.getRecordId());
+        }
     }
 
-    @Override
     @Transactional
+    @Override
     public void rejectRequest(Long requestId, String comment) {
         Long approverId = generalService.getCurrentUser().getId();
         ApprovalRequestDetail detail = approvalRequestDetailRepository
@@ -126,6 +133,11 @@ public class ApproveMatrixServiceImpl implements ApproveMatrixService {
                 .orElseThrow(() -> new NotFound("Không tìm thấy request!"));
         request.setStatus(ApprovalRequestStatus.REJECTED.toString());
         approvalRequestRepository.save(request);
+
+        ApprovalActionHandler handler = approvalHandlerFactory.getHandler(ApprovalBeanName.valueOf(request.getBeanName()));
+        if (handler != null) {
+            handler.onRejected(request.getRecordId());
+        }
     }
 
     @Override

@@ -108,6 +108,7 @@ public class ProductionPlanServiceImpl implements ProductionPlanService {
                 .note(productionPlanReq.getNote())
                 .description(productionPlanReq.getNote())
                 .isDeleted(false)
+                .status(PlanStatus.CREATE.toString())
                 .build();
 
         productionPlanRepository.save(plan);

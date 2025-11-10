@@ -128,7 +128,7 @@ public class PdfService {
         data.put("maKeHoach", plan.getPlanCode());
         data.put("ngayLap", plan.getPlanDate());
         data.put("caSanXuat", plan.getProductionShift());
-        data.put("nguoiLap", generalService.getUserFromId(plan.getCreatedBy()));
+        data.put("nguoiLap", generalService.getUserFromId(plan.getCreatedBy()).getDisplayName());
 
         // Tổng số loại sản phẩm và tổng số lượng
         data.put("tongLoaiSanPham", planDetails.size());
