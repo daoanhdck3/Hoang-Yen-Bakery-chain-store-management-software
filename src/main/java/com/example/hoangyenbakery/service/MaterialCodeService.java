@@ -9,11 +9,26 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 public interface MaterialCodeService {
+
     ServiceResult<Page<MaterialCode>> getAll(Pageable pageable);
+
     ServiceResult<MaterialCode> getById(Long id);
+
     ServiceResult<MaterialCode> add(MaterialCode materialCode);
+
     ServiceResult<MaterialCode> update(Long id, MaterialCode details);
+
     ServiceResult<String> delete(Long id);
+
     ServiceResult<List<MaterialCode>> searchByName(String name);
+
     ServiceResult<List<MaterialCode>> getCreatedBetween(LocalDateTime start, LocalDateTime end);
+
+    // New Dynamic Search
+    ServiceResult<Page<MaterialCode>> searchMaterialCode(Pageable pageable,
+                                                         String materialCode,
+                                                         String materialName,
+                                                         String description,
+                                                         LocalDateTime startDate,
+                                                         LocalDateTime endDate);
 }

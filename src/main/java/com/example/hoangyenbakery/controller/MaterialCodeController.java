@@ -35,10 +35,20 @@ public class MaterialCodeController {
         return ResponseEntity.ok(ApiResponse.success(result.getData(), result.getMessage()));
     }
 
-    // Search by name
+    // Dynamic Search API
     @GetMapping("/search")
-    public ResponseEntity<ApiResponse<?>> searchByName(@RequestParam String name) {
-        ServiceResult<?> result = materialCodeService.searchByName(name);
+    public ResponseEntity<ApiResponse<?>> searchMaterialCodes(
+            @RequestParam(required = false) String code,
+            @RequestParam(required = false) String name,
+            @RequestParam(required = false) String description,
+            @RequestParam(required = false) LocalDateTime startDate,
+            @RequestParam(required = false) LocalDateTime endDate,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+
+        ServiceResult<?> result = materialCodeService.searchMaterialCode(
+                PageRequest.of(page, size), code, name, description, startDate, endDate);
+
         return ResponseEntity.ok(ApiResponse.success(result.getData(), result.getMessage()));
     }
 

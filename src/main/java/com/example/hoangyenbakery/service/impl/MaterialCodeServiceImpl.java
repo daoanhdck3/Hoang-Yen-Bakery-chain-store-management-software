@@ -8,13 +8,15 @@ import com.example.hoangyenbakery.exception.ResourceExistException;
 import com.example.hoangyenbakery.repository.MaterialCodeRepository;
 import com.example.hoangyenbakery.service.MaterialCodeService;
 import com.example.hoangyenbakery.utils.GeneralService;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import jakarta.persistence.Query;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.util.List;
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
@@ -22,6 +24,9 @@ public class MaterialCodeServiceImpl implements MaterialCodeService {
 
     private final MaterialCodeRepository repository;
     private final GeneralService generalService;
+
+    @PersistenceContext
+    private EntityManager entityManager;
 
     @Override
     public ServiceResult<Page<MaterialCode>> getAll(Pageable pageable) {
@@ -108,5 +113,55 @@ public class MaterialCodeServiceImpl implements MaterialCodeService {
     public ServiceResult<List<MaterialCode>> getCreatedBetween(LocalDateTime start, LocalDateTime end) {
         List<MaterialCode> list = repository.findByCreatedBetween(start, end);
         return ServiceResult.success(list, "Fetched by date range successfully");
+    }
+
+    // 🔍 Dynamic Search (like searchSupplier)
+    @Override
+    public ServiceResult<Page<MaterialCode>> searchMaterialCode(
+            Pageable pageable,
+            String materialCode,
+            String materialName,
+            String description,
+            LocalDateTime startDate,
+            LocalDateTime endDate
+    ) {
+        StringBuilder sql = new StringBuilder("SELECT m FROM MaterialCode m WHERE m.isDeleted = false");
+        Map<String, Object> params = new HashMap<>();
+
+        if (materialCode != null && !materialCode.isBlank()) {
+            sql.append(" AND LOWER(m.materialCode) LIKE LOWER(CONCAT('%', :materialCode, '%'))");
+            params.put("materialCode", materialCode);
+        }
+
+        if (materialName != null && !materialName.isBlank()) {
+            sql.append(" AND LOWER(m.materialName) LIKE LOWER(CONCAT('%', :materialName, '%'))");
+            params.put("materialName", materialName);
+        }
+
+        if (description != null && !description.isBlank()) {
+            sql.append(" AND LOWER(m.description) LIKE LOWER(CONCAT('%', :description, '%'))");
+            params.put("description", description);
+        }
+
+        if (startDate != null && endDate != null) {
+            sql.append(" AND m.createdAt BETWEEN :startDate AND :endDate");
+            params.put("startDate", startDate);
+            params.put("endDate", endDate);
+        }
+
+        sql.append(" ORDER BY m.createdAt DESC");
+
+        Query query = entityManager.createQuery(sql.toString(), MaterialCode.class);
+        params.forEach(query::setParameter);
+
+        int total = query.getResultList().size();
+        query.setFirstResult((int) pageable.getOffset());
+        query.setMaxResults(pageable.getPageSize());
+
+        List<MaterialCode> results = query.getResultList();
+        Page<MaterialCode> page = new PageImpl<>(results, pageable, total);
+
+        if (results.isEmpty()) throw new NotFound("Không tìm thấy material code phù hợp với điều kiện tìm kiếm");
+        return ServiceResult.success(page, "Tìm kiếm MaterialCode thành công");
     }
 }
