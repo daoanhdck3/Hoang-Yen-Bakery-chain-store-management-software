@@ -40,14 +40,13 @@ public class MaterialCodeController {
     public ResponseEntity<ApiResponse<?>> searchMaterialCodes(
             @RequestParam(required = false) String code,
             @RequestParam(required = false) String name,
-            @RequestParam(required = false) String description,
             @RequestParam(required = false) LocalDateTime startDate,
             @RequestParam(required = false) LocalDateTime endDate,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
 
         ServiceResult<?> result = materialCodeService.searchMaterialCode(
-                PageRequest.of(page, size), code, name, description, startDate, endDate);
+                PageRequest.of(page, size), code, name, startDate, endDate);
 
         return ResponseEntity.ok(ApiResponse.success(result.getData(), result.getMessage()));
     }

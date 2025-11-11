@@ -121,7 +121,6 @@ public class MaterialCodeServiceImpl implements MaterialCodeService {
             Pageable pageable,
             String materialCode,
             String materialName,
-            String description,
             LocalDateTime startDate,
             LocalDateTime endDate
     ) {
@@ -136,11 +135,6 @@ public class MaterialCodeServiceImpl implements MaterialCodeService {
         if (materialName != null && !materialName.isBlank()) {
             sql.append(" AND LOWER(m.materialName) LIKE LOWER(CONCAT('%', :materialName, '%'))");
             params.put("materialName", materialName);
-        }
-
-        if (description != null && !description.isBlank()) {
-            sql.append(" AND LOWER(m.description) LIKE LOWER(CONCAT('%', :description, '%'))");
-            params.put("description", description);
         }
 
         if (startDate != null && endDate != null) {

@@ -22,7 +22,7 @@ public interface ProductCodeService {
     ServiceResult<ProductCode> updateProductCode(Long productCodeId, UpdateProductCodeReq productCode);
     ServiceResult<String> deleteProductCode(Long productCodeId);
 
-    // 🔍 New search dynamic
+    // New search dynamic
     ServiceResult<Page<ProductCode>> searchProductCode(Pageable pageable,
                                                        String productCode,
                                                        String productName,

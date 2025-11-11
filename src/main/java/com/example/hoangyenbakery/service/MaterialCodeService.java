@@ -28,7 +28,6 @@ public interface MaterialCodeService {
     ServiceResult<Page<MaterialCode>> searchMaterialCode(Pageable pageable,
                                                          String materialCode,
                                                          String materialName,
-                                                         String description,
                                                          LocalDateTime startDate,
                                                          LocalDateTime endDate);
 }
