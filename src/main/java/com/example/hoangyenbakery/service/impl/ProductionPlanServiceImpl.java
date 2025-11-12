@@ -8,6 +8,7 @@ import com.example.hoangyenbakery.entity.dto.request.CreateProductionPlanReq;
 import com.example.hoangyenbakery.entity.dto.request.UpdatePlanReq;
 import com.example.hoangyenbakery.entity.dto.response.PdfFileDto;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
+import com.example.hoangyenbakery.entity.enums.ApprovalBeanName;
 import com.example.hoangyenbakery.entity.enums.ModuleCode;
 import com.example.hoangyenbakery.entity.enums.PlanStatus;
 import com.example.hoangyenbakery.entity.enums.ProductionShift;
@@ -15,6 +16,7 @@ import com.example.hoangyenbakery.exception.BadRequestException;
 import com.example.hoangyenbakery.exception.InternalServerError;
 import com.example.hoangyenbakery.exception.NotFound;
 import com.example.hoangyenbakery.matrix.ApproveMatrixService;
+import com.example.hoangyenbakery.matrix.GeneralMatrixService;
 import com.example.hoangyenbakery.repository.ProductionPlanRepository;
 import com.example.hoangyenbakery.service.ProductionPlanService;
 import com.example.hoangyenbakery.utils.GeneralService;
@@ -35,6 +37,7 @@ public class ProductionPlanServiceImpl implements ProductionPlanService {
     private final ProductionPlanRepository productionPlanRepository;
     private final GeneralService generalService;
     private final PdfService pdfService;
+    private final GeneralMatrixService generalMatrixService;
     private final ApproveMatrixService approveMatrixService;
 
     @Override
@@ -131,10 +134,12 @@ public class ProductionPlanServiceImpl implements ProductionPlanService {
                 .exportWarehouse("HQ")
                 .importWarehouse("HQ")
                 .exportReason("Xuất để sản xuất")
+                .entityId(planId)
+                .entityName("com.example.hoangyenbakery.entity.ProductionPlan")
                 .planId(planId)
                 .build();
 
-        approveMatrixService.createRequest(application, ModuleCode.PRODUCTION);
+        approveMatrixService.createRequest(application, ModuleCode.PRODUCTION, ApprovalBeanName.PRODUCTION_PLAN_HANDLER);
         return ServiceResult.success(plan,"Create Application To Manager");
     }
 
@@ -143,8 +148,8 @@ public class ProductionPlanServiceImpl implements ProductionPlanService {
         ProductionPlan plan = getProductionPlanById(planId).getData();
         Applications applications = generalService.getApplicationsByPlanId(planId);
 
-        ApprovalRequest approvalRequest = approveMatrixService.getApprovalRequest(applications.getId());
-        ApprovalRequestDetail approvalRequestDetail = approveMatrixService.getApprovalRequestDetail(applications.getId());
+        ApprovalRequest approvalRequest = generalMatrixService.getApprovalRequest(applications.getId());
+        ApprovalRequestDetail approvalRequestDetail = generalMatrixService.getApprovalRequestDetail(applications.getId());
 
         String requester = generalService.getUserFromId(approvalRequest.getRequesterId()).getDisplayName();
         String approve = generalService.getUserFromId(approvalRequestDetail.getApproverId()).getDisplayName();

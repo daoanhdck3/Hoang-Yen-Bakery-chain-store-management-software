@@ -36,7 +36,7 @@ public class ApproveMatrixServiceImpl implements ApproveMatrixService {
 
     @Transactional(propagation = Propagation.REQUIRED)
     @Override
-    public void createRequest(Applications applications, ModuleCode moduleCode) {
+    public void createRequest(Applications applications, ModuleCode moduleCode, ApprovalBeanName beanName) {
         Long userId = generalService.getCurrentUser().getId();
         applicationsRepository.save(applications);
 
@@ -46,6 +46,8 @@ public class ApproveMatrixServiceImpl implements ApproveMatrixService {
                 .requesterId(userId)
                 .status(ApprovalRequestStatus.PENDING.toString())
                 .createdAt(LocalDateTime.now())
+                .beanName(beanName.toString())
+                .title(beanName.getDescription())
                 .build();
 
         approvalRequestRepository.save(approvalRequest);
@@ -139,31 +141,4 @@ public class ApproveMatrixServiceImpl implements ApproveMatrixService {
             handler.onRejected(request.getRecordId());
         }
     }
-
-    @Override
-    public boolean checkApplicationApprove(Long applicationId) {
-        Applications applications = applicationsRepository.findById(applicationId).orElseThrow(() -> new NotFound("Application Not Found"));
-        ApprovalRequest approvalRequest = approvalRequestRepository.findByRecordId(applicationId)
-                .orElseThrow(() -> new NotFound("Not found approval request"));;
-        ApprovalRequestDetail checkApprove = approvalRequestDetailRepository.findByRequestIdAndAction(approvalRequest.getRequestId(),ApproveRequestDetailStatus.APPROVED.toString())
-                .orElse(null);
-
-        if (checkApprove != null) return true;
-        else return false;
-    }
-
-    @Override
-    public ApprovalRequestDetail getApprovalRequestDetail(Long applicationId) {
-        ApprovalRequest approvalRequest = approvalRequestRepository.findByRecordId(applicationId)
-                .orElseThrow(() -> new NotFound("Not found approval request"));;
-        return approvalRequestDetailRepository.findByRequestIdAndAction(approvalRequest.getRequestId(),ApproveRequestDetailStatus.APPROVED.toString())
-                .orElseThrow(() -> new NotFound("Not found approval request"));
-    }
-
-    @Override
-    public ApprovalRequest getApprovalRequest(Long applicationId) {
-        return approvalRequestRepository.findByRecordId(applicationId)
-                .orElseThrow(() -> new NotFound("Not found approval request"));
-    }
-
 }

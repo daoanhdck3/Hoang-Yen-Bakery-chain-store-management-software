@@ -84,6 +84,16 @@ public class Applications {
     @Column(name = "additional_notes", columnDefinition = "TEXT")
     private String additionalNotes; // Ghi chú thêm
 
+    @SuppressWarnings("Không dùng nữa nhé")
     @Column(name = "plan_id")
     private Long planId;
+
+    @Column(name = "entity_id")
+    private Long entityId;
+
+    @Column(name = "entity_name")
+    private String entityName;
+
+    @Column(name = "entity_code")
+    private String entityCode;
 }
