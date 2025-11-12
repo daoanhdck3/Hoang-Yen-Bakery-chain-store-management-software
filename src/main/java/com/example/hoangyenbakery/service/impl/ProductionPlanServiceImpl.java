@@ -112,6 +112,7 @@ public class ProductionPlanServiceImpl implements ProductionPlanService {
                 .description(productionPlanReq.getNote())
                 .isDeleted(false)
                 .status(PlanStatus.CREATE.toString())
+                .planName(productionPlanReq.getPlanName())
                 .build();
 
         productionPlanRepository.save(plan);
@@ -136,6 +137,7 @@ public class ProductionPlanServiceImpl implements ProductionPlanService {
                 .exportReason("Xuất để sản xuất")
                 .entityId(planId)
                 .entityName("com.example.hoangyenbakery.entity.ProductionPlan")
+                .entityCode(plan.getPlanCode())
                 .planId(planId)
                 .build();
 
