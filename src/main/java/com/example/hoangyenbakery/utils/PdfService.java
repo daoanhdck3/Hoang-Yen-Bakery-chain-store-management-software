@@ -116,9 +116,9 @@ public class PdfService {
     }
 
     public byte[] generateProductionPlanPdf(Applications applications, String requester, String approve) {
-        ProductionPlan plan = (ProductionPlan) generalMatrixService.getEntityObject(applications.getId());
-//        ProductionPlan plan = productionPlanRepository.findByPlanId(applications.getPlanId())
-//                .orElseThrow(() -> new NotFound("Not found ProductionPlan"));
+//        ProductionPlan plan = (ProductionPlan) generalMatrixService.getEntityObject(applications.getId());
+        ProductionPlan plan = productionPlanRepository.findByPlanId(applications.getPlanId())
+                .orElseThrow(() -> new NotFound("Not found ProductionPlan"));
 
         List<ProductionPlanDetail> planDetails = productionPlanDetailRepository.findByPlanId(plan.getPlanId());
 

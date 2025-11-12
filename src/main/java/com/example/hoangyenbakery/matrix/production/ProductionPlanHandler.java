@@ -21,9 +21,9 @@ public class ProductionPlanHandler implements ApprovalActionHandler {
     @Override
     public void onApproved(Long recordId) {
         Applications applications = generalMatrixService.getApplication(recordId);
-        ProductionPlan plan = (ProductionPlan) generalMatrixService.getEntityObject(applications.getId());
-//        ProductionPlan plan = productionPlanRepository.findByPlanId(applications.getPlanId())
-//                .orElseThrow(() -> new NotFound("Not found production plan"));
+//        ProductionPlan plan = (ProductionPlan) generalMatrixService.getEntityObject(applications.getId());
+        ProductionPlan plan = productionPlanRepository.findByPlanId(applications.getPlanId())
+                .orElseThrow(() -> new NotFound("Not found production plan"));
 
         plan.setStatus(PlanStatus.APPROVE.toString());
 
@@ -33,9 +33,9 @@ public class ProductionPlanHandler implements ApprovalActionHandler {
     @Override
     public void onRejected(Long recordId) {
         Applications applications = generalMatrixService.getApplication(recordId);
-        ProductionPlan plan = (ProductionPlan) generalMatrixService.getEntityObject(applications.getId());
-//        ProductionPlan plan = productionPlanRepository.findByPlanId(applications.getPlanId())
-//                .orElseThrow(() -> new NotFound("Not found production plan"));
+//        ProductionPlan plan = (ProductionPlan) generalMatrixService.getEntityObject(applications.getId());
+        ProductionPlan plan = productionPlanRepository.findByPlanId(applications.getPlanId())
+                .orElseThrow(() -> new NotFound("Not found production plan"));
 
         plan.setStatus(PlanStatus.REJECT.toString());
 
