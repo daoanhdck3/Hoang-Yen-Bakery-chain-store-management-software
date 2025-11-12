@@ -117,7 +117,7 @@ public class GeneralService {
                 .createNativeQuery("SELECT nextval('application_code_seq')")
                 .getSingleResult()).longValue();
 
-        return "RC" + String.format("%06d", nextVal);
+        return "AP" + String.format("%06d", nextVal);
     }
 
     public Applications getApplication(Long id){

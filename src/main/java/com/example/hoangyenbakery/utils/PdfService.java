@@ -3,6 +3,7 @@ package com.example.hoangyenbakery.utils;
 import com.example.hoangyenbakery.entity.*;
 import com.example.hoangyenbakery.entity.dto.response.MaterialForProductionDto;
 import com.example.hoangyenbakery.exception.NotFound;
+import com.example.hoangyenbakery.matrix.GeneralMatrixService;
 import com.example.hoangyenbakery.repository.ApplicationsRepository;
 import com.example.hoangyenbakery.repository.MaterialForProductionRepository;
 import com.example.hoangyenbakery.repository.ProductionPlanDetailRepository;
@@ -29,6 +30,7 @@ public class PdfService {
     private final ProductionPlanRepository productionPlanRepository;
     private final ProductionPlanDetailRepository productionPlanDetailRepository;
     private final GeneralService generalService;
+    private final GeneralMatrixService generalMatrixService;
 
     public byte[] generateBienBan(Map<String, Object> data) {
         Context context = new Context();
@@ -114,8 +116,9 @@ public class PdfService {
     }
 
     public byte[] generateProductionPlanPdf(Applications applications, String requester, String approve) {
-        ProductionPlan plan = productionPlanRepository.findByPlanId(applications.getPlanId())
-                .orElseThrow(() -> new NotFound("Not found ProductionPlan"));
+        ProductionPlan plan = (ProductionPlan) generalMatrixService.getEntityObject(applications.getId());
+//        ProductionPlan plan = productionPlanRepository.findByPlanId(applications.getPlanId())
+//                .orElseThrow(() -> new NotFound("Not found ProductionPlan"));
 
         List<ProductionPlanDetail> planDetails = productionPlanDetailRepository.findByPlanId(plan.getPlanId());
 

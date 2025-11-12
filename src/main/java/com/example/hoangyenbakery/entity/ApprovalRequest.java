@@ -36,4 +36,7 @@ public class ApprovalRequest {
 
     @Column(name = "bean_name")
     private String beanName;
+
+    @Column(name ="title")
+    private String title;
 }

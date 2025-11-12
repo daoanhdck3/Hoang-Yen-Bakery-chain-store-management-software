@@ -13,4 +13,6 @@ public interface ApprovalRequestDetailRepository extends JpaRepository<ApprovalR
 
     Optional<ApprovalRequestDetail> findByRequestIdAndAction(Long requestId, String action);
     List<ApprovalRequestDetail> findByRequestIdAndLevelId(Long requestId, Long levelId);
+
+    List<ApprovalRequestDetail> findAllByApproverId(Long approverId);
 }
