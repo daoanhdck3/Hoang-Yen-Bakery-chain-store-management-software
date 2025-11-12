@@ -57,19 +57,32 @@ public class OrderServiceImpl implements OrderService {
         if (request == null || request.getDetail() == null || request.getDetail().isEmpty())
             throw new RequestNullException("AddToCartRequest");
 
-        Long customerId = request.getCustomerId();
-        Customer customer = customerRepository.findById(customerId).orElseThrow(() -> new NotFound("Customer not found"));
+        Customer customer = null;
+        if (request.getCustomerId() != null) {
+            customer = customerRepository.findById(request.getCustomerId()).orElse(null);
+        }
 
-        Order order = orderRepository.findByCustomerIdAndStatusAndIsDeletedFalse(customerId, String.valueOf(PENDING))
-                .orElseGet(() -> {
-                    Order newOrder = new Order();
-                    newOrder.setCustomerId(customerId);
-                    newOrder.setBranchId(request.getBranchId());
-                    newOrder.setStatus(String.valueOf(PENDING));
-                    newOrder.setTotalAmount(BigDecimal.ZERO);
-                    newOrder.setNetAmount(BigDecimal.ZERO);
-                    return orderRepository.save(newOrder);
-                });
+        Order order = null;
+        if (customer != null) {
+            order = orderRepository.findByCustomerIdAndStatusAndIsDeletedFalse(
+                    customer.getCustomerId(), String.valueOf(PENDING)
+            ).orElse(null);
+        }
+
+        if (order == null) {
+            Order newOrder = new Order();
+            if (customer != null) {
+                newOrder.setCustomerId(customer.getCustomerId());
+            } else {
+                newOrder.setCustomerId(null);
+            }
+            newOrder.setBranchId(request.getBranchId());
+            newOrder.setStatus(String.valueOf(PENDING));
+            newOrder.setTotalAmount(BigDecimal.ZERO);
+            newOrder.setNetAmount(BigDecimal.ZERO);
+
+            order = orderRepository.save(newOrder);
+        }
 
         Long branchId = request.getBranchId();
 
@@ -164,6 +177,7 @@ public class OrderServiceImpl implements OrderService {
             orderRepository.save(order);
             PaymentTransaction paymentTransaction = new PaymentTransaction();
             paymentTransaction.setOrderId(order.getOrderId());
+            paymentTransaction.setAmount(order.getTotalAmount());
             paymentTransaction.setTransactionType(String.valueOf(PAYMENT));
             paymentTransaction.setPaymentMethod(String.valueOf(BANK_TRANSFER));
             paymentTransaction.setTransactionDate(LocalDateTime.now());
