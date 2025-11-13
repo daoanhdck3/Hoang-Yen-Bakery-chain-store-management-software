@@ -7,11 +7,14 @@ import com.example.hoangyenbakery.exception.RequestNullException;
 import com.example.hoangyenbakery.exception.ResourceExistException;
 import com.example.hoangyenbakery.repository.MaterialCategoryRepository;
 import com.example.hoangyenbakery.service.MaterialCategoryService;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import jakarta.persistence.Query;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
@@ -19,6 +22,8 @@ public class MaterialCategoryServiceImpl implements MaterialCategoryService {
 
     private final MaterialCategoryRepository materialCategoryRepository;
 
+    @PersistenceContext
+    private EntityManager entityManager;
 
     @Override
     public ServiceResult<Page<MaterialCategory>> getAllCategories(Pageable pageable, String search) {
@@ -33,12 +38,9 @@ public class MaterialCategoryServiceImpl implements MaterialCategoryService {
         }
     }
 
-
     @Override
     public ServiceResult<MaterialCategory> getCategoryById(Long id) {
-        if (id == null || id <= 0) {
-            throw new RequestNullException("Invalid category ID");
-        }
+        if (id == null || id <= 0) throw new RequestNullException("Invalid category ID");
 
         MaterialCategory category = materialCategoryRepository.findActiveById(id)
                 .orElseThrow(() -> new NotFound("Category not found or deleted with ID: " + id));
@@ -47,8 +49,7 @@ public class MaterialCategoryServiceImpl implements MaterialCategoryService {
 
     @Override
     public ServiceResult<MaterialCategory> addCategory(MaterialCategory category) {
-        if (category == null)
-            throw new RequestNullException("Category data cannot be null");
+        if (category == null) throw new RequestNullException("Category data cannot be null");
 
         if (category.getCategoryName() == null || category.getCategoryName().trim().isEmpty())
             throw new RequestNullException("Category name cannot be empty");
@@ -94,5 +95,42 @@ public class MaterialCategoryServiceImpl implements MaterialCategoryService {
         materialCategoryRepository.save(existing);
 
         return ServiceResult.success("Category deleted successfully", "Success");
+    }
+
+    // Dynamic Search (searchSupplier style)
+    @Override
+    public ServiceResult<Page<MaterialCategory>> searchCategories(Pageable pageable,
+                                                                  String categoryName,
+                                                                  LocalDateTime startDate,
+                                                                  LocalDateTime endDate) {
+
+        StringBuilder sql = new StringBuilder("SELECT c FROM MaterialCategory c WHERE c.isDeleted = false");
+        Map<String, Object> params = new HashMap<>();
+
+        if (categoryName != null && !categoryName.isBlank()) {
+            sql.append(" AND LOWER(c.categoryName) LIKE LOWER(CONCAT('%', :categoryName, '%'))");
+            params.put("categoryName", categoryName);
+        }
+
+        if (startDate != null && endDate != null) {
+            sql.append(" AND c.createdAt BETWEEN :startDate AND :endDate");
+            params.put("startDate", startDate);
+            params.put("endDate", endDate);
+        }
+
+        sql.append(" ORDER BY c.createdAt DESC");
+
+        Query query = entityManager.createQuery(sql.toString(), MaterialCategory.class);
+        params.forEach(query::setParameter);
+
+        int total = query.getResultList().size();
+        query.setFirstResult((int) pageable.getOffset());
+        query.setMaxResults(pageable.getPageSize());
+
+        List<MaterialCategory> results = query.getResultList();
+        Page<MaterialCategory> page = new PageImpl<>(results, pageable, total);
+
+        if (results.isEmpty()) throw new NotFound("Không tìm thấy danh mục phù hợp");
+        return ServiceResult.success(page, "Tìm kiếm danh mục thành công");
     }
 }

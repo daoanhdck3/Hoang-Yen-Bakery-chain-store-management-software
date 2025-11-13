@@ -8,9 +8,12 @@ import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import com.example.hoangyenbakery.service.ProductCodeService;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @RestController
@@ -34,6 +37,24 @@ public class ProductCodeController {
         ServiceResult<ProductCode> result = productCodeService.findByProductCodeId(id);
         return ResponseEntity.status(HttpStatus.OK)
                 .body(ApiResponse.success(result.getData(), result.getMessage()));
+    }
+
+    @GetMapping("/search")
+    public ResponseEntity<ApiResponse<Page<ProductCode>>> searchProductCodes(
+            @RequestParam(required = false) String code,
+            @RequestParam(required = false) String name,
+            @RequestParam(required = false) BigDecimal minPrice,
+            @RequestParam(required = false) BigDecimal maxPrice,
+            @RequestParam(required = false) LocalDateTime startDate,
+            @RequestParam(required = false) LocalDateTime endDate,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+
+        ServiceResult<Page<ProductCode>> result = productCodeService.searchProductCode(
+                PageRequest.of(page, size),
+                code, name, minPrice, maxPrice, startDate, endDate);
+
+        return ResponseEntity.ok(ApiResponse.success(result.getData(), result.getMessage()));
     }
 
     @GetMapping("/code/{productCode}")
