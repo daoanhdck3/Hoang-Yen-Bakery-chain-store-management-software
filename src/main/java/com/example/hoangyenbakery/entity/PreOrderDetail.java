@@ -35,7 +35,7 @@ public class PreOrderDetail {
     @Column(name = "note", columnDefinition = "TEXT")
     private String note;
 
-    @Column(name = "subtotal", precision = 15, scale = 2)
+    @Column(name = "subtotal", precision = 15, scale = 2, insertable = false, updatable = false)
     private BigDecimal subtotal;
 
     @Column(name = "promotion_id")
@@ -49,4 +49,10 @@ public class PreOrderDetail {
 
     @Column(name = "is_deleted")
     private Boolean isDeleted = false;
+
+    @Column(name = "status")
+    private String status;
+
+    @Column(name = "product_code")
+    private String productCode;
 }

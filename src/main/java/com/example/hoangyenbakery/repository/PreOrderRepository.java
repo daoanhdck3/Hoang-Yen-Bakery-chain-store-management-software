@@ -13,6 +13,8 @@ import java.util.Optional;
 public interface PreOrderRepository extends JpaRepository<PreOrder, Long> {
     Page<PreOrder> findAllByIsDeletedIsFalseAndBranchId(Pageable pageable, Long branchId);
 
+    Page<PreOrder> findAllByIsDeletedIsFalse(Pageable pageable);
+
     Optional<PreOrder> findByPreorderIdAndBranchIdAndIsDeletedIsFalse(Long preorderId, Long branchId);
 
     @Query(value = "SELECT nextval('preorder_seq')", nativeQuery = true)
