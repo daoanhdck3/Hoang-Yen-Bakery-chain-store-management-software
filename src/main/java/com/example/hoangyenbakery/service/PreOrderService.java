@@ -7,6 +7,8 @@ import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
+
 @Service
 public interface PreOrderService {
     ServiceResult<Page<PreOrder>> getAllPreOrders(int page, int size);
@@ -15,5 +17,5 @@ public interface PreOrderService {
     ServiceResult<PreOrder> updatePreOrder(Long preOrderId, PreOrder preOrder);
     ServiceResult<PreOrder> deletePreOrder(Long preOrderId);
     ServiceResult<Page<PreOrder>> getAllPreOrdersByBranchId( int page, int size);
-    ServiceResult<Page<PreOrderDetail>> getAllPreOrderDetails(int page, int size);
+    ServiceResult<Page<PreOrderDetail>> getAllPreOrderDetails(int page, int size, LocalDateTime createdAtAfter, LocalDateTime createdAtBefore);
 }

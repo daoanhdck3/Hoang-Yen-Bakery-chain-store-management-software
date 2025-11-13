@@ -140,10 +140,10 @@ public class PreOrderServiceImpl implements PreOrderService {
     }
 
     @Override
-    public ServiceResult<Page<PreOrderDetail>> getAllPreOrderDetails(int page, int size) {
+    public ServiceResult<Page<PreOrderDetail>> getAllPreOrderDetails(int page, int size, LocalDateTime createdAtAfter, LocalDateTime createdAtBefore) {
         Pageable pageable = PageRequest.of(page, size);
 
-        Page<PreOrderDetail> result = preOrderDetailRepository.findByIsDeletedIsFalseAndStatus(PreOrderDetailStatus.APPROVED.toString(),pageable);
+        Page<PreOrderDetail> result = preOrderDetailRepository.findByIsDeletedIsFalseAndStatusAndCreatedAtBetween(PreOrderDetailStatus.APPROVED.toString(),pageable,createdAtAfter,createdAtBefore);
         return ServiceResult.success(result,"Get All Pre Order Details");
     }
 
