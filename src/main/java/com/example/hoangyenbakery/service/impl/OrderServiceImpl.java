@@ -11,6 +11,7 @@ import com.example.hoangyenbakery.exception.RequestNullException;
 import com.example.hoangyenbakery.repository.*;
 import com.example.hoangyenbakery.service.OrderService;
 import com.example.hoangyenbakery.service.WarehouseService;
+import com.example.hoangyenbakery.utils.GeneralService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -44,6 +45,8 @@ public class OrderServiceImpl implements OrderService {
     private final WarehouseRepository warehouseRepository;
     private final CustomerRepository customerRepository;
     private final PaymentTransactionRepository paymentTransactionRepository;
+    private final GeneralService generalService;
+    private final EmployeeRepository employeeRepository;
     private final PayOS payOS;
 
     private final WarehouseService warehouseService;
@@ -61,7 +64,8 @@ public class OrderServiceImpl implements OrderService {
         if (request.getCustomerId() != null) {
             customer = customerRepository.findById(request.getCustomerId()).orElse(null);
         }
-
+        User currentUser = generalService.getCurrentUser();
+        Employee employee = employeeRepository.findByUserId(currentUser.getId());
         Order order = null;
         if (customer != null) {
             order = orderRepository.findByCustomerIdAndStatusAndIsDeletedFalse(
@@ -76,7 +80,7 @@ public class OrderServiceImpl implements OrderService {
             } else {
                 newOrder.setCustomerId(null);
             }
-            newOrder.setBranchId(request.getBranchId());
+            newOrder.setBranchId(employee.getBranchId());
             newOrder.setStatus(String.valueOf(PENDING));
             newOrder.setTotalAmount(BigDecimal.ZERO);
             newOrder.setNetAmount(BigDecimal.ZERO);
@@ -84,7 +88,7 @@ public class OrderServiceImpl implements OrderService {
             order = orderRepository.save(newOrder);
         }
 
-        Long branchId = request.getBranchId();
+        Long branchId = employee.getBranchId();
 
         for (ProductCartRequest item : request.getDetail()) {
             Product product = productRepository.findById(item.getProductId())
