@@ -3,6 +3,7 @@ package com.example.hoangyenbakery.controller;
 import com.example.hoangyenbakery.entity.PreOrder;
 import com.example.hoangyenbakery.entity.PreOrderDetail;
 import com.example.hoangyenbakery.entity.dto.request.preorder.PreOrderReq;
+import com.example.hoangyenbakery.entity.dto.request.productionplan.PlanDetailReq;
 import com.example.hoangyenbakery.entity.dto.response.ApiResponse;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import com.example.hoangyenbakery.service.PreOrderService;
@@ -12,6 +13,8 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.time.LocalDateTime;
 
 @RestController
 @RequestMapping("/pre-order")
@@ -54,13 +57,17 @@ public class PreOrderController {
     }
 
     @GetMapping("/to-production")
-    public ResponseEntity<ApiResponse<Page<PreOrderDetail>>> getAllPreOrders(
+    public ResponseEntity<ApiResponse<Page<PlanDetailReq>>> getAllPreOrders(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size
-    ){
-        ServiceResult<Page<PreOrderDetail>> result = preOrderService.getAllPreOrderDetails(page, size);
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam("createdAt") LocalDateTime createdAt,
+            @RequestParam("endAt") LocalDateTime endAt
+    ) {
+        ServiceResult<Page<PlanDetailReq>> result = preOrderService.getAllPreOrderDetails(page, size, createdAt, endAt);
 
-        return ResponseEntity.status(HttpStatus.OK)
-                .body(ApiResponse.success(result.getData(),result.getMessage()));
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(ApiResponse.success(result.getData(), result.getMessage()));
     }
+
 }

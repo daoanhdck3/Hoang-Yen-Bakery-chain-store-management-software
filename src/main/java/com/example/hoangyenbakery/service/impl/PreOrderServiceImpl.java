@@ -3,6 +3,7 @@ package com.example.hoangyenbakery.service.impl;
 import com.example.hoangyenbakery.entity.*;
 import com.example.hoangyenbakery.entity.dto.request.preorder.ListProductPreOrderReq;
 import com.example.hoangyenbakery.entity.dto.request.preorder.PreOrderReq;
+import com.example.hoangyenbakery.entity.dto.request.productionplan.PlanDetailReq;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import com.example.hoangyenbakery.entity.enums.PreOrderDetailStatus;
 import com.example.hoangyenbakery.entity.enums.ProductionShift;
@@ -120,6 +121,7 @@ public class PreOrderServiceImpl implements PreOrderService {
                     .createdAt(preOrder.getCreatedAt())
                     .isDeleted(false)
                     .status(PreOrderDetailStatus.APPROVED.toString())
+                    .productCode(i.getProductCode())
                     .build();
 
             preOrderDetails.add(preOrderDetail);
@@ -140,10 +142,10 @@ public class PreOrderServiceImpl implements PreOrderService {
     }
 
     @Override
-    public ServiceResult<Page<PreOrderDetail>> getAllPreOrderDetails(int page, int size, LocalDateTime createdAtAfter, LocalDateTime createdAtBefore) {
+    public ServiceResult<Page<PlanDetailReq>> getAllPreOrderDetails(int page, int size, LocalDateTime createdAtAfter, LocalDateTime createdAtBefore) {
         Pageable pageable = PageRequest.of(page, size);
 
-        Page<PreOrderDetail> result = preOrderDetailRepository.findByIsDeletedIsFalseAndStatusAndCreatedAtBetween(PreOrderDetailStatus.APPROVED.toString(),pageable,createdAtAfter,createdAtBefore);
+        Page<PlanDetailReq> result = preOrderDetailRepository.findPlanDetailsByStatusAndCreatedAtBetween(PreOrderDetailStatus.APPROVED.toString(),createdAtAfter,createdAtBefore,pageable);
         return ServiceResult.success(result,"Get All Pre Order Details");
     }
 

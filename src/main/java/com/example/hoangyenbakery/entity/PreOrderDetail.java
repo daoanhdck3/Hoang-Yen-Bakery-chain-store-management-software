@@ -52,4 +52,7 @@ public class PreOrderDetail {
 
     @Column(name = "status")
     private String status;
+
+    @Column(name = "product_code")
+    private String productCode;
 }

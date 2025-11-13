@@ -3,6 +3,7 @@ package com.example.hoangyenbakery.service;
 import com.example.hoangyenbakery.entity.PreOrder;
 import com.example.hoangyenbakery.entity.PreOrderDetail;
 import com.example.hoangyenbakery.entity.dto.request.preorder.PreOrderReq;
+import com.example.hoangyenbakery.entity.dto.request.productionplan.PlanDetailReq;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
@@ -17,5 +18,5 @@ public interface PreOrderService {
     ServiceResult<PreOrder> updatePreOrder(Long preOrderId, PreOrder preOrder);
     ServiceResult<PreOrder> deletePreOrder(Long preOrderId);
     ServiceResult<Page<PreOrder>> getAllPreOrdersByBranchId( int page, int size);
-    ServiceResult<Page<PreOrderDetail>> getAllPreOrderDetails(int page, int size, LocalDateTime createdAtAfter, LocalDateTime createdAtBefore);
+    ServiceResult<Page<PlanDetailReq>> getAllPreOrderDetails(int page, int size, LocalDateTime createdAtAfter, LocalDateTime createdAtBefore);
 }
