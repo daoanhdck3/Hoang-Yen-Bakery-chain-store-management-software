@@ -12,7 +12,6 @@ import java.util.List;
 @NoArgsConstructor
 public class AddToCartRequest {
     private Long customerId;
-    private Long branchId;
     private String paymentMethod;
     List<ProductCartRequest> detail;
 }
