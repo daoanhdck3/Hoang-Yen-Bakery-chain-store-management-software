@@ -59,11 +59,9 @@ public class PreOrderController {
     @GetMapping("/to-production")
     public ResponseEntity<ApiResponse<Page<PlanDetailReq>>> getAllPreOrders(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size,
-            @RequestParam("createdAt") LocalDateTime createdAt,
-            @RequestParam("endAt") LocalDateTime endAt
+            @RequestParam(defaultValue = "10") int size
     ) {
-        ServiceResult<Page<PlanDetailReq>> result = preOrderService.getAllPreOrderDetails(page, size, createdAt, endAt);
+        ServiceResult<Page<PlanDetailReq>> result = preOrderService.getAllPreOrderDetails(page, size);
 
         return ResponseEntity
                 .status(HttpStatus.OK)

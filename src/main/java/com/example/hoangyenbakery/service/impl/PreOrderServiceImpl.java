@@ -21,7 +21,9 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -142,8 +144,22 @@ public class PreOrderServiceImpl implements PreOrderService {
     }
 
     @Override
-    public ServiceResult<Page<PlanDetailReq>> getAllPreOrderDetails(int page, int size, LocalDateTime createdAtAfter, LocalDateTime createdAtBefore) {
+    public ServiceResult<Page<PlanDetailReq>> getAllPreOrderDetails(int page, int size) {
         Pageable pageable = PageRequest.of(page, size);
+
+        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime noon = LocalDateTime.of(LocalDate.now(), LocalTime.NOON);
+        LocalDateTime createdAtAfter ;
+        LocalDateTime createdAtBefore ;
+
+        if (now.isBefore(noon)) {
+            createdAtAfter = LocalDateTime.of(LocalDate.now(), LocalTime.of(7, 0));   // 7h00 sáng
+            createdAtBefore = LocalDateTime.of(LocalDate.now(), LocalTime.of(11, 30));    // 11h30 trưa
+        } else {
+            createdAtAfter = LocalDateTime.of(LocalDate.now(), LocalTime.of(11, 30)); // 11h30 trưa
+            createdAtBefore = LocalDateTime.of(LocalDate.now(), LocalTime.of(17, 30));     // 17h30 chiều
+        }
+
 
         Page<PlanDetailReq> result = preOrderDetailRepository.findPlanDetailsByStatusAndCreatedAtBetween(PreOrderDetailStatus.APPROVED.toString(),createdAtAfter,createdAtBefore,pageable);
         return ServiceResult.success(result,"Get All Pre Order Details");

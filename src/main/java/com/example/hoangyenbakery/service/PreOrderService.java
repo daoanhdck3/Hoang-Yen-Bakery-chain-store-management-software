@@ -18,5 +18,5 @@ public interface PreOrderService {
     ServiceResult<PreOrder> updatePreOrder(Long preOrderId, PreOrder preOrder);
     ServiceResult<PreOrder> deletePreOrder(Long preOrderId);
     ServiceResult<Page<PreOrder>> getAllPreOrdersByBranchId( int page, int size);
-    ServiceResult<Page<PlanDetailReq>> getAllPreOrderDetails(int page, int size, LocalDateTime createdAtAfter, LocalDateTime createdAtBefore);
+    ServiceResult<Page<PlanDetailReq>> getAllPreOrderDetails(int page, int size);
 }
