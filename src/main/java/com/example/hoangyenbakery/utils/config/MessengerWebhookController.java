@@ -170,7 +170,7 @@ public class MessengerWebhookController {
                 quantity = Integer.parseInt(rest);
             }
 
-            order.getProducts().add(new ListProductPreOrderReq(productId, quantity, note));
+//            order.getProducts().add(new ListProductPreOrderReq(productId, quantity, note));
         }
     }
 

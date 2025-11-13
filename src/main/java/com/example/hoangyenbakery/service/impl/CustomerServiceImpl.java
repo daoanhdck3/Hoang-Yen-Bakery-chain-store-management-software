@@ -136,7 +136,7 @@ public class CustomerServiceImpl implements CustomerService {
 
     @Override
     public ServiceResult<Customer> getCustomerByPhone(String phone) {
-        Customer customer = customerRepository.findByPhone(phone).orElseThrow(() -> new NotFound("Customer Not Found"));
+        Customer customer = customerRepository.findByPhone(phone).orElse(null);
         return ServiceResult.success(customer, "Get Customer Success");
     }
 

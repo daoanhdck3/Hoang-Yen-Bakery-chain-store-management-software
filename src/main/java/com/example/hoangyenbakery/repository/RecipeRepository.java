@@ -12,8 +12,7 @@ import java.util.Optional;
 
 @Repository
 public interface RecipeRepository extends JpaRepository<Recipe, Long> {
-    //TODO: cần xem lại chỗ này vì recipe đi theo productCode chứ không phải productId
-    List<Recipe> findByIsDeletedFalseAndProductIdIn(Collection<Long> productIds);
+    List<Recipe> findByIsDeletedFalseAndProductCodeIn(Collection<String> productCodes);
 
     Page<Recipe> findByIsDeletedFalse(Pageable pageable);
 

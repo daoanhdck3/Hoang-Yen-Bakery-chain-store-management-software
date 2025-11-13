@@ -8,7 +8,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class ListProductPreOrderReq {
-    private Long productId;
+    private String productCode;
     private int quantity;
     private String note;
 }

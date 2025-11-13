@@ -1,13 +1,66 @@
 package com.example.hoangyenbakery.controller;
 
+import com.example.hoangyenbakery.entity.PreOrder;
+import com.example.hoangyenbakery.entity.PreOrderDetail;
+import com.example.hoangyenbakery.entity.dto.request.preorder.PreOrderReq;
+import com.example.hoangyenbakery.entity.dto.response.ApiResponse;
+import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
+import com.example.hoangyenbakery.service.PreOrderService;
 import lombok.AllArgsConstructor;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/pre-order")
 @AllArgsConstructor
 public class PreOrderController {
 
+    private final PreOrderService preOrderService;
 
+    @GetMapping()
+    public ResponseEntity<ApiResponse<Page<PreOrder>>> getAllPreOrder(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+    ) {
+        ServiceResult<Page<PreOrder>> result = preOrderService.getAllPreOrders(page, size);
+
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(ApiResponse.success(result.getData(),result.getMessage()));
+    }
+
+    @GetMapping("/branch")
+    public ResponseEntity<ApiResponse<Page<PreOrder>>> getAllPreOrderByBranch(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+    ) {
+        ServiceResult<Page<PreOrder>> result = preOrderService.getAllPreOrdersByBranchId(page, size);
+
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(ApiResponse.success(result.getData(),result.getMessage()));
+    }
+
+    @PostMapping()
+    public ResponseEntity<ApiResponse<PreOrder>> createNewPreOrder(@RequestBody PreOrderReq preOrderReq) {
+        ServiceResult<PreOrder> result = preOrderService.createNewPreOrder(preOrderReq);
+
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(ApiResponse.success(result.getData(),result.getMessage()));
+    }
+
+    @GetMapping("/to-production")
+    public ResponseEntity<ApiResponse<Page<PreOrderDetail>>> getAllPreOrders(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+    ){
+        ServiceResult<Page<PreOrderDetail>> result = preOrderService.getAllPreOrderDetails(page, size);
+
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(ApiResponse.success(result.getData(),result.getMessage()));
+    }
 }

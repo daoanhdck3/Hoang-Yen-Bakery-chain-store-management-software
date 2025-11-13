@@ -102,6 +102,12 @@ public class ProductCodeServiceImpl implements ProductCodeService {
         return ServiceResult.deleteSuccess("Delete Product Code Successfully");
     }
 
+    @Override
+    public ServiceResult<List<ProductCode>> findByProductCode(List<String> productCodes) {
+        List<ProductCode>  productCodeList = productCodeRepository.findByIsDeletedIsFalseAndProductCodeIn(productCodes);
+        return ServiceResult.success(productCodeList,"Get ALl Product Code By Code");
+    }
+
     // 🔍 Search Dynamic
     @Override
     public ServiceResult<Page<ProductCode>> searchProductCode(Pageable pageable,

@@ -4,6 +4,7 @@ import com.example.hoangyenbakery.entity.*;
 import com.example.hoangyenbakery.entity.dto.request.preorder.ListProductPreOrderReq;
 import com.example.hoangyenbakery.entity.dto.request.preorder.PreOrderReq;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
+import com.example.hoangyenbakery.entity.enums.PreOrderDetailStatus;
 import com.example.hoangyenbakery.entity.enums.ProductionShift;
 import com.example.hoangyenbakery.exception.NotFound;
 import com.example.hoangyenbakery.repository.*;
@@ -35,12 +36,22 @@ public class PreOrderServiceImpl implements PreOrderService {
     private final CustomerService customerService;
     private final ProductRepository productRepository;
     private final PreOrderDetailRepository preOrderDetailRepository;
-    private final ProductionPlanService productionPlanService;
-    private final ProductionPlanDetailRepository productionPlanDetailRepository;
+//    private final ProductionPlanService productionPlanService;
+//    private final ProductionPlanDetailRepository productionPlanDetailRepository;
     private final RecipeRepository recipeRepository;
+    private final ProductCodeRepository productCodeRepository;
+    private final BranchRepository branchRepository;
 
     @Override
     public ServiceResult<Page<PreOrder>> getAllPreOrders(int page,int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        Page<PreOrder> preOrderPage = preOrderRepository.findAllByIsDeletedIsFalse(pageable);
+
+        return ServiceResult.success(preOrderPage,"Get All Pre Order by branch Success");
+    }
+
+    @Override
+    public ServiceResult<Page<PreOrder>> getAllPreOrdersByBranchId(int page, int size) {
         User currentUser = generalService.getCurrentUser();
         Employee employee = employeeRepository.findByUserId(currentUser.getId());
         Pageable pageable = PageRequest.of(page, size);
@@ -67,7 +78,8 @@ public class PreOrderServiceImpl implements PreOrderService {
     @Override
     public ServiceResult<PreOrder> createNewPreOrder(PreOrderReq preOrderReq) {
         ServiceResult<Customer> customer = customerService.getCustomerByPhone(preOrderReq.getShipPhone());
-
+        Branch branch = branchRepository.findByBranchId(preOrderReq.getBranchId())
+                .orElseThrow(() -> new NotFound("Branch Not Found"));
         //tạo đơn pre-order
         PreOrder preOrder = PreOrder.builder()
                 .preorderNumber(generalService.generateNextPreOrderNumber())
@@ -78,69 +90,41 @@ public class PreOrderServiceImpl implements PreOrderService {
                 .note(preOrderReq.getNote())
                 .preorderId(null)
                 .createdAt(LocalDateTime.now())
+                .isDeleted(false)
                 .build();
 
         preOrderRepository.save(preOrder);
 
-        //thêm vào kế hoạch sản xuất(nếu có kế hoạch rồi thì thêm vào kế hoạch nếu chưa có thì tạo mới)
-        ProductionPlan plan = new ProductionPlan();
-
-        ProductionShift productionShift = generalService.getProductionShift(preOrderReq.getShipTime());
-        if (ProductionShift.AM.equals(productionShift)) {
-            plan.setPlanDate(preOrderReq.getShipDate().minusDays(1));
-            plan.setProductionShift(ProductionShift.PM.toString());
-        } else {
-            plan.setPlanDate(preOrderReq.getShipDate());
-            plan.setProductionShift(ProductionShift.AM.toString());
-        }
-        plan.setCreatedAt(LocalDateTime.now());
-
-        ServiceResult<ProductionPlan> planServiceResult = productionPlanService.findOrInitializeProductionPlanAuto(plan);
-
-
-        List<Long> productIds = preOrderReq.getListProductPreOrderReq()
+        List<String> productCodes = preOrderReq.getListProductPreOrderReq()
                 .stream()
-                .map(ListProductPreOrderReq::getProductId)
-                .collect(Collectors.toList());
+                .map(ListProductPreOrderReq::getProductCode)
+                .toList();
 
-        Map<Long, Product> productMap = productRepository
-                .findByProductIdIn(productIds)
+        Map<String, ProductCode> productMap = productCodeRepository
+                .findByIsDeletedIsFalseAndProductCodeIn(productCodes)
                 .stream()
-                .collect(Collectors.toMap(Product::getProductId, p -> p));
-        Map<Long, Recipe> recipeMap = recipeRepository
-                .findByIsDeletedFalseAndProductIdIn(productIds)
+                .collect(Collectors.toMap(ProductCode::getProductCode, p -> p));
+        Map<String, Recipe> recipeMap = recipeRepository
+                .findByIsDeletedFalseAndProductCodeIn(productCodes)
                 .stream()
-                .collect(Collectors.toMap(Recipe::getProductId, p -> p));
+                .collect(Collectors.toMap(Recipe::getProductCode, p -> p));
 
         //tạo pre-order chi tiết và plan chi tiết
         List<PreOrderDetail> preOrderDetails = new ArrayList<>();
-        List<ProductionPlanDetail> productionPlanDetails = new ArrayList<>();
         for (ListProductPreOrderReq i :  preOrderReq.getListProductPreOrderReq()) {
             PreOrderDetail preOrderDetail = PreOrderDetail.builder()
                     .preorderId(preOrder.getPreorderId())
-                    .productId(i.getProductId())
                     .quantity(i.getQuantity())
-                    .unitPrice(productMap.get(i.getProductId()).getPrice())
+                    .unitPrice(productMap.get(i.getProductCode()).getPrice())
                     .note(i.getNote())
                     .createdAt(preOrder.getCreatedAt())
-                    .build();
-
-            ProductionPlanDetail productionPlanDetail = ProductionPlanDetail.builder()
-                    .productId(i.getProductId())
-                    .quantity(i.getQuantity())
-                    .note(i.getNote())
-                    .recipeId(recipeMap.get(i.getProductId()).getRecipeId())
-                    .planId(planServiceResult.getData().getPlanId())
-                    .createdAt(preOrder.getCreatedAt())
-                    //TODO: sửa createBy
                     .isDeleted(false)
+                    .status(PreOrderDetailStatus.APPROVED.toString())
                     .build();
 
-            productionPlanDetails.add(productionPlanDetail);
             preOrderDetails.add(preOrderDetail);
         }
         preOrderDetailRepository.saveAll(preOrderDetails);
-        productionPlanDetailRepository.saveAll(productionPlanDetails);
 
         return ServiceResult.success(preOrder,"Create New PreOrder Success");
     }
@@ -154,4 +138,13 @@ public class PreOrderServiceImpl implements PreOrderService {
     public ServiceResult<PreOrder> deletePreOrder(Long preOrderId) {
         return null;
     }
+
+    @Override
+    public ServiceResult<Page<PreOrderDetail>> getAllPreOrderDetails(int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+
+        Page<PreOrderDetail> result = preOrderDetailRepository.findByIsDeletedIsFalseAndStatus(PreOrderDetailStatus.APPROVED.toString(),pageable);
+        return ServiceResult.success(result,"Get All Pre Order Details");
+    }
+
 }

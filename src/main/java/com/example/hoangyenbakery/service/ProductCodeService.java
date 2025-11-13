@@ -21,6 +21,7 @@ public interface ProductCodeService {
     ServiceResult<ProductCode> createProductCode(CreateProductCodeReq productCode);
     ServiceResult<ProductCode> updateProductCode(Long productCodeId, UpdateProductCodeReq productCode);
     ServiceResult<String> deleteProductCode(Long productCodeId);
+    ServiceResult<List<ProductCode>> findByProductCode(List<String> productCodes);
 
     // New search dynamic
     ServiceResult<Page<ProductCode>> searchProductCode(Pageable pageable,
