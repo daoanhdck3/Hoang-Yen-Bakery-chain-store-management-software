@@ -9,7 +9,11 @@ import com.example.hoangyenbakery.service.ProductCodeService;
 import com.example.hoangyenbakery.service.ProductionPlanDetailService;
 import com.example.hoangyenbakery.service.RecipeService;
 import com.example.hoangyenbakery.utils.GeneralService;
+import lombok.AllArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,6 +23,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
+@AllArgsConstructor
 public class ProductionPlanDetailImpl implements ProductionPlanDetailService {
 
     @Autowired
@@ -35,11 +40,7 @@ public class ProductionPlanDetailImpl implements ProductionPlanDetailService {
     private MaterialForProductionRepository materialForProductionRepository;
     private final RecipeService recipeService;
     private final ProductCodeService productCodeService;
-
-    public ProductionPlanDetailImpl(RecipeService recipeService, ProductCodeService productCodeService) {
-        this.recipeService = recipeService;
-        this.productCodeService = productCodeService;
-    }
+    private final MaterialCodeRepository materialCodeRepository;
 
     @Transactional
     @Override
@@ -68,18 +69,21 @@ public class ProductionPlanDetailImpl implements ProductionPlanDetailService {
             Recipe recipe = recipeServiceResult.getData();
 
             //số_làm_tròn = ((số_yêu_cầu + min - 1) / min) * min
-            int numberOfCakeProduction = ((planDetailReq.getQuantity() + recipe.getBatchSize() -1)/recipe.getBatchSize() ) * recipe.getBatchSize();
+            int numberOfCakeProduction = ((planDetailReq.getQuantity() + recipe.getBatchSize() - 1) / recipe.getBatchSize()) * recipe.getBatchSize();
             //gấp số lần batchSize -> tính nguyên liệu tiêu hao
-            int gap = numberOfCakeProduction/recipe.getBatchSize();
+            int gap = numberOfCakeProduction / recipe.getBatchSize();
 
             ProductionPlanDetail productionPlanDetail = ProductionPlanDetail.builder()
                     .quantity(numberOfCakeProduction)
+                    .requestedQuantity(planDetailReq.getQuantity())
+                    .roundedQuantity(numberOfCakeProduction)
                     .note(planDetailReq.getNote())
                     .recipeId(recipe.getRecipeId())
                     .createdBy(generalService.getCurrentUser().getUsername())
                     .createdAt(LocalDateTime.now())
                     .isDeleted(false)
                     .productCode(productCode.getData().getProductCode())
+                    .productName(productCode.getData().getProductName())
                     .planId(plan.getPlanId())
                     .build();
 
@@ -95,18 +99,35 @@ public class ProductionPlanDetailImpl implements ProductionPlanDetailService {
             }
         }
 
+        // Lấy danh sách material theo code 1 lần duy nhất để tránh query trong vòng lặp
+        Set<String> materialCodes = materialConsumption.keySet();
+        List<MaterialCode> materials = materialCodeRepository.findByMaterialCodeIn(materialCodes);
+
+        // Gom theo materialCode để truy xuất nhanh
+        Map<String, MaterialCode> materialMap = materials.stream()
+                .collect(Collectors.toMap(MaterialCode::getMaterialCode, m -> m));
         // (Optional) Lưu bảng nguyên liệu tiêu hao
         List<MaterialForProduction> materialRequests = materialConsumption.entrySet().stream()
-                .map(entry -> MaterialForProduction.builder()
-                        .planId(productionPlanId)
-                        .materialCode(entry.getKey())
-                        .consumableMaterial(entry.getValue())
-                        .build())
-                .collect(Collectors.toList());
+                .map(entry -> {
+                    MaterialCode material = materialMap.get(entry.getKey());
+                    return MaterialForProduction.builder()
+                            .planId(productionPlanId)
+                            .materialCode(entry.getKey())
+                            .materialName(material.getMaterialName())
+                            .unit(material.getUom())
+                            .requestedQuantity(entry.getValue())
+                            .consumableMaterial(entry.getValue())
+                            .build();
+                }).collect(Collectors.toList());
 
         materialForProductionRepository.saveAll(materialRequests);
         productionPlanDetailRepository.saveAll(listSave);
 
-        return ServiceResult.success(listSave,"productionPlanDetail created");
+        return ServiceResult.success(listSave, "productionPlanDetail created");
+    }
+    @Override
+    public ServiceResult<Page<ProductionPlanDetail>> viewDetailProductionPlan(Long planId, int page, int size) {
+        Page<ProductionPlanDetail> planDetails = productionPlanDetailRepository.findByPlanIdAndIsDeletedIsFalse(planId, PageRequest.of(page, size));
+        return ServiceResult.success(planDetails,"productionPlanDetail viewed");
     }
 }

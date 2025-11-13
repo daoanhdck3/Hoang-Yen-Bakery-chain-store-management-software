@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <style>
+        body { font-family: DejaVu Sans, sans-serif; margin: 40px; }
+        h1 { text-align: center; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        td, th { border: 1px solid #333; padding: 8px; text-align: left; }
+    </style>
+</head>
+<body>
+<h1>BIÊN BẢN KIỂM HÀNG</h1>
+<p>Ngày lập: <span th:text="${date}"></span></p>
+<p>Người lập: <span th:text="${creator}"></span></p>
+<p>Ghi chú: <span th:text="${note}"></span></p>
+
+<table>
+    <thead>
+    <tr>
+        <th>Mã SP</th>
+        <th>Tên SP</th>
+        <th>Số lượng</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="item : ${items}">
+        <td th:text="${item.code}"></td>
+        <td th:text="${item.name}"></td>
+        <td th:text="${item.quantity}"></td>
+    </tr>
+    </tbody>
+</table>
+</body>
+</html>

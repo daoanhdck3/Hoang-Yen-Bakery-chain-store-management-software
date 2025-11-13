@@ -24,11 +24,20 @@ public class ProductionPlanDetail {
     @Column(name = "product_code")
     private String productCode;
 
+    @Column(name = "product_name")
+    private String productName;
+
     @Column(name = "plan_id")
     private Long planId;
 
     @Column(name = "quantity")
     private Integer quantity;
+
+    @Column(name = "requested_quantity")
+    private int requestedQuantity;
+
+    @Column(name = "rounded_quantity")
+    private int roundedQuantity;
 
     @Column(name = "note")
     private String note;

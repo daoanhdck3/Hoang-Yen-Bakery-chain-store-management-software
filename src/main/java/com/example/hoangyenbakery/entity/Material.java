@@ -61,4 +61,10 @@ public class Material {
 
     @Column(name = "is_deleted")
     private Boolean isDeleted = false;
+
+    @Column(name = "supplier_name")
+    private String supplierName;
+
+    @Column(name = "category_name")
+    private String categoryName;
 }

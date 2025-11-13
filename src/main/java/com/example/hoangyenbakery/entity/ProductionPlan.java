@@ -32,6 +32,9 @@ public class ProductionPlan {
     @Column(name = "status", length = 50)
     private String status = "PLANNED";
 
+    @Column(name = "note")
+    private String note;
+
     @Column(name = "created_by")
     private Long createdBy;
 
@@ -43,4 +46,10 @@ public class ProductionPlan {
 
     @Column(name = "is_deleted")
     private Boolean isDeleted = false;
+
+    @Column(name = "description")
+    private String description;
+
+    @Column(name = "plan_name")
+    private String planName;
 }

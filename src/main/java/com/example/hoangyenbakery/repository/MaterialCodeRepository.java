@@ -1,5 +1,6 @@
 package com.example.hoangyenbakery.repository;
 
+import com.example.hoangyenbakery.entity.Material;
 import com.example.hoangyenbakery.entity.MaterialCode;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -10,6 +11,7 @@ import org.springframework.stereotype.Repository;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 @Repository
 public interface MaterialCodeRepository extends JpaRepository<MaterialCode, Long> {
@@ -31,4 +33,8 @@ public interface MaterialCodeRepository extends JpaRepository<MaterialCode, Long
                                             @Param("end") LocalDateTime end);
 
     List<MaterialCode> findByIsDeletedIsFalseAndMaterialCodeIn(List<String> materialCodes);
+
+    Optional<MaterialCode> findByIsDeletedIsFalseAndMaterialCode(String materialCode);
+
+    List<MaterialCode> findByMaterialCodeIn(Set<String> materialCodes);
 }

@@ -2,6 +2,7 @@ package com.example.hoangyenbakery.service;
 
 import com.example.hoangyenbakery.entity.Material;
 import com.example.hoangyenbakery.entity.dto.jpa.MaterialCountDto;
+import com.example.hoangyenbakery.entity.dto.request.CreateMaterialReq;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -14,7 +15,7 @@ public interface MaterialService {
     ServiceResult<Page<MaterialCountDto>> getAllMaterials(Pageable pageable);
     ServiceResult<Material> getMaterialById(Long materialId);
     ServiceResult<Page<Material>> getMaterialByMaterialCode(String materialCode, int page, int size);
-    ServiceResult<Material> addMaterial(Material material);
+    ServiceResult<Material> addMaterial(CreateMaterialReq material);
     ServiceResult<Material> updateMaterial(Long materialId, Material materialDetails);
     ServiceResult<String> deleteMaterial(Long materialId);
 

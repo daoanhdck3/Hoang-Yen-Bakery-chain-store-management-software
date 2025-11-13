@@ -2,14 +2,18 @@ package com.example.hoangyenbakery.controller;
 
 import com.example.hoangyenbakery.entity.Supplier;
 import com.example.hoangyenbakery.entity.dto.request.CreateSupplierReq;
+import com.example.hoangyenbakery.entity.dto.request.SearchDateReq;
 import com.example.hoangyenbakery.entity.dto.request.UpdateSupplierReq;
 import com.example.hoangyenbakery.entity.dto.response.ApiResponse;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import com.example.hoangyenbakery.service.SupplierService;
 import lombok.AllArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
+
+import java.time.LocalDate;
 
 @RestController
 @RequestMapping("/suppliers")
@@ -65,4 +69,27 @@ public class SupplierController {
                 .status(HttpStatus.OK)
                 .body(ApiResponse.success(result.getData(), result.getMessage()));
     }
+
+    @GetMapping("/search")
+    public ResponseEntity<ServiceResult<Page<Supplier>>> searchSuppliers(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(required = false) String supplierCode,
+            @RequestParam(required = false) String supplierName,
+            @RequestParam(required = false) String address,
+            @RequestParam(required = false) String contactNumber,
+            @RequestParam(required = false) String email,
+            @RequestParam(required = false) LocalDate startDate,
+            @RequestParam(required = false) LocalDate endDate
+            ) {
+        SearchDateReq searchDateReq = SearchDateReq.builder()
+                .startDate(startDate)
+                .endDate(endDate)
+                .build();
+        ServiceResult<Page<Supplier>> result = supplierService.searchSupplier(
+                PageRequest.of(page, size), supplierCode, supplierName, address, contactNumber, email, searchDateReq
+        );
+        return ResponseEntity.ok(result);
+    }
+
 }

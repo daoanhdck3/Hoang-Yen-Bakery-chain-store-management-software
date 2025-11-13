@@ -61,12 +61,9 @@ public class ProductCodeServiceImpl implements ProductCodeService {
 
     @Override
     public ServiceResult<ProductCode> createProductCode(CreateProductCodeReq productCode) {
-        ProductCode checkExist = productCodeRepository.findByProductCode(productCode.getProductCode()).orElse(null);
-
-        if (checkExist != null) throw new ResourceExistException("Product Code Already Exist");
 
         ProductCode productCodeSave = ProductCode.builder()
-                .productCode(productCode.getProductCode())
+                .productCode(generalService.generateProductCode())
                 .productName(productCode.getProductName())
                 .price(productCode.getPrice())
                 .createdAt(LocalDateTime.now())

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <style>
+        body {
+            font-family: 'DejaVu Sans', sans-serif;
+            font-size: 13px;
+            line-height: 1.5;
+            margin: 40px;
+        }
+        h2 {
+            text-align: center;
+            text-transform: uppercase;
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+        .section-title {
+            font-weight: bold;
+            text-decoration: underline;
+            margin-top: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 8px;
+        }
+        th, td {
+            border: 1px solid #000;
+            padding: 6px;
+            text-align: center;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        .no-border td {
+            border: none;
+            padding: 2px 0;
+        }
+        .sign-section {
+            width: 100%;
+            text-align: center;
+            margin-top: 30px;
+        }
+        .sign-section td {
+            border: none;
+            padding: 5px;
+        }
+        .signature-title {
+            font-weight: bold;
+        }
+        .text-left {
+            text-align: left;
+        }
+        .note {
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<h2>BIÊN BẢN KẾ HOẠCH SẢN XUẤT</h2>
+
+<table class="no-border">
+    <tr>
+        <td class="text-left">Tên doanh nghiệp: <span th:text="${tenDoanhNghiep}"></span></td>
+        <td class="text-left">Mã số thuế: <span th:text="${maSoThue}"></span></td>
+    </tr>
+    <tr>
+        <td class="text-left" colspan="2">Địa chỉ: <span th:text="${diaChi}"></span></td>
+    </tr>
+    <tr>
+        <td class="text-left">Mã kế hoạch: <span th:text="${maKeHoach}"></span></td>
+        <td class="text-left">Ngày lập kế hoạch: <span th:text="${ngayLap}"></span></td>
+    </tr>
+    <tr>
+        <td class="text-left">Ca sản xuất: <span th:text="${caSanXuat}"></span></td>
+        <td class="text-left">Người lập kế hoạch: <span th:text="${nguoiLap}"></span></td>
+    </tr>
+</table>
+
+<div class="section-title">1. Danh sách sản phẩm sản xuất</div>
+<table>
+    <thead>
+    <tr>
+        <th>STT</th>
+        <th>Mã sản phẩm</th>
+        <th>Tên sản phẩm</th>
+        <th>Số lượng yêu cầu</th>
+        <th>Số lượng làm tròn</th>
+        <th>Ghi chú</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="sp, iterStat : ${sanPhamList}">
+        <td th:text="${iterStat.index + 1}"></td>
+        <td th:text="${sp.productCode}"></td>
+        <td class="text-left" th:text="${sp.productName}"></td>
+        <td th:text="${sp.requestedQuantity}"></td>
+        <td th:text="${sp.roundedQuantity}"></td>
+        <td class="text-left" th:text="${sp.note}"></td>
+    </tr>
+    </tbody>
+</table>
+
+<div class="section-title">2. Nguyên liệu tiêu hao dự kiến</div>
+<table>
+    <thead>
+    <tr>
+        <th>STT</th>
+        <th>Mã nguyên liệu</th>
+        <th>Tên nguyên liệu</th>
+        <th>Đơn vị tính</th>
+        <th>Tổng lượng tiêu hao</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="nl, iterStat : ${nguyenLieuTieuHao}">
+        <td th:text="${iterStat.index + 1}"></td>
+        <td th:text="${nl.materialCode}"></td>
+        <td class="text-left" th:text="${nl.materialName}"></td>
+        <td th:text="${nl.unit}"></td>
+        <td th:text="${nl.totalMaterialRequest}"></td>
+    </tr>
+    </tbody>
+</table>
+
+<div class="note">
+    <p><b>Tổng số loại sản phẩm:</b> <span th:text="${tongLoaiSanPham}"></span></p>
+    <p><b>Tổng số lượng sản phẩm:</b> <span th:text="${tongSoLuong}"></span></p>
+    <p><b>Ghi chú thêm:</b> <span th:text="${ghiChuThem}"></span></p>
+</div>
+
+<div class="section-title">3. Yêu cầu và hướng dẫn</div>
+<ul>
+    <li>Kho nguyên liệu chuẩn bị đầy đủ trước <span th:text="${soNgayChuanBi}"></span> ngày.</li>
+    <li>Bộ phận QC kiểm tra trước khi sản xuất.</li>
+    <li th:text="${yeuCauKhac}"></li>
+</ul>
+
+<div class="section-title">4. Chữ ký xác nhận</div>
+<table class="sign-section">
+    <tr class="signature-title">
+        <td>Người lập kế hoạch</td>
+        <td>Quản lý sản xuất</td>
+        <td>Kho nguyên liệu</td>
+    </tr>
+    <tr>
+        <td>(Ký, ghi rõ họ tên)</td>
+        <td>(Ký, ghi rõ họ tên)</td>
+        <td>(Ký, ghi rõ họ tên)</td>
+    </tr>
+    <tr>
+        <td th:text="${createdBy}"></td>
+        <td th:text="${manager}"></td>
+        <td th:text="${managerWh}"></td>
+    </tr>
+
+</table>
+
+</body>
+</html>

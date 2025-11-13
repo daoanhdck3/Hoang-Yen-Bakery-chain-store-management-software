@@ -1,6 +1,8 @@
 package com.example.hoangyenbakery.controller;
 
 import com.example.hoangyenbakery.entity.MaterialCode;
+import com.example.hoangyenbakery.entity.dto.request.CreateMaterialCodeReq;
+import com.example.hoangyenbakery.entity.dto.request.UpdateMaterialCodeReq;
 import com.example.hoangyenbakery.entity.dto.response.ApiResponse;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import com.example.hoangyenbakery.service.MaterialCodeService;
@@ -53,7 +55,7 @@ public class MaterialCodeController {
 
     // Create new
     @PostMapping
-    public ResponseEntity<ApiResponse<?>> addMaterialCode(@RequestBody MaterialCode materialCode) {
+    public ResponseEntity<ApiResponse<?>> addMaterialCode(@RequestBody CreateMaterialCodeReq materialCode) {
         ServiceResult<?> result = materialCodeService.add(materialCode);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.created(result.getData(), result.getMessage()));
@@ -62,7 +64,7 @@ public class MaterialCodeController {
     // Update
     @PutMapping("/{id}")
     public ResponseEntity<ApiResponse<?>> updateMaterialCode(
-            @PathVariable Long id, @RequestBody MaterialCode details) {
+            @PathVariable Long id, @RequestBody UpdateMaterialCodeReq details) {
         ServiceResult<?> result = materialCodeService.update(id, details);
         return ResponseEntity.ok(ApiResponse.success(result.getData(), result.getMessage()));
     }

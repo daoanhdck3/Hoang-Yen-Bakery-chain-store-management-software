@@ -12,4 +12,8 @@ import java.util.Optional;
 public interface RecipeDetailRepository extends JpaRepository<RecipeDetail, Long> {
 
     List<RecipeDetail> findByRecipeIdIn(Collection<Long> recipeIds);
+
+    List<RecipeDetail> findByRecipeId(Long recipeIds );
+
+    List<RecipeDetail> findByIsDeletedIsFalseAndRecipeDetailIdIn(Collection<Long> recipeDetailIds);
 }

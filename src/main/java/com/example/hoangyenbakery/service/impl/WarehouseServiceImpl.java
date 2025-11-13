@@ -1,9 +1,151 @@
 package com.example.hoangyenbakery.service.impl;
 
+import com.example.hoangyenbakery.entity.Order;
+import com.example.hoangyenbakery.entity.OrderDetail;
+import com.example.hoangyenbakery.entity.Product;
+import com.example.hoangyenbakery.entity.Warehouse;
+import com.example.hoangyenbakery.entity.dto.request.warehouse.WarehouseRequest;
+import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
+import com.example.hoangyenbakery.exception.RequestNullException;
+import com.example.hoangyenbakery.repository.OrderDetailRepository;
+import com.example.hoangyenbakery.repository.OrderRepository;
+import com.example.hoangyenbakery.repository.ProductRepository;
+import com.example.hoangyenbakery.repository.WarehouseRepository;
+import com.example.hoangyenbakery.service.WarehouseService;
+import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
+import static com.example.hoangyenbakery.entity.enums.OrderStatus.DONE;
+
 @Service
 @AllArgsConstructor
-public class WarehouseServiceImpl {
+public class WarehouseServiceImpl implements WarehouseService {
+    private final WarehouseRepository warehouseRepository;
+    private final OrderRepository orderRepository;
+    private final OrderDetailRepository orderDetailRepository;
+    private final ProductRepository productRepository;
+
+    @Override
+    @Transactional
+    public Boolean updateWarehouseByOrderId(Long orderId){
+        if(orderId == null)
+            throw new RequestNullException("orderId is null");
+        Order order = orderRepository.findByOrderIdAndStatus(orderId, String.valueOf(DONE)).orElse(null);
+        if(order == null)
+            throw new RequestNullException("order is null");
+        List<OrderDetail> orderDetails = orderDetailRepository.findAllByOrderIdAndIsDeletedFalse(orderId);
+        if(orderDetails.isEmpty())
+            throw new RequestNullException("orderDetail is empty");
+
+        for (OrderDetail detail : orderDetails) {
+            Warehouse warehouse = warehouseRepository
+                    .findByBranchIdAndProductIdAndIsDeletedFalse(order.getBranchId(), detail.getProductId())
+                    .orElseThrow(() -> new RequestNullException(
+                            "No warehouse record found for productId " + detail.getProductId() +
+                                    " in branchId " + order.getBranchId()));
+
+            // You should have a quantity field in warehouse (e.g. stockQuantity)
+            BigDecimal currentStock = warehouse.getQuantity();
+            if (currentStock == null) currentStock = BigDecimal.ZERO;
+
+            // Ensure warehouse has enough stock
+            if (currentStock.compareTo(detail.getQuantity()) < 0) {
+                throw new RequestNullException("Not enough stock for productId " + detail.getProductId());
+            }
+
+            // 4️⃣ Subtract quantity
+            warehouse.setQuantity(currentStock.subtract(detail.getQuantity()));
+            warehouse.setModifiedDate(LocalDateTime.now());
+            warehouse.setModifiedBy("SYSTEM"); // or order.getCustomerId()
+
+            warehouseRepository.save(warehouse);
+        }
+
+        return true;
+    }
+
+    @Transactional
+    @Override
+    public ServiceResult<?> addProductsToWarehouse(List<WarehouseRequest> requests) {
+        if (requests == null || requests.isEmpty()) {
+            throw new RequestNullException("No warehouse data provided");
+        }
+
+        List<Warehouse> savedWarehouses = new ArrayList<>();
+
+        for (WarehouseRequest req : requests) {
+            if (req.getProductId() == null || req.getBranchId() == null)
+                throw new RequestNullException("Product Id and Branch Id is null");
+
+            Product product = productRepository.findByProductIdAndIsDeletedFalse(req.getProductId()).orElse(null);
+            if (product == null)
+                throw new RequestNullException("Product Id not found");
+
+            Warehouse existing = warehouseRepository
+                    .findByBranchIdAndProductIdAndIsDeletedFalse(req.getBranchId(), req.getProductId())
+                    .orElse(null);
+
+            Warehouse warehouse;
+            if (existing == null) {
+                warehouse = new Warehouse();
+                warehouse.setCreatedDate(LocalDateTime.now());
+                warehouse.setCreatedBy("system");
+            } else {
+                warehouse = existing;
+                warehouse.setModifiedDate(LocalDateTime.now());
+                warehouse.setModifiedBy("system");
+                warehouse.setQuantity(warehouse.getQuantity().add(req.getQuantity()));
+            }
+
+            warehouse.setBranchId(req.getBranchId());
+            warehouse.setProductId(req.getProductId());
+            warehouse.setQuantity(req.getQuantity());
+            warehouse.setWarehouseCode(req.getWarehouseCode());
+            warehouse.setWarehouseName(req.getWarehouseName());
+            warehouse.setLocation(req.getLocation());
+            warehouse.setWarehouseType(req.getWarehouseType());
+            warehouse.setStartDate(req.getStartDate() != null ? req.getStartDate() : LocalDate.now());
+            warehouse.setEndDate(req.getEndDate() != null ? req.getEndDate() : LocalDate.of(9999, 12, 31));
+            warehouse.setIsCurrent(req.getIsCurrent() != null ? req.getIsCurrent() : true);
+            warehouse.setIsDeleted(false);
+
+            savedWarehouses.add(warehouseRepository.save(warehouse));
+        }
+
+        return ServiceResult.success(savedWarehouses, "Products added/updated in warehouse successfully");
+    }
+
+    @Transactional
+    @Override
+    public ServiceResult<?> updateWarehouse(WarehouseRequest req) {
+        if (req.getWarehouseId() == null)
+            throw new RequestNullException("Warehouse Id is null");
+
+        Warehouse warehouse = warehouseRepository.findById(req.getWarehouseId())
+                .orElseThrow(() -> new RuntimeException("Warehouse not found"));
+
+        warehouse.setModifiedDate(LocalDateTime.now());
+        warehouse.setModifiedBy("system");
+
+        if (req.getWarehouseName() != null)
+            warehouse.setWarehouseName(req.getWarehouseName());
+        if (req.getLocation() != null)
+            warehouse.setLocation(req.getLocation());
+        if (req.getQuantity() != null)
+            warehouse.setQuantity(req.getQuantity());
+        if (req.getWarehouseType() != null)
+            warehouse.setWarehouseType(req.getWarehouseType());
+
+        warehouseRepository.save(warehouse);
+
+        return ServiceResult.success(warehouse, "Warehouse updated successfully");
+    }
+
 }

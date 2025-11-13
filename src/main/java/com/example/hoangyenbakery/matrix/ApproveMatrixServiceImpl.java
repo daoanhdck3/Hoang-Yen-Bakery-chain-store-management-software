@@ -1,6 +1,7 @@
 package com.example.hoangyenbakery.matrix;
 
 import com.example.hoangyenbakery.entity.*;
+import com.example.hoangyenbakery.entity.enums.ApprovalBeanName;
 import com.example.hoangyenbakery.entity.enums.ApprovalRequestStatus;
 import com.example.hoangyenbakery.entity.enums.ApproveRequestDetailStatus;
 import com.example.hoangyenbakery.entity.enums.ModuleCode;
@@ -11,6 +12,7 @@ import com.example.hoangyenbakery.utils.GeneralService;
 import com.example.hoangyenbakery.utils.jwt.JwtService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
@@ -29,15 +31,12 @@ public class ApproveMatrixServiceImpl implements ApproveMatrixService {
     @Autowired
     private ApprovalRequestDetailRepository approvalRequestDetailRepository;
     @Autowired
-    private JwtService jwtService;
-    @Autowired
-    private UserService userService;
-    @Autowired
     private GeneralService generalService;
+    @Autowired ApprovalHandlerFactory approvalHandlerFactory;
 
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRED)
     @Override
-    public void createRequest(Applications applications, ModuleCode moduleCode) {
+    public void createRequest(Applications applications, ModuleCode moduleCode, ApprovalBeanName beanName) {
         Long userId = generalService.getCurrentUser().getId();
         applicationsRepository.save(applications);
 
@@ -47,6 +46,8 @@ public class ApproveMatrixServiceImpl implements ApproveMatrixService {
                 .requesterId(userId)
                 .status(ApprovalRequestStatus.PENDING.toString())
                 .createdAt(LocalDateTime.now())
+                .beanName(beanName.toString())
+                .title(beanName.getDescription())
                 .build();
 
         approvalRequestRepository.save(approvalRequest);
@@ -100,10 +101,15 @@ public class ApproveMatrixServiceImpl implements ApproveMatrixService {
                 .orElseThrow(() -> new NotFound("Không tìm thấy request!"));
         request.setStatus(ApprovalRequestStatus.APPROVED.toString());
         approvalRequestRepository.save(request);
+
+        ApprovalActionHandler handler = approvalHandlerFactory.getHandler(ApprovalBeanName.valueOf(request.getBeanName()));
+        if (handler != null) {
+            handler.onApproved(request.getRecordId());
+        }
     }
 
-    @Override
     @Transactional
+    @Override
     public void rejectRequest(Long requestId, String comment) {
         Long approverId = generalService.getCurrentUser().getId();
         ApprovalRequestDetail detail = approvalRequestDetailRepository
@@ -129,6 +135,10 @@ public class ApproveMatrixServiceImpl implements ApproveMatrixService {
                 .orElseThrow(() -> new NotFound("Không tìm thấy request!"));
         request.setStatus(ApprovalRequestStatus.REJECTED.toString());
         approvalRequestRepository.save(request);
-    }
 
+        ApprovalActionHandler handler = approvalHandlerFactory.getHandler(ApprovalBeanName.valueOf(request.getBeanName()));
+        if (handler != null) {
+            handler.onRejected(request.getRecordId());
+        }
+    }
 }

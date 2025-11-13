@@ -37,6 +37,16 @@ public class OrderController {
                 .body(ApiResponse.success(result.getData(), result.getMessage()));
     }
 
+    @PostMapping("/pay-off/{orderId}")
+    public ResponseEntity<ApiResponse<AddToCartResponse>> payOffline(@PathVariable Long orderId) {
+
+        ServiceResult<AddToCartResponse> result = orderService.payOfflineSuccess(orderId);
+
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(ApiResponse.success(result.getData(), result.getMessage()));
+    }
+
     @PostMapping("/payment/{orderId}")
     public ResponseEntity<ApiResponse<CreatePaymentLinkResponse>> addToCart(@PathVariable Long orderId) {
 

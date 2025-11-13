@@ -1,9 +1,9 @@
 package com.example.hoangyenbakery.controller;
 
-import com.example.hoangyenbakery.entity.Product;
 import com.example.hoangyenbakery.entity.ProductCategory;
 import com.example.hoangyenbakery.entity.dto.response.ApiResponse;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
+import com.example.hoangyenbakery.entity.dto.response.product.ProductResponse;
 import com.example.hoangyenbakery.service.ProductCategoryService;
 import com.example.hoangyenbakery.service.ProductService;
 import lombok.RequiredArgsConstructor;
@@ -25,10 +25,10 @@ public class PosController {
     private final ProductCategoryService productCategoryService;
 
     @GetMapping("/products")
-    public ResponseEntity<ApiResponse<Page<Product>>> getProductsByBranch(
+    public ResponseEntity<ApiResponse<Page<ProductResponse>>> getProductsByBranch(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
-        ServiceResult<Page<Product>> result = productService.getProductByBrand(page,size);
+        ServiceResult<Page<ProductResponse>> result = productService.getProductByBrand(page,size);
         if (result.isSuccess()) {
             return ResponseEntity
                     .status(HttpStatus.OK)

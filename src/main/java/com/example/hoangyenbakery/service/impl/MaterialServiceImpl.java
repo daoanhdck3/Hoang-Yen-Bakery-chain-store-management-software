@@ -1,13 +1,18 @@
 package com.example.hoangyenbakery.service.impl;
 
 import com.example.hoangyenbakery.entity.Material;
+import com.example.hoangyenbakery.entity.MaterialCategory;
+import com.example.hoangyenbakery.entity.Supplier;
 import com.example.hoangyenbakery.entity.dto.jpa.MaterialCountDto;
+import com.example.hoangyenbakery.entity.dto.request.CreateMaterialReq;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import com.example.hoangyenbakery.entity.enums.MaterialStatus;
 import com.example.hoangyenbakery.exception.NotFound;
 import com.example.hoangyenbakery.exception.RequestNullException;
 import com.example.hoangyenbakery.exception.ResourceExistException;
+import com.example.hoangyenbakery.repository.MaterialCategoryRepository;
 import com.example.hoangyenbakery.repository.MaterialRepository;
+import com.example.hoangyenbakery.repository.SupplierRepository;
 import com.example.hoangyenbakery.service.MaterialService;
 import com.example.hoangyenbakery.utils.GeneralService;
 import lombok.RequiredArgsConstructor;
@@ -26,6 +31,8 @@ public class MaterialServiceImpl implements MaterialService {
 
     private final MaterialRepository materialRepository;
     private final GeneralService generalService;
+    private final SupplierRepository supplierRepository;
+    private final MaterialCategoryRepository materialCategoryRepository;
 
     @Override
     public ServiceResult<Page<MaterialCountDto>> getAllMaterials(Pageable pageable) {
@@ -51,18 +58,36 @@ public class MaterialServiceImpl implements MaterialService {
     }
 
     @Override
-    public ServiceResult<Material> addMaterial(Material material) {
+    public ServiceResult<Material> addMaterial(CreateMaterialReq material) {
         if (material == null)
             throw new RequestNullException("Material data cannot be null");
         if (material.getMaterialName() == null || material.getMaterialName().trim().isEmpty())
             throw new RequestNullException("Material name cannot be empty");
 
-        var currentUser = generalService.getCurrentUser();
+        Supplier supplier = supplierRepository.findActiveById(material.getSupplierId())
+                .orElseThrow(() -> new NotFound("Supplier not found with ID: " + material.getSupplierId()));
 
-        material.setCreatedAt(LocalDateTime.now());
-        material.setIsDeleted(false);
-        material.setStatus(MaterialStatus.AVAILABLE.toString());
-        Material saved = materialRepository.save(material);
+        MaterialCategory materialCategory = materialCategoryRepository.findActiveById(material.getCategoryId())
+                .orElseThrow(() -> new NotFound("Category not found with ID: " + material.getCategoryId()));
+
+        Material materialSave = Material.builder()
+                .materialName(material.getMaterialName())
+                .categoryId(material.getCategoryId())
+                .imageSource(material.getImageSource())
+                .unitOfMeasure(material.getUnitOfMeasure())
+                .quantity(material.getQuantity())
+                .minStockLevel(material.getMinStockLevel())
+                .shelfLifeDays(material.getShelfLifeDays())
+                .unitCost(material.getUnitCost())
+                .status(MaterialStatus.AVAILABLE.toString())
+                .createdAt(LocalDateTime.now())
+                .materialCode(material.getMaterialCode())
+                .supplierId(material.getSupplierId())
+                .supplierName(supplier.getSupplierName())
+                .categoryName(materialCategory.getCategoryName())
+                .build();
+
+        Material saved = materialRepository.save(materialSave);
         return ServiceResult.success(saved, "Material created successfully");
     }
 

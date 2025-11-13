@@ -11,5 +11,8 @@ import java.util.Optional;
 public interface ApprovalRequestDetailRepository extends JpaRepository<ApprovalRequestDetail, Long> {
     Optional<ApprovalRequestDetail> findByRequestIdAndApproverIdAndActionIsNull(Long requestId, Long approverId);
 
+    Optional<ApprovalRequestDetail> findByRequestIdAndAction(Long requestId, String action);
     List<ApprovalRequestDetail> findByRequestIdAndLevelId(Long requestId, Long levelId);
+
+    List<ApprovalRequestDetail> findAllByApproverId(Long approverId);
 }
