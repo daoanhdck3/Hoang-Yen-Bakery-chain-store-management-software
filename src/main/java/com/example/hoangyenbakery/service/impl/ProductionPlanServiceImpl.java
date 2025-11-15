@@ -15,6 +15,7 @@ import com.example.hoangyenbakery.entity.enums.ProductionShift;
 import com.example.hoangyenbakery.exception.BadRequestException;
 import com.example.hoangyenbakery.exception.InternalServerError;
 import com.example.hoangyenbakery.exception.NotFound;
+import com.example.hoangyenbakery.exception.ResourceExistException;
 import com.example.hoangyenbakery.matrix.ApproveMatrixService;
 import com.example.hoangyenbakery.matrix.GeneralMatrixService;
 import com.example.hoangyenbakery.repository.ProductionPlanRepository;
@@ -101,6 +102,9 @@ public class ProductionPlanServiceImpl implements ProductionPlanService {
     public ServiceResult<ProductionPlan> createProductionPlan(CreateProductionPlanReq productionPlanReq) {
         String planCode = generalService.generatePlanCode(productionPlanReq.getPlanDate(),
                 ProductionShift.valueOf(productionPlanReq.getProductionShift()));
+
+        ProductionPlan planCodeCheck = productionPlanRepository.findByIsDeletedIsFalseAndPlanCode(planCode).orElse(null);
+        if (planCodeCheck != null) throw new ResourceExistException("Production Plan already exists");
 
         ProductionPlan plan = ProductionPlan.builder()
                 .planCode(planCode)

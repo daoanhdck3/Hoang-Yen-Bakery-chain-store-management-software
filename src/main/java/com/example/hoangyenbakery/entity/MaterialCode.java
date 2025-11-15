@@ -49,4 +49,10 @@ public class MaterialCode {
 
     @Column(name = "uom")
     private String uom;
+
+    @Column(name = "price")
+    private BigDecimal price;
+
+    @Column(name = "supplier_id_default")
+    private Long supplierIdDefault;
 }

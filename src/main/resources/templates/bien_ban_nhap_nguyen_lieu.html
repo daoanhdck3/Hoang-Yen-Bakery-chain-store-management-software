@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <style>
+        body {
+            font-family: 'DejaVu Sans', sans-serif;
+            font-size: 13px;
+            line-height: 1.5;
+            margin: 40px;
+        }
+        h2 {
+            text-align: center;
+            text-transform: uppercase;
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+        .section-title {
+            font-weight: bold;
+            text-decoration: underline;
+            margin-top: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 8px;
+        }
+        th, td {
+            border: 1px solid #000;
+            padding: 6px;
+            text-align: center;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        .no-border td {
+            border: none;
+            padding: 3px 0;
+        }
+        .text-left {
+            text-align: left;
+        }
+        .sign-section td {
+            border: none;
+            padding: 5px;
+        }
+        .signature-title {
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<h2>PHIẾU ĐẶT HÀNG (PURCHASE ORDER)</h2>
+
+<!-- ================== PURCHASE ORDER HEADER ================== -->
+<table class="no-border">
+    <tr>
+        <td class="text-left">Mã PO: <b><span th:text="${purchaseOrder.code}"></span></b></td>
+        <td class="text-left">Ngày tạo: <span th:text="${purchaseOrder.createdAt}"></span></td>
+    </tr>
+    <tr>
+        <td class="text-left">Nhà cung cấp: <span th:text="${purchaseOrder.supplierName}"></span></td>
+        <td class="text-left">Số điện thoại: <span th:text="${purchaseOrder.supplierPhone}"></span></td>
+    </tr>
+    <tr>
+        <td class="text-left" colspan="2">Địa chỉ NCC: <span th:text="${purchaseOrder.supplierAddress}"></span></td>
+    </tr>
+    <tr>
+        <td class="text-left">Người tạo: <span th:text="${purchaseOrder.createdBy}"></span></td>
+        <td class="text-left">Trạng thái: <span th:text="${purchaseOrder.status}"></span></td>
+    </tr>
+</table>
+
+
+<!-- ================== PURCHASE ORDER ITEM TABLE ================== -->
+<div class="section-title">1. Danh sách mặt hàng đặt mua</div>
+
+<table>
+    <thead>
+    <tr>
+        <th>STT</th>
+        <th>Mã hàng</th>
+        <th>Tên hàng</th>
+        <th>ĐVT</th>
+        <th>Số lượng đặt</th>
+        <th>Số lượng nhập</th>
+        <th>Số lượng thực tế</th>
+        <th>Đơn giá</th>
+        <th>Thành tiền</th>
+        <th>Ghi chú</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    <tr th:each="item, iStat : ${purchaseItems}">
+        <td th:text="${iStat.index + 1}"></td>
+        <td th:text="${item.itemCode}"></td>
+        <td class="text-left" th:text="${item.itemName}"></td>
+        <td th:text="${item.unit}"></td>
+        <td th:text="${item.quantity}"></td>
+
+        <!-- NEW COLUMNS -->
+        <td th:text="${item.qtyReceived}">0</td>
+        <td th:text="${item.qtyActual}">0</td>
+
+        <td th:text="${item.price}"></td>
+        <td th:text="${item.quantity * item.price}"></td>
+        <td class="text-left" th:text="${item.note}"></td>
+    </tr>
+    </tbody>
+</table>
+
+<!-- ================== TOTAL SUMMARY ================== -->
+<div style="margin-top: 10px;">
+    <p><b>Tổng mặt hàng:</b> <span th:text="${purchaseItems.size()}"></span></p>
+    <p><b>Tổng tiền dự kiến:</b>
+        <span th:text="${#numbers.formatDecimal(totalAmount, 0, 'COMMA', 0, 'POINT')}"></span> VNĐ
+    </p>
+</div>
+
+
+<!-- ================== SIGNATURE SECTION ================== -->
+<div class="section-title">2. Chữ ký xác nhận</div>
+
+<table class="sign-section">
+    <tr class="signature-title">
+        <td>Người lập PO</td>
+        <td>Kho kiểm hàng</td>
+        <td>Nhà cung cấp</td>
+    </tr>
+    <tr>
+        <td>(Ký, ghi rõ họ tên)</td>
+        <td>(Ký, ghi rõ họ tên)</td>
+        <td>(Ký, ghi rõ họ tên)</td>
+    </tr>
+    <tr>
+        <td th:text="${purchaseOrder.createdBy}"></td>
+        <td th:text="${warehouseChecker}"></td>
+        <td th:text="${purchaseOrder.supplierName}"></td>
+    </tr>
+</table>
+
+</body>
+</html>
