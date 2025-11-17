@@ -1,6 +1,7 @@
 package com.example.hoangyenbakery.controller;
 
 import com.example.hoangyenbakery.entity.PurchaseOrder;
+import com.example.hoangyenbakery.entity.dto.request.ImportPurchaseOrderReq;
 import com.example.hoangyenbakery.entity.dto.response.ApiResponse;
 import com.example.hoangyenbakery.entity.dto.response.PdfFileDto;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
@@ -80,6 +81,15 @@ public class PurchaseOrderController {
                 .ok()
                 .headers(headers)
                 .body(result.getData().getData());
+    }
+
+    @PostMapping("/import")
+    public ResponseEntity<ApiResponse<PurchaseOrder>> importPurchase(@RequestBody ImportPurchaseOrderReq importPurchaseOrderReq) {
+        ServiceResult<PurchaseOrder> result = purchaseOrderService.addPurchaseOrder(importPurchaseOrderReq);
+
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(ApiResponse.success(result.getData(), result.getMessage()));
     }
 }
 

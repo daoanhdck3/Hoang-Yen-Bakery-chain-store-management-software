@@ -37,4 +37,6 @@ public interface PurchaseOrderRepository extends JpaRepository<PurchaseOrder, Lo
     Page<PurchaseOrder> findAllByIsDeletedIsFalse(Pageable pageable);
 
     Optional<PurchaseOrder> findByPoId(Long poId);
+
+    Optional<PurchaseOrder> findByPoNumber(String poNumber);
 }
