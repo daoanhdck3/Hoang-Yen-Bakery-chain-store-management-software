@@ -140,7 +140,7 @@ public class ProductionPlanServiceImpl implements ProductionPlanService {
                 .importWarehouse("HQ")
                 .exportReason("Xuất để sản xuất")
                 .entityId(planId)
-                .entityName("com.example.hoangyenbakery.entity.ProductionPlan")
+                .entityName("com.example.hoangyenbakery.repository.ProductionPlanRepository")
                 .entityCode(plan.getPlanCode())
                 .planId(planId)
                 .build();
