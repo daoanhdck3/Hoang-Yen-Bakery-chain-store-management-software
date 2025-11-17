@@ -74,26 +74,19 @@ public class ProductionPlanHandler implements ApprovalActionHandler {
                 .collect(Collectors.toMap(MaterialCode::getMaterialCode,
                                           Function.identity()));
 
-        PurchaseOrder purchaseOrder = PurchaseOrder.builder()
-                .poNumber(generalService.generatePOCode())
-                .orderDate(LocalDate.now())
-                .status(PurchaseOrderStatus.CREATED.toString())
-                .totalAmount(BigDecimal.ZERO)
-                .createdBy(generalService.getCurrentUser().getUsername())
-                .createdDate(LocalDateTime.now())
-                .isDeleted(false)
-                .build();
-        BigDecimal totalAmount = BigDecimal.ZERO;
         List<PurchaseOrderItem> purchaseOrderItemList = new ArrayList<>();
-        //tồn kho - yêu cầu > min => đặt hàng
+
         for (MaterialForProductionDto item : materialForProductionList) {
             if (materialExistsMap.get(item.getMaterialCode())
                     .subtract(item.getTotalMaterialRequest())
-                    .compareTo(materialCodeMap.get(item.getMaterialCode()).getMinValue()) > 0) {
+                    .compareTo(materialCodeMap.get(item.getMaterialCode()).getMinValue()) < 0) {
+
                 PurchaseOrderItem pi = PurchaseOrderItem.builder()
-                        .poId(purchaseOrder.getPoId())
                         .materialCode(item.getMaterialCode())
-                        .quantityOrdered(item.getTotalMaterialRequest())
+                        .quantityOrdered(materialCodeMap.get(item.getMaterialCode()).getBatchRecive())
+                        .unitPrice(materialCodeMap.get(item.getMaterialCode()).getPrice())
+                        .subTotal(materialCodeMap.get(item.getMaterialCode()).getBatchRecive()
+                                .multiply(materialCodeMap.get(item.getMaterialCode()).getPrice()))
                         .uom(item.getUnit())
                         .materialName(item.getMaterialName())
                         .createdDate(LocalDateTime.now())
@@ -101,18 +94,41 @@ public class ProductionPlanHandler implements ApprovalActionHandler {
                         .isDeleted(false)
                         .build();
 
-                //số lượng order nhân với giá trị nguyên liệu
-                totalAmount = totalAmount.add(pi.getQuantityOrdered()
-                        .multiply(materialCodeMap.get(item.getMaterialCode()).getPrice()));
-
                 purchaseOrderItemList.add(pi);
             }
         }
 
-        if (purchaseOrderItemList.size() > 0) {
+        if (!purchaseOrderItemList.isEmpty()) {
+            PurchaseOrder purchaseOrder = PurchaseOrder.builder()
+                    .poNumber(generalService.generatePOCode())
+                    .orderDate(LocalDate.now())
+                    .status(PurchaseOrderStatus.CREATED.toString())
+                    .totalAmount(BigDecimal.ZERO)
+                    .createdBy(generalService.getCurrentUser().getUsername())
+                    .createdDate(LocalDateTime.now())
+                    .isDeleted(false)
+                    .build();
+
+            // Lưu order → poId được tạo
             purchaseOrderRepository.save(purchaseOrder);
+
+            BigDecimal totalAmount = BigDecimal.ZERO;
+
+            for (PurchaseOrderItem item : purchaseOrderItemList) {
+                // Set poId tại đây
+                item.setPoId(purchaseOrder.getPoId());
+
+                totalAmount = totalAmount.add(item.getSubTotal());
+            }
+
+            // Cập nhật totalAmount
+            purchaseOrder.setTotalAmount(totalAmount);
+            purchaseOrderRepository.save(purchaseOrder);
+
             purchaseOrderItemRepository.saveAll(purchaseOrderItemList);
         }
+
+        //TODO: thêm gửi mail đến WHMANAGER Thông báo cần nhập nguyên liệu
     }
 
     @Override

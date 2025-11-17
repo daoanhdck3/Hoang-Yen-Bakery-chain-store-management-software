@@ -2,15 +2,14 @@ package com.example.hoangyenbakery.controller;
 
 import com.example.hoangyenbakery.entity.Applications;
 import com.example.hoangyenbakery.entity.User;
+import com.example.hoangyenbakery.entity.dto.response.PdfFileDto;
 import com.example.hoangyenbakery.matrix.ApproveMatrixService;
 import com.example.hoangyenbakery.service.UserService;
 import com.example.hoangyenbakery.utils.PdfService;
 import com.example.hoangyenbakery.utils.jwt.JwtService;
 import lombok.AllArgsConstructor;
 import org.springframework.http.*;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestHeader;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
 import java.util.HashMap;
@@ -58,5 +57,19 @@ public class TestToken {
         headers.setContentDisposition(ContentDisposition.inline().filename("bien-ban.pdf").build());
 
         return new ResponseEntity<>(pdfBytes, headers, HttpStatus.OK);
+    }
+
+    @PostMapping("/printf/{poId}")
+    public ResponseEntity<byte[]> printf(@PathVariable Long poId){
+        String fileName = "bien-ban-nhap-nguyen-lieu.pdf";
+        byte[] data = pdfService.generatePurchaseOrderPdf(poId,"manh","approve");
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_PDF);
+        headers.setContentDisposition(ContentDisposition.inline().filename("bien-ban-nhap-nguyen-lieu.pdf").build());
+
+        PdfFileDto result = new PdfFileDto(data,fileName);
+
+        return new ResponseEntity<>(data,headers,HttpStatus.OK);
     }
 }

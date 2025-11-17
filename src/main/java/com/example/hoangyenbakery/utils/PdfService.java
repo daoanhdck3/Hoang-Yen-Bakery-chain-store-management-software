@@ -2,12 +2,10 @@ package com.example.hoangyenbakery.utils;
 
 import com.example.hoangyenbakery.entity.*;
 import com.example.hoangyenbakery.entity.dto.response.MaterialForProductionDto;
+import com.example.hoangyenbakery.exception.InternalServerError;
 import com.example.hoangyenbakery.exception.NotFound;
 import com.example.hoangyenbakery.matrix.GeneralMatrixService;
-import com.example.hoangyenbakery.repository.ApplicationsRepository;
-import com.example.hoangyenbakery.repository.MaterialForProductionRepository;
-import com.example.hoangyenbakery.repository.ProductionPlanDetailRepository;
-import com.example.hoangyenbakery.repository.ProductionPlanRepository;
+import com.example.hoangyenbakery.repository.*;
 import lombok.AllArgsConstructor;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
@@ -31,6 +29,8 @@ public class PdfService {
     private final ProductionPlanDetailRepository productionPlanDetailRepository;
     private final GeneralService generalService;
     private final GeneralMatrixService generalMatrixService;
+    private final PurchaseOrderRepository purchaseOrderRepository;
+    public final PurchaseOrderItemRepository purchaseItemRepository;
 
     public byte[] generateBienBan(Map<String, Object> data) {
         Context context = new Context();
@@ -168,7 +168,7 @@ public class PdfService {
                 try {
                     return fontFile.getInputStream();
                 } catch (IOException e) {
-                    throw new RuntimeException(e);
+                    throw new InternalServerError("Lỗi In");
                 }
             }, "DejaVu Sans");
 
@@ -178,8 +178,73 @@ public class PdfService {
 
             return outputStream.toByteArray();
         } catch (Exception e) {
-            throw new RuntimeException("Error generating Production Plan PDF", e);
+            throw new InternalServerError("Lỗi template");
         }
+    }
+
+    public byte[] generatePurchaseOrderPdf(Long purchaseOrderId, String requester, String approver) {
+        // Lấy purchase order (thay bằng repo/thực thể của bạn)
+        PurchaseOrder po = purchaseOrderRepository.findById(purchaseOrderId)
+                .orElseThrow(() -> new NotFound("PurchaseOrder not found: " + purchaseOrderId));
+
+        // Lấy danh sách items
+        List<PurchaseOrderItem> items = purchaseItemRepository.findAllByPoId(po.getPoId());
+
+        // Tính tổng tiền, tổng số lượng, tổng nhập, tổng thực tế
+        double totalAmount = items.stream()
+                .mapToDouble(i -> safeDouble(i.getUnitPrice()))
+                .sum();
+
+        double totalQtyOrdered = items.stream()
+                .mapToDouble(i -> safeDouble(i.getQuantityOrdered()))
+                .sum();
+
+        // Chuẩn bị data cho Thymeleaf
+        Map<String, Object> data = new HashMap<>();
+        data.put("purchaseOrder", po);
+        data.put("purchaseItems", items);
+        data.put("totalAmount", totalAmount);
+        data.put("totalQtyOrdered", totalQtyOrdered);
+        data.put("totalQtyReceived", "         ");
+        data.put("totalQtyActual", "         ");
+
+        // Một vài thông tin hiển thị (bổ sung)
+        data.put("warehouseChecker", generalService.getWHManager().getDisplayName() != null ? generalService.getWHManager().getDisplayName() : "");
+        data.put("requester", requester);
+        data.put("approver", approver);
+
+        // Render bằng Thymeleaf
+        Context context = new Context();
+        context.setVariables(data);
+        String html = templateEngine.process("bien_ban_nhap_nguyen_lieu", context); // tên file template: purchase_order.html (thư mục templates)
+
+        try (ByteArrayOutputStream outputStream = new ByteArrayOutputStream()) {
+            PdfRendererBuilder builder = new PdfRendererBuilder();
+            builder.useFastMode();
+
+            // Dùng font hỗ trợ tiếng Việt
+            var fontFile = new ClassPathResource("/fonts/DejaVuSans.ttf");
+            builder.useFont(() -> {
+                try {
+                    return fontFile.getInputStream();
+                } catch (IOException e) {
+                    throw new InternalServerError("Lỗi In");
+                }
+            }, "DejaVu Sans");
+
+            builder.withHtmlContent(html, null);
+            builder.toStream(outputStream);
+            builder.run();
+
+            return outputStream.toByteArray();
+        } catch (Exception e) {
+            throw new InternalServerError("Lỗi template");
+        }
+    }
+
+    // Helper nhỏ để tránh NPE
+    private double safeDouble(Number n) {
+        return n == null ? 0d : n.doubleValue();
     }
 
 }

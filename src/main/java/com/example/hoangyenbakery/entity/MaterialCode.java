@@ -55,4 +55,7 @@ public class MaterialCode {
 
     @Column(name = "supplier_id_default")
     private Long supplierIdDefault;
+
+    @Column(name = "batch_recive")
+    private BigDecimal batchRecive;
 }
