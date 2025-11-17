@@ -17,7 +17,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -69,13 +68,13 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public ServiceResult<Product> addProduct(ProductRequest request, MultipartFile imageFile) throws IOException {
+    public ServiceResult<Product> addProduct(ProductRequest request) throws IOException {
 
         if (request == null) {
             return new ServiceResult<>(false, "Product request cannot be null", null, null);
         }
 
-        if (imageFile == null || imageFile.isEmpty()) {
+        if (request.getImageFile() == null || request.getImageFile().isEmpty()) {
             return new ServiceResult<>(false, "Image file cannot be empty", null, null);
         }
 
@@ -91,9 +90,6 @@ public class ProductServiceImpl implements ProductService {
         if (request.getCategoryId() == null) {
             return new ServiceResult<>(false, "Category ID is required", null, null);
         }
-        if (request.getBranchId() == null) {
-            return new ServiceResult<>(false, "Branch ID is required", null, null);
-        }
 
         Optional<Product> existingProduct = productRepository.findByProductCode(request.getProductCode());
         if (existingProduct.isPresent()) {
@@ -103,14 +99,10 @@ public class ProductServiceImpl implements ProductService {
         if (existingProductCategory.isEmpty()) {
             return new ServiceResult<>(false, "Product category not exists", null, null);
         }
-        Optional<Branch> existingBranch = branchRepository.findByBranchIdAndIsDeletedFalse(request.getBranchId());
-        if (existingBranch.isEmpty()) {
-            return new ServiceResult<>(false, "Branch not exists", null, null);
-        }
 
         String imageUrl;
         try {
-            imageUrl = cloudinaryService.getImageUrlAfterUpload(imageFile);
+            imageUrl = cloudinaryService.getImageUrlAfterUpload(request.getImageFile());
         } catch (Exception e) {
             return new ServiceResult<>(false, "Failed to upload image: " + e.getMessage(), null, null);
         }
@@ -134,7 +126,6 @@ public class ProductServiceImpl implements ProductService {
         product.setEndDate(request.getEndDate());
         product.setIsCurrent(request.getIsCurrent());
         product.setCategoryId(request.getCategoryId());
-        product.setBranchId(request.getBranchId());
 
         productRepository.save(product);
 
@@ -142,11 +133,11 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public ServiceResult<Product> updateProduct(Long id, ProductRequest request, MultipartFile imageFile) throws IOException{
+    public ServiceResult<Product> updateProduct(Long id, ProductRequest request) throws IOException{
         if (request == null) {
             return new ServiceResult<>(false, "Product request cannot be null", null, null);
         }
-        if (imageFile == null || imageFile.isEmpty()) {
+        if (request.getImageFile() == null || request.getImageFile().isEmpty()) {
             return new ServiceResult<>(false, "Image file cannot be empty", null, null);
         }
         if(id == null) {
@@ -164,9 +155,6 @@ public class ProductServiceImpl implements ProductService {
         if (request.getCategoryId() == null) {
             return new ServiceResult<>(false, "Category ID is required", null, null);
         }
-        if (request.getBranchId() == null) {
-            return new ServiceResult<>(false, "Branch ID is required", null, null);
-        }
 
         Product product = productRepository.findByProductId(id).orElse(null);
         if (product == null) {
@@ -180,13 +168,9 @@ public class ProductServiceImpl implements ProductService {
         if (existingProductCategory.isEmpty()) {
             return new ServiceResult<>(false, "Product category not exists", null, null);
         }
-        Optional<Branch> existingBranch = branchRepository.findByBranchIdAndIsDeletedFalse(request.getBranchId());
-        if (existingBranch.isEmpty()) {
-            return new ServiceResult<>(false, "Branch not exists", null, null);
-        }
         String imageUrl;
         try {
-            imageUrl = cloudinaryService.getImageUrlAfterUpload(imageFile);
+            imageUrl = cloudinaryService.getImageUrlAfterUpload(request.getImageFile());
         } catch (Exception e) {
             return new ServiceResult<>(false, "Failed to upload image: " + e.getMessage(), null, null);
         }
@@ -209,7 +193,6 @@ public class ProductServiceImpl implements ProductService {
         product.setEndDate(request.getEndDate());
         product.setIsCurrent(request.getIsCurrent());
         product.setCategoryId(request.getCategoryId());
-        product.setBranchId(request.getBranchId());
 
         productRepository.save(product);
 
