@@ -59,4 +59,7 @@ public class ProductionPlanDetail {
 
     @Column(name = "is_deleted")
     private Boolean isDeleted;
+
+    @Column(name = "branch_id")
+    private Long branchId;
 }

@@ -40,6 +40,9 @@ public class User {
     @Column(name = "display_name", length = 100)
     private String displayName;
 
+    @Column(name = "branch_id")
+    private Long branchId;
+
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
             name = "user_roles",
@@ -52,7 +55,7 @@ public class User {
     }
 
     public User(Long id, String username, String email, String passwordHash, UserStatus status,
-                LocalDateTime createdAt, LocalDateTime updatedAt, Set<Roles> roles) {
+                LocalDateTime createdAt, LocalDateTime updatedAt,Long branchId, Set<Roles> roles) {
         this.id = id;
         this.username = username;
         this.email = email;
@@ -60,6 +63,7 @@ public class User {
         this.status = status;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
+        this.branchId = branchId;
         this.roles = roles;
     }
 
@@ -133,5 +137,11 @@ public class User {
     }
     public void setDisplayName(String displayName) {
         this.displayName = displayName;
+    }
+    public Long getBranchId() {
+        return branchId;
+    }
+    public void setBranchId(Long branchId) {
+        this.branchId = branchId;
     }
 }

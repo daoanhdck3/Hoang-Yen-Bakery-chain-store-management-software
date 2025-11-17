@@ -85,6 +85,7 @@ public class ProductionPlanDetailImpl implements ProductionPlanDetailService {
                     .productCode(productCode.getData().getProductCode())
                     .productName(productCode.getData().getProductName())
                     .planId(plan.getPlanId())
+                    .branchId(planDetailReq.getFromBranchId())
                     .build();
 
             listSave.add(productionPlanDetail);

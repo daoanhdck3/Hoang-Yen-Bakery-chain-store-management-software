@@ -55,4 +55,7 @@ public class PreOrderDetail {
 
     @Column(name = "product_code")
     private String productCode;
+
+    @Column(name = "branch_id")
+    private Long branchId;
 }

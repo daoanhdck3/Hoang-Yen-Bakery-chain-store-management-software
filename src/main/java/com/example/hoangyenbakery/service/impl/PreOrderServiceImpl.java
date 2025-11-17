@@ -81,13 +81,12 @@ public class PreOrderServiceImpl implements PreOrderService {
     @Override
     public ServiceResult<PreOrder> createNewPreOrder(PreOrderReq preOrderReq) {
         ServiceResult<Customer> customer = customerService.getCustomerByPhone(preOrderReq.getShipPhone());
-        Branch branch = branchRepository.findByBranchId(preOrderReq.getBranchId())
-                .orElseThrow(() -> new NotFound("Branch Not Found"));
+
         //tạo đơn pre-order
         PreOrder preOrder = PreOrder.builder()
                 .preorderNumber(generalService.generateNextPreOrderNumber())
                 .customerId(customer.getData() != null ? customer.getData().getCustomerId() :  null)
-                .branchId(preOrderReq.getBranchId())
+                .branchId(generalService.getCurrentUser().getBranchId())
                 .deliveryDate(preOrderReq.getShipDate())
                 .deliveryTime(preOrderReq.getShipTime())
                 .note(preOrderReq.getNote())
@@ -124,6 +123,7 @@ public class PreOrderServiceImpl implements PreOrderService {
                     .isDeleted(false)
                     .status(PreOrderDetailStatus.APPROVED.toString())
                     .productCode(i.getProductCode())
+                    .branchId(preOrder.getBranchId())
                     .build();
 
             preOrderDetails.add(preOrderDetail);

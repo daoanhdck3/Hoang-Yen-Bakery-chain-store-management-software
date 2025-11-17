@@ -11,7 +11,7 @@ import java.util.List;
 @Builder
 public class PreOrderReq {
     private List<ListProductPreOrderReq> listProductPreOrderReq;
-    private Long branchId;
+//    private Long branchId;
     private String shipAddress;
     private String shipPhone;
     private LocalDate shipDate;

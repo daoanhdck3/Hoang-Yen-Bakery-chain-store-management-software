@@ -15,6 +15,7 @@ import java.time.LocalDateTime;
 public interface PreOrderDetailRepository extends JpaRepository<PreOrderDetail, Long> {
     @Query("""
         SELECT new com.example.hoangyenbakery.entity.dto.request.productionplan.PlanDetailReq(
+            c.branchId,
             c.productCode,
             c.quantity,
             c.note
