@@ -136,7 +136,7 @@ public class MessengerWebhookController {
 
 
         PreOrderReq preOrderReq = PreOrderReq.builder()
-                .branchId(1L)
+                //.branchId(1L)
                 .shipAddress(order.getShipAddress())
                 .shipTime(order.getShipTime())
                 .shipDate(order.getShipDate())
