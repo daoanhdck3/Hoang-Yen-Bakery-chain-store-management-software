@@ -33,10 +33,9 @@ public class ProductController {
 
     @PostMapping()
     public ResponseEntity<ApiResponse<?>> addProduct(
-            @RequestPart("product") ProductRequest productRequest,
-            @RequestParam("file") MultipartFile imageFile) throws IOException {
+            @RequestPart("product") ProductRequest productRequest) throws IOException {
 
-        ServiceResult<Product> result = productService.addProduct(productRequest, imageFile);
+        ServiceResult<Product> result = productService.addProduct(productRequest);
 
         if (result.isSuccess()) {
             return ResponseEntity

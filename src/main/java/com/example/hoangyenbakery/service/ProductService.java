@@ -16,7 +16,7 @@ public interface ProductService {
     ServiceResult<Product> getProductByName(String name);
     ServiceResult<Page<ProductResponse>> getProductByBrand(int page, int size);
     ServiceResult<Product> getProductByCategoryId(Long categoryId);
-    ServiceResult<Product> addProduct(ProductRequest request, MultipartFile imageFile) throws IOException;
+    ServiceResult<Product> addProduct(ProductRequest request) throws IOException;
     ServiceResult<Product> updateProduct(Long id, ProductRequest request, MultipartFile imageFile) throws IOException;
     ServiceResult<Void> deleteProduct(Long id);
 }
