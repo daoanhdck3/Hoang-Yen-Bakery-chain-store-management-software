@@ -6,7 +6,6 @@ import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import com.example.hoangyenbakery.entity.dto.response.product.ProductResponse;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 
@@ -17,6 +16,6 @@ public interface ProductService {
     ServiceResult<Page<ProductResponse>> getProductByBrand(int page, int size);
     ServiceResult<Product> getProductByCategoryId(Long categoryId);
     ServiceResult<Product> addProduct(ProductRequest request) throws IOException;
-    ServiceResult<Product> updateProduct(Long id, ProductRequest request, MultipartFile imageFile) throws IOException;
+    ServiceResult<Product> updateProduct(Long id, ProductRequest request) throws IOException;
     ServiceResult<Void> deleteProduct(Long id);
 }

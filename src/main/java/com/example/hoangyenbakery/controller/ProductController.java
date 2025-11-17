@@ -5,7 +5,6 @@ import com.example.hoangyenbakery.entity.dto.request.product.ProductRequest;
 import com.example.hoangyenbakery.entity.dto.response.ApiResponse;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import com.example.hoangyenbakery.service.CloudinaryService;
-import com.example.hoangyenbakery.service.ProductCategoryService;
 import com.example.hoangyenbakery.service.ProductService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -49,10 +48,9 @@ public class ProductController {
     @PutMapping("/{id}")
     public ResponseEntity<ApiResponse<?>> updateProduct(
             @PathVariable Long id,
-            @RequestPart("product") ProductRequest productRequest,
-            @RequestParam("file") MultipartFile imageFile) throws IOException {
+            @RequestPart("product") ProductRequest productRequest) throws IOException {
 
-        ServiceResult<Product> result = productService.updateProduct(id, productRequest, imageFile);
+        ServiceResult<Product> result = productService.updateProduct(id, productRequest);
         if (result.isSuccess()) {
             return ResponseEntity
                     .status(HttpStatus.OK)

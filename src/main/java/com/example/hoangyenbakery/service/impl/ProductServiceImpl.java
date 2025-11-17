@@ -17,7 +17,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -134,11 +133,11 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public ServiceResult<Product> updateProduct(Long id, ProductRequest request, MultipartFile imageFile) throws IOException{
+    public ServiceResult<Product> updateProduct(Long id, ProductRequest request) throws IOException{
         if (request == null) {
             return new ServiceResult<>(false, "Product request cannot be null", null, null);
         }
-        if (imageFile == null || imageFile.isEmpty()) {
+        if (request.getImageFile() == null || request.getImageFile().isEmpty()) {
             return new ServiceResult<>(false, "Image file cannot be empty", null, null);
         }
         if(id == null) {
@@ -171,7 +170,7 @@ public class ProductServiceImpl implements ProductService {
         }
         String imageUrl;
         try {
-            imageUrl = cloudinaryService.getImageUrlAfterUpload(imageFile);
+            imageUrl = cloudinaryService.getImageUrlAfterUpload(request.getImageFile());
         } catch (Exception e) {
             return new ServiceResult<>(false, "Failed to upload image: " + e.getMessage(), null, null);
         }
