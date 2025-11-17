@@ -136,4 +136,7 @@ public class GeneralService {
     public User getUserFromId(Long userId){
         return userRepository.findById(userId).orElseThrow(() -> new NotFound("User not found"));
     }
+    public User getWHManager(){
+        return userRepository.findById(12L).orElseThrow(() -> new NotFound("User not found"));
+    }
 }

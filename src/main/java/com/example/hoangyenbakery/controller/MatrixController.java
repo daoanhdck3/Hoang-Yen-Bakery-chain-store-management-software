@@ -2,15 +2,13 @@ package com.example.hoangyenbakery.controller;
 
 import com.example.hoangyenbakery.entity.Applications;
 import com.example.hoangyenbakery.entity.ApprovalRequestDetail;
-import com.example.hoangyenbakery.entity.dto.response.ApiResponse;
-import com.example.hoangyenbakery.entity.dto.response.ApprovalMatrixRes;
 import com.example.hoangyenbakery.entity.dto.response.ApprovalMatrixDetailRes;
+import com.example.hoangyenbakery.entity.dto.response.ApprovalMatrixRes;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import com.example.hoangyenbakery.matrix.ApproveMatrixService;
 import com.example.hoangyenbakery.matrix.GeneralMatrixService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -31,7 +29,6 @@ public class MatrixController {
 
     @PatchMapping("/approve/{requestId}")
     public ResponseEntity<String> approveRequest(
-            @RequestHeader("Authorization") String authHeader,
             @PathVariable Long requestId,
             @RequestParam(required = false) String comment) {
 
@@ -41,7 +38,6 @@ public class MatrixController {
 
     @PatchMapping("/reject/{requestId}")
     public ResponseEntity<String> rejectRequest(
-            @RequestHeader("Authorization") String authHeader,
             @PathVariable Long requestId,
             @RequestParam(required = false) String comment) {
 

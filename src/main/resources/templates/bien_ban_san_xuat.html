@@ -55,10 +55,24 @@
         .note {
             margin-top: 10px;
         }
+        .watermark {
+            position: fixed;
+            top: 25%;
+            left: 10%;
+            width: 80%;
+            height: 60%;
+            background-image: url('classpath:/static/images/logo.png');
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: contain;
+            opacity: 0.03; /* độ mờ */
+            z-index: -1;   /* đưa xuống dưới nội dung */
+        }
+
     </style>
 </head>
 <body>
-
+<div class="watermark"></div>
 <h2>BIÊN BẢN KẾ HOẠCH SẢN XUẤT</h2>
 
 <table class="no-border">

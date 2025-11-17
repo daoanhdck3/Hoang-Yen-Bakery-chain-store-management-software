@@ -35,6 +35,9 @@ public class PurchaseOrderItem {
     @Column(name = "unit_price", precision = 18, scale = 2, nullable = false)
     private BigDecimal unitPrice;
 
+    @Column(name = "sub_total", precision = 18, scale = 2)
+    private BigDecimal subTotal;
+
     @Column(name = "line_amount", precision = 18, scale = 2)
     private BigDecimal lineAmount;
 
