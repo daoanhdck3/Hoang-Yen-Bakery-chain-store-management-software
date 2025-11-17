@@ -182,7 +182,7 @@ public class PdfService {
         }
     }
 
-    public byte[] generatePurchaseOrderPdf(Long purchaseOrderId, String requester, String approver) {
+    public byte[] generatePurchaseOrderPdf(Long purchaseOrderId, String requester) {
         // Lấy purchase order (thay bằng repo/thực thể của bạn)
         PurchaseOrder po = purchaseOrderRepository.findById(purchaseOrderId)
                 .orElseThrow(() -> new NotFound("PurchaseOrder not found: " + purchaseOrderId));
@@ -211,7 +211,6 @@ public class PdfService {
         // Một vài thông tin hiển thị (bổ sung)
         data.put("warehouseChecker", generalService.getWHManager().getDisplayName() != null ? generalService.getWHManager().getDisplayName() : "");
         data.put("requester", requester);
-        data.put("approver", approver);
 
         // Render bằng Thymeleaf
         Context context = new Context();

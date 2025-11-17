@@ -62,7 +62,7 @@ public class TestToken {
     @PostMapping("/printf/{poId}")
     public ResponseEntity<byte[]> printf(@PathVariable Long poId){
         String fileName = "bien-ban-nhap-nguyen-lieu.pdf";
-        byte[] data = pdfService.generatePurchaseOrderPdf(poId,"manh","approve");
+        byte[] data = pdfService.generatePurchaseOrderPdf(poId,"manh");
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_PDF);
