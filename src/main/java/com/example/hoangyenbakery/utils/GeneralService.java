@@ -119,6 +119,13 @@ public class GeneralService {
 
         return "AP" + String.format("%06d", nextVal);
     }
+    public String generatePOCode(){
+        Long nextVal = ((Number) entityManager
+                .createNativeQuery("SELECT nextval('seq_po_code')")
+                .getSingleResult()).longValue();
+
+        return "PO" + String.format("%06d", nextVal);
+    }
 
     public Applications getApplication(Long id){
         return applicationsRepository.findById(id).orElseThrow(() -> new NotFound("Application Not Found"));

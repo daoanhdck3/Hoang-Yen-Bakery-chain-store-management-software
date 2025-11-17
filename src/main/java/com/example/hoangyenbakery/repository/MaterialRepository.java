@@ -10,6 +10,7 @@ import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -61,4 +62,17 @@ public interface MaterialRepository extends JpaRepository<Material, Long> {
 
     @Query("SELECT m FROM Material m WHERE m.isDeleted = false AND m.createdAt BETWEEN :start AND :end")
     List<Material> findByCreatedAtBetween(@Param("start") LocalDateTime start, @Param("end") LocalDateTime end);
+
+    @Query("""
+            SELECT new com.example.hoangyenbakery.entity.dto.jpa.MaterialCountDto(
+                m.materialCode,
+                m.materialName,
+                m.unitOfMeasure,
+                SUM(m.quantity) 
+            )
+            FROM Material m
+            WHERE m.isDeleted = false AND m.status = 'AVAILABLE' AND m.materialCode in :materialCodes
+            GROUP BY m.materialCode, m.materialName, m.unitOfMeasure
+            """)
+    List<MaterialCountDto> findAllActiveByMaterialCodeIn(@Param("materialCodes") Collection<String> materialCodes);
 }

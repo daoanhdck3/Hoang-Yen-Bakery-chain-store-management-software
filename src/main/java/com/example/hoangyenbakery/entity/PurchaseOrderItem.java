@@ -55,4 +55,10 @@ public class PurchaseOrderItem {
 
     @Column(name = "is_deleted")
     private Boolean isDeleted = false;
+
+    @Column(name = "material_code")
+    private String materialCode;
+
+    @Column(name = "material_name")
+    private String materialName;
 }

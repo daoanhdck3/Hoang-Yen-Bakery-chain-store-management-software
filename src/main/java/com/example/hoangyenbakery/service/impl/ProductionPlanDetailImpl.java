@@ -115,6 +115,8 @@ public class ProductionPlanDetailImpl implements ProductionPlanDetailService {
                             .materialCode(entry.getKey())
                             .materialName(material.getMaterialName())
                             .unit(material.getUom())
+                            .unitPrice(material.getPrice())
+                            .totalPrice(material.getPrice().multiply(entry.getValue()))
                             .requestedQuantity(entry.getValue())
                             .consumableMaterial(entry.getValue())
                             .build();

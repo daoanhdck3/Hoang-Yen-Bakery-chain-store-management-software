@@ -1,15 +1,26 @@
 package com.example.hoangyenbakery.matrix.production;
 
-import com.example.hoangyenbakery.entity.Applications;
-import com.example.hoangyenbakery.entity.ApprovalRequest;
-import com.example.hoangyenbakery.entity.ProductionPlan;
+import com.example.hoangyenbakery.entity.*;
+import com.example.hoangyenbakery.entity.dto.jpa.MaterialCountDto;
+import com.example.hoangyenbakery.entity.dto.response.MaterialForProductionDto;
 import com.example.hoangyenbakery.entity.enums.PlanStatus;
+import com.example.hoangyenbakery.entity.enums.PurchaseOrderStatus;
 import com.example.hoangyenbakery.exception.NotFound;
 import com.example.hoangyenbakery.matrix.ApprovalActionHandler;
 import com.example.hoangyenbakery.matrix.GeneralMatrixService;
-import com.example.hoangyenbakery.repository.ProductionPlanRepository;
+import com.example.hoangyenbakery.repository.*;
+import com.example.hoangyenbakery.utils.GeneralService;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Component;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Component("PRODUCTION_PLAN_HANDLER")
 @AllArgsConstructor
@@ -17,7 +28,16 @@ public class ProductionPlanHandler implements ApprovalActionHandler {
 
     private final GeneralMatrixService  generalMatrixService;
     private final ProductionPlanRepository productionPlanRepository;
+    private final MaterialForProductionRepository materialForProductionRepository;
+    private final MaterialRepository materialRepository;
+    private final MaterialCodeRepository materialCodeRepository;
+    private final GeneralService generalService;
+    private final PurchaseOrderRepository purchaseOrderRepository;
+    private final PurchaseOrderItemRepository purchaseOrderItemRepository;
 
+    /**
+     * khi duyệt thì check tồn kho và tạo luôn yêu cầu mua đơn hàng
+     * */
     @Override
     public void onApproved(Long recordId) {
         Applications applications = generalMatrixService.getApplication(recordId);
@@ -28,6 +48,71 @@ public class ProductionPlanHandler implements ApprovalActionHandler {
         plan.setStatus(PlanStatus.APPROVE.toString());
 
         productionPlanRepository.save(plan);
+
+        //danh sách nguyên liệu cho sản xuất
+        List<MaterialForProductionDto> materialForProductionList = materialForProductionRepository
+                .findListMaterialForProduction(plan.getPlanId());
+
+        //danh sách mã nguyên lệu sản xuất
+        List<String> materialCodes = materialForProductionList.stream()
+                .map(MaterialForProductionDto::getMaterialCode)
+                .toList();
+
+        //tính toán só lượng hàng còn lại trong kho
+        List<MaterialCountDto> materialExists = materialRepository.findAllActiveByMaterialCodeIn(materialCodes);
+
+        //map số materialCode = số lượng tồn kho
+        Map<String, BigDecimal> materialExistsMap = materialExists.stream()
+                .collect(Collectors.toMap(MaterialCountDto::getMaterialCode,
+                                          MaterialCountDto::getTotalQuantity));
+
+        //lấy ra danh sách materialCode(entity)
+        List<MaterialCode> materialCodeList = materialCodeRepository.findAllByIsDeletedIsFalseAndMaterialCodeIn(materialCodes);
+
+        //map materialcode với code
+        Map<String, MaterialCode> materialCodeMap = materialCodeList.stream()
+                .collect(Collectors.toMap(MaterialCode::getMaterialCode,
+                                          Function.identity()));
+
+        PurchaseOrder purchaseOrder = PurchaseOrder.builder()
+                .poNumber(generalService.generatePOCode())
+                .orderDate(LocalDate.now())
+                .status(PurchaseOrderStatus.CREATED.toString())
+                .totalAmount(BigDecimal.ZERO)
+                .createdBy(generalService.getCurrentUser().getUsername())
+                .createdDate(LocalDateTime.now())
+                .isDeleted(false)
+                .build();
+        BigDecimal totalAmount = BigDecimal.ZERO;
+        List<PurchaseOrderItem> purchaseOrderItemList = new ArrayList<>();
+        //tồn kho - yêu cầu > min => đặt hàng
+        for (MaterialForProductionDto item : materialForProductionList) {
+            if (materialExistsMap.get(item.getMaterialCode())
+                    .subtract(item.getTotalMaterialRequest())
+                    .compareTo(materialCodeMap.get(item.getMaterialCode()).getMinValue()) > 0) {
+                PurchaseOrderItem pi = PurchaseOrderItem.builder()
+                        .poId(purchaseOrder.getPoId())
+                        .materialCode(item.getMaterialCode())
+                        .quantityOrdered(item.getTotalMaterialRequest())
+                        .uom(item.getUnit())
+                        .materialName(item.getMaterialName())
+                        .createdDate(LocalDateTime.now())
+                        .createdBy(generalService.getCurrentUser().getUsername())
+                        .isDeleted(false)
+                        .build();
+
+                //số lượng order nhân với giá trị nguyên liệu
+                totalAmount = totalAmount.add(pi.getQuantityOrdered()
+                        .multiply(materialCodeMap.get(item.getMaterialCode()).getPrice()));
+
+                purchaseOrderItemList.add(pi);
+            }
+        }
+
+        if (purchaseOrderItemList.size() > 0) {
+            purchaseOrderRepository.save(purchaseOrder);
+            purchaseOrderItemRepository.saveAll(purchaseOrderItemList);
+        }
     }
 
     @Override

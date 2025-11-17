@@ -16,4 +16,6 @@ public interface ProductionPlanRepository extends JpaRepository<ProductionPlan, 
     Page<ProductionPlan> findByIsDeletedIsFalse(Pageable pageable);
 
     Optional<ProductionPlan> findByPlanId(Long planId);
+
+    Optional<ProductionPlan> findByIsDeletedIsFalseAndPlanCode(String planCode);
 }
