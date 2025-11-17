@@ -14,6 +14,8 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.util.Optional;
+
 @Service
 @RequiredArgsConstructor
 public class ProductCategoryServiceImpl implements ProductCategoryService {
@@ -47,6 +49,11 @@ public class ProductCategoryServiceImpl implements ProductCategoryService {
         if(request.getCategoryName() == null || request.getCategoryName().trim().isEmpty()){
             throw new RequestNullException("Invalid category name");
         }
+        Optional<ProductCategory> existing = productCategoryRepository.findByCategoryName(request.getCategoryName().trim());
+        if (existing.isPresent()) {
+            return ServiceResult.fail(null, "This category name already exists.");
+        }
+
         ProductCategory productCategory = new ProductCategory();
         productCategory.setCategoryName(request.getCategoryName());
         productCategory.setDescription(request.getDescription());

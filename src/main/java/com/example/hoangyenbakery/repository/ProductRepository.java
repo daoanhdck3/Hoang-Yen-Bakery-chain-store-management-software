@@ -50,4 +50,6 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
       AND p.isDeleted = false
 """)
     Page<ProductResponse> findProductsInWarehouseByBranch(@Param("branchId") Long branchId, Pageable pageable);
+    Page<Product> findByIsDeletedFalse(Pageable pageable);
+
 }

@@ -209,4 +209,11 @@ public class ProductServiceImpl implements ProductService {
         productRepository.save(product);
         return ServiceResult.deleteSuccess("Delete product successfully");
     }
+
+    @Override
+    public ServiceResult<Page<Product>> getAllProducts(int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        Page<Product> products = productRepository.findByIsDeletedFalse(pageable);
+        return ServiceResult.success(products, "Lấy danh sách sản phẩm thành công");
+    }
 }

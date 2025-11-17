@@ -7,6 +7,7 @@ import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import com.example.hoangyenbakery.service.CloudinaryService;
 import com.example.hoangyenbakery.service.ProductService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -32,7 +33,7 @@ public class ProductController {
 
     @PostMapping()
     public ResponseEntity<ApiResponse<?>> addProduct(
-            @ModelAttribute("product") ProductRequest productRequest) throws IOException {
+            @RequestBody ProductRequest productRequest) throws IOException {
 
         ServiceResult<Product> result = productService.addProduct(productRequest);
 
@@ -48,7 +49,7 @@ public class ProductController {
     @PutMapping("/{id}")
     public ResponseEntity<ApiResponse<?>> updateProduct(
             @PathVariable Long id,
-            @ModelAttribute("product") ProductRequest productRequest) throws IOException {
+            @RequestBody ProductRequest productRequest) throws IOException {
 
         ServiceResult<Product> result = productService.updateProduct(id, productRequest);
         if (result.isSuccess()) {
@@ -71,4 +72,21 @@ public class ProductController {
                 .status(HttpStatus.BAD_REQUEST)
                 .body(ApiResponse.fail(HttpStatus.BAD_REQUEST, result.getMessage()));
     }
+    @GetMapping("/list")
+    public ResponseEntity<ApiResponse<?>> getAllProducts(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+
+        ServiceResult<Page<Product>> result = productService.getAllProducts(page, size);
+
+        if (result.isSuccess()) {
+            return ResponseEntity.ok(ApiResponse.success(result.getData(), result.getMessage()));
+        } else {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(ApiResponse.fail(HttpStatus.BAD_REQUEST, result.getMessage()));
+        }
+    }
+
 }
+

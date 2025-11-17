@@ -18,4 +18,6 @@ public interface ProductService {
     ServiceResult<Product> addProduct(ProductRequest request) throws IOException;
     ServiceResult<Product> updateProduct(Long id, ProductRequest request) throws IOException;
     ServiceResult<Void> deleteProduct(Long id);
+    ServiceResult<Page<Product>> getAllProducts(int page, int size);
+
 }
