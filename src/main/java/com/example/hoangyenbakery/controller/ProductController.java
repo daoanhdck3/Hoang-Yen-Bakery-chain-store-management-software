@@ -32,7 +32,7 @@ public class ProductController {
 
     @PostMapping()
     public ResponseEntity<ApiResponse<?>> addProduct(
-            @RequestPart("product") ProductRequest productRequest) throws IOException {
+            @ModelAttribute("product") ProductRequest productRequest) throws IOException {
 
         ServiceResult<Product> result = productService.addProduct(productRequest);
 
@@ -48,7 +48,7 @@ public class ProductController {
     @PutMapping("/{id}")
     public ResponseEntity<ApiResponse<?>> updateProduct(
             @PathVariable Long id,
-            @RequestPart("product") ProductRequest productRequest) throws IOException {
+            @ModelAttribute("product") ProductRequest productRequest) throws IOException {
 
         ServiceResult<Product> result = productService.updateProduct(id, productRequest);
         if (result.isSuccess()) {
