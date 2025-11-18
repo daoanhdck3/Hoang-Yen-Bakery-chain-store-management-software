@@ -32,7 +32,6 @@ public class ProductServiceImpl implements ProductService {
     private final EmployeeRepository employeeRepository;
     private final GeneralService generalService;
     private final CloudinaryService cloudinaryService;
-
     @Override
     public ServiceResult<Product> getProductById(Long id) {
         User currentUser = generalService.getCurrentUser();
@@ -40,6 +39,13 @@ public class ProductServiceImpl implements ProductService {
 
         Product product = productRepository.findByProductId(id)
                 .orElseThrow(() -> new NotFound("Product not found"));
+        boolean isAdmin = currentUser.getRoles().stream()
+                .anyMatch(role -> role.getName().equals("ADMIN"));
+
+        if (isAdmin) {
+            return ServiceResult.success(product, "Get product by id successfully (Admin)");
+        }
+
 
         if (employee != null && employee.getBranchId() != null && employee.getBranchId() == product.getBranchId()) {
             return ServiceResult.success(product, "Get product by id successfully");
@@ -213,7 +219,18 @@ public class ProductServiceImpl implements ProductService {
     @Override
     public ServiceResult<Page<Product>> getAllProducts(int page, int size) {
         Pageable pageable = PageRequest.of(page, size);
+
         Page<Product> products = productRepository.findByIsDeletedFalse(pageable);
+        products.getContent().forEach(product -> {
+            if (product.getCategoryId() != null) {
+                Optional<ProductCategory> categoryOpt = productCategoryRepository.findById(product.getCategoryId());
+                if (categoryOpt.isPresent()) {
+                    product.setCategoryName(categoryOpt.get().getCategoryName());
+                } else {
+                    product.setCategoryName("N/A");
+                }
+            }
+        });
         return ServiceResult.success(products, "Lấy danh sách sản phẩm thành công");
     }
 }

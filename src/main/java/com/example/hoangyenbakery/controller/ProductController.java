@@ -87,6 +87,19 @@ public class ProductController {
                     .body(ApiResponse.fail(HttpStatus.BAD_REQUEST, result.getMessage()));
         }
     }
+    @GetMapping("/{id}")
+    public ResponseEntity<ApiResponse<?>> getProductById(@PathVariable Long id) {
+        ServiceResult<Product> result = productService.getProductById(id);
 
+        if (result.isSuccess()) {
+            return ResponseEntity
+                    .status(HttpStatus.OK)
+                    .body(ApiResponse.success(result.getData(), result.getMessage()));
+        } else {
+            return ResponseEntity
+                    .status(HttpStatus.NOT_FOUND) // Hoặc BAD_REQUEST
+                    .body(ApiResponse.fail(HttpStatus.NOT_FOUND, result.getMessage()));
+        }
+    }
 }
 

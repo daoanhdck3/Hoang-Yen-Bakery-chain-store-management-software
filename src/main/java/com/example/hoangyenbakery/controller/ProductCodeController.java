@@ -32,6 +32,7 @@ public class ProductCodeController {
                 .body(ApiResponse.success(result.getData(), result.getMessage()));
     }
 
+
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<ProductCode>> getProductCodeById(@PathVariable Long id) {
         ServiceResult<ProductCode> result = productCodeService.findByProductCodeId(id);

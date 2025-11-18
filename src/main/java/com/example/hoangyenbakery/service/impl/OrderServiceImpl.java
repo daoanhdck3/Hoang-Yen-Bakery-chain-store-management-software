@@ -199,7 +199,8 @@ public class OrderServiceImpl implements OrderService {
     @Override
     @Transactional
     public ServiceResult<CartResponse> showCart(Long orderId) {
-        Order order = orderRepository.findByOrderIdAndStatus(orderId, "PENDING").orElse(null);
+      //  Order order = orderRepository.findByOrderIdAndStatus(orderId, "PENDING").orElse(null);
+        Order order = orderRepository.findById(orderId).orElse(null);
 
         if (order == null) {
             CartResponse emptyCart = CartResponse.builder()

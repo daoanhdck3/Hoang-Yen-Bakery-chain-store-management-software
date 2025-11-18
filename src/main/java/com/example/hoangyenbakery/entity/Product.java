@@ -79,4 +79,7 @@ public class Product {
 
     @Column(name = "branch_id")
     private Long branchId;
+
+    @Transient
+    private String categoryName;
 }
