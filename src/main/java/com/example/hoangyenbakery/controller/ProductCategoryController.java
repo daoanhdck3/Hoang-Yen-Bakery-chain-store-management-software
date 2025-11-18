@@ -6,6 +6,7 @@ import com.example.hoangyenbakery.entity.dto.response.ApiResponse;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import com.example.hoangyenbakery.service.ProductCategoryService;
 import lombok.AllArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/product-category")
 @AllArgsConstructor
+
 public class ProductCategoryController {
 
     private final ProductCategoryService productCategoryService;
@@ -31,7 +33,7 @@ public class ProductCategoryController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<ApiResponse<?>> addProductCategory(
+    public ResponseEntity<ApiResponse<?>> updateProductCategory(
             @PathVariable Long id,
             @RequestBody ProductCategoryRequest request){
 
@@ -53,5 +55,28 @@ public class ProductCategoryController {
         }
         return ResponseEntity.status(HttpStatus.OK)
                 .body(ApiResponse.success(result.getData(), result.getMessage()));
+    }
+    @GetMapping("/list")
+    public ResponseEntity<ApiResponse<?>> getAllCategories(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "100") int size) {
+        ServiceResult<Page<ProductCategory>> result = productCategoryService.getAllProductCategory(page, size);
+        if (!result.isSuccess()) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(ApiResponse.fail(HttpStatus.BAD_REQUEST, result.getMessage()));
+        }
+        return ResponseEntity.ok(ApiResponse.success(result.getData(), result.getMessage()));
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<ApiResponse<?>> getCategoryById(@PathVariable Long id) {
+        ServiceResult<ProductCategory> result = productCategoryService.getProductCategoryById(id);
+
+        if (!result.isSuccess()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(ApiResponse.fail(HttpStatus.NOT_FOUND, result.getMessage()));
+        }
+
+        return ResponseEntity.ok(ApiResponse.success(result.getData(), result.getMessage()));
     }
 }

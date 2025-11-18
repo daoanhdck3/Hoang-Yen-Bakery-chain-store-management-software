@@ -13,4 +13,5 @@ public interface ProductCategoryRepository extends JpaRepository<ProductCategory
     Page<ProductCategory> findAllByIsDeletedFalse(Pageable pageable);
     Optional<ProductCategory> findByCategoryIdAndIsDeletedFalse(Long id);
     Optional<ProductCategory> findProductCategoryByCategoryIdAndIsDeletedFalse(Long id);
+    Optional<ProductCategory> findByCategoryName(String categoryName);
 }
