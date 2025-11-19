@@ -64,4 +64,10 @@ public class PurchaseOrderItem {
 
     @Column(name = "material_name")
     private String materialName;
+
+    @Column(name = "supplier_id")
+    private Long supplierId;
+
+    @Column(name = "supplier_name")
+    private String supplierName;
 }
