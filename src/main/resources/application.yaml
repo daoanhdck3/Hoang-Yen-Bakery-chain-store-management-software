@@ -8,6 +8,16 @@ spring:
     multipart:
       max-file-size: 50MB
       max-request-size: 50MB
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: huyback142@gmail.com
+    password: nsah tvzq kcpc jcbi
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls.enable: true
 
   datasource:
     url: jdbc:postgresql://52.64.76.238:5432/production_db
