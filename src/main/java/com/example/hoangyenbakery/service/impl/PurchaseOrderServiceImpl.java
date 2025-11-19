@@ -1,6 +1,7 @@
 package com.example.hoangyenbakery.service.impl;
 
 import com.example.hoangyenbakery.entity.Applications;
+import com.example.hoangyenbakery.entity.MaterialCode;
 import com.example.hoangyenbakery.entity.PurchaseOrder;
 import com.example.hoangyenbakery.entity.PurchaseOrderItem;
 import com.example.hoangyenbakery.entity.dto.request.ImportPurchaseOrderReq;
@@ -10,6 +11,7 @@ import com.example.hoangyenbakery.entity.enums.ApprovalBeanName;
 import com.example.hoangyenbakery.entity.enums.ModuleCode;
 import com.example.hoangyenbakery.exception.NotFound;
 import com.example.hoangyenbakery.matrix.ApproveMatrixService;
+import com.example.hoangyenbakery.repository.MaterialCodeRepository;
 import com.example.hoangyenbakery.repository.PurchaseOrderItemRepository;
 import com.example.hoangyenbakery.repository.PurchaseOrderRepository;
 import com.example.hoangyenbakery.service.PurchaseOrderService;
@@ -29,6 +31,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
@@ -40,6 +43,7 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
     private final PurchaseOrderItemRepository purchaseOrderItemRepository;
     private final GeneralService generalService;
     private final ApproveMatrixService approveMatrixService;
+    private final MaterialCodeRepository materialCodeRepository;
 
     @Override
     public ServiceResult<Page<PurchaseOrder>> getAll(int page, int size ) {
@@ -105,12 +109,24 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
 
         List<PurchaseOrderItem> purchaseOrderItemList = purchaseOrderItemRepository.findAllByIsDeletedIsFalseAndPoId(purchaseOrder.getPoId());
 
+        List<String> materialCodesString = purchaseOrderItemList.stream()
+                .map(PurchaseOrderItem::getMaterialCode).
+                collect(Collectors.toList());
+
+        List<MaterialCode> materialCodes = materialCodeRepository.findByIsDeletedIsFalseAndMaterialCodeIn(materialCodesString);
+        Map<String, MaterialCode> materialCodeMap = materialCodes.stream()
+                .collect(Collectors.toMap(MaterialCode::getMaterialCode,
+                        Function.identity()));
+
         List<PurchaseOrderItem> listSave = new ArrayList<>();
         for (PurchaseOrderItem item : purchaseOrderItemList) {
+            MaterialCode materialCode = materialCodeMap.get(item.getMaterialCode());
             item.setQuantityReceived( poItemRealMap.get( item.getPoItemId() ) );
             item.setSubTotal(item.getUnitPrice().multiply( item.getQuantityReceived() ) );
             item.setModifiedBy(generalService.getCurrentUser().getDisplayName());
             item.setModifiedDate(LocalDateTime.now());
+            item.setSupplierId(materialCode.getSupplierIdDefault());
+            item.setSupplierName(materialCode.getSupplierName());
 
             listSave.add(item);
         }

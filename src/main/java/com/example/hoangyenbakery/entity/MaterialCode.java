@@ -58,4 +58,19 @@ public class MaterialCode {
 
     @Column(name = "batch_recive")
     private BigDecimal batchRecive;
+
+    @Column(name = "category_id")
+    private Long categoryId;
+
+    @Column(name = "image_source", length = 255)
+    private String imageSource;
+
+    @Column(name = "unit_cost", precision = 15, scale = 2)
+    private BigDecimal unitCost = BigDecimal.ZERO;
+
+    @Column(name = "supplier_name")
+    private String supplierName;
+
+    @Column(name = "category_name")
+    private String categoryName;
 }
