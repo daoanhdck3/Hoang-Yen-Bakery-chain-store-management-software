@@ -1,6 +1,7 @@
 package com.example.hoangyenbakery.service.impl;
 
 import com.example.hoangyenbakery.entity.*;
+import com.example.hoangyenbakery.entity.dto.request.ProcessPlanSuccessReq;
 import com.example.hoangyenbakery.entity.dto.request.productionplan.PlanDetailReq;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import com.example.hoangyenbakery.exception.NotFound;
@@ -132,5 +133,29 @@ public class ProductionPlanDetailImpl implements ProductionPlanDetailService {
     public ServiceResult<Page<ProductionPlanDetail>> viewDetailProductionPlan(Long planId, int page, int size) {
         Page<ProductionPlanDetail> planDetails = productionPlanDetailRepository.findByPlanIdAndIsDeletedIsFalse(planId, PageRequest.of(page, size));
         return ServiceResult.success(planDetails,"productionPlanDetail viewed");
+    }
+
+    @Transactional
+    @Override
+    public ServiceResult<List<ProductionPlanDetail>> proccessSuccess(ProcessPlanSuccessReq processPlanSuccessReq) {
+        List<ProductionPlanDetail> planDetails = productionPlanDetailRepository.findByPlanId(processPlanSuccessReq.getPlanId());
+
+        Map<Long, Integer> realQuantity = processPlanSuccessReq.getRealQuantity().entrySet().stream()
+                .collect(Collectors.toMap(
+                        e -> Long.valueOf(e.getKey()),
+                        Map.Entry::getValue
+                ));
+
+        List<ProductionPlanDetail> listSave = new ArrayList<>();
+        for (ProductionPlanDetail planDetail : planDetails) {
+            planDetail.setRealQuantity(realQuantity.get(planDetail.getPlanDetailId()));
+            planDetail.setUpdatedAt(LocalDateTime.now());
+            planDetail.setUpdatedBy(generalService.getCurrentUser().getUsername());
+
+            listSave.add(planDetail);
+        }
+
+        productionPlanDetailRepository.saveAll(listSave);
+        return ServiceResult.success(listSave, "productionPlanDetail viewed");
     }
 }
