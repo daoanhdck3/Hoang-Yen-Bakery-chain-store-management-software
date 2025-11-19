@@ -1,9 +1,11 @@
 package com.example.hoangyenbakery.service.impl;
 
+import com.example.hoangyenbakery.entity.PurchaseOrder;
 import com.example.hoangyenbakery.entity.PurchaseOrderItem;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import com.example.hoangyenbakery.exception.NotFound;
 import com.example.hoangyenbakery.repository.PurchaseOrderItemRepository;
+import com.example.hoangyenbakery.repository.PurchaseOrderRepository;
 import com.example.hoangyenbakery.service.PurchaseOrderItemService;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -20,6 +22,7 @@ import java.time.LocalDateTime;
 public class PurchaseOrderItemServiceImpl implements PurchaseOrderItemService {
 
     private final PurchaseOrderItemRepository purchaseOrderItemRepository;
+    private final PurchaseOrderRepository purchaseOrderRepository;
 
     @Override
     public ServiceResult<Page<PurchaseOrderItem>> getAll(int page, int size) {
@@ -53,9 +56,10 @@ public class PurchaseOrderItemServiceImpl implements PurchaseOrderItemService {
     }
 
     @Override
-    public ServiceResult<Page<PurchaseOrderItem>> getPoItems(Long poId, int page, int size) {
+    public ServiceResult<Page<PurchaseOrderItem>> getPoItems(String poNumber, int page, int size) {
         Pageable pageable = PageRequest.of(page, size);
-        Page<PurchaseOrderItem> result = purchaseOrderItemRepository.findAllByIsDeletedIsFalseAndPoId(poId, pageable);
+        PurchaseOrder purchaseOrder = purchaseOrderRepository.findByPoNumber(poNumber).orElseThrow(() -> new NotFound("Not found"));
+        Page<PurchaseOrderItem> result = purchaseOrderItemRepository.findAllByIsDeletedIsFalseAndPoId(purchaseOrder.getPoId(), pageable);
         if (result.isEmpty()) throw new NotFound("Not found");
 
         return ServiceResult.success(result, "Fetched purchase order items successfully");

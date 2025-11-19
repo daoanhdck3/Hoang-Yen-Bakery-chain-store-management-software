@@ -22,6 +22,6 @@ public interface PurchaseOrderItemService {
                                                        LocalDateTime startDate,
                                                        LocalDateTime endDate);
 
-    ServiceResult<Page<PurchaseOrderItem>> getPoItems(Long poId, int page, int size);
+    ServiceResult<Page<PurchaseOrderItem>> getPoItems(String poNumber, int page, int size);
 
 }

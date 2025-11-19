@@ -143,6 +143,7 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
                 .entityId(purchaseOrder.getPoId())
                 .entityName("com.example.hoangyenbakery.repository.PurchaseOrderRepository")
                 .entityCode(purchaseOrder.getPoNumber())
+                .beanName(ApprovalBeanName.IMPORT_MATERIAL.toString())
                 .build();
 
         approveMatrixService.createRequest(application, ModuleCode.WAREHOUSE, ApprovalBeanName.IMPORT_MATERIAL);

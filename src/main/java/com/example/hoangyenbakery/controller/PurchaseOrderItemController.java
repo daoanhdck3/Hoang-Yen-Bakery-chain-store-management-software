@@ -42,13 +42,13 @@ public class PurchaseOrderItemController {
 //                .body(ApiResponse.success(result.getData(), result.getMessage()));
 //    }
 
-    @GetMapping("/po/{poId}")
+    @GetMapping("/po/{poNumber}")
     public ResponseEntity<ApiResponse<Page<PurchaseOrderItem>>> getPoItems(
-            @PathVariable Long poId,
+            @PathVariable String poNumber,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
 
-        ServiceResult<Page<PurchaseOrderItem>> result = purchaseOrderItemService.getPoItems(poId, page, size);
+        ServiceResult<Page<PurchaseOrderItem>> result = purchaseOrderItemService.getPoItems(poNumber, page, size);
 
         return ResponseEntity
                 .status(HttpStatus.OK)
