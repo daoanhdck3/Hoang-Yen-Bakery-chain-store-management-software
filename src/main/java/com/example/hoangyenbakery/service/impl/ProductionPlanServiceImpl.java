@@ -42,7 +42,6 @@ public class ProductionPlanServiceImpl implements ProductionPlanService {
     private final PdfService pdfService;
     private final GeneralMatrixService generalMatrixService;
     private final ApproveMatrixService approveMatrixService;
-    private final ProductionPlanService productionPlanService;
     private final ProductionPlanDetailService productionPlanDetailService;
 
     @Override
@@ -147,6 +146,7 @@ public class ProductionPlanServiceImpl implements ProductionPlanService {
                 .entityName("com.example.hoangyenbakery.repository.ProductionPlanRepository")
                 .entityCode(plan.getPlanCode())
                 .planId(planId)
+                .beanName(ApprovalBeanName.PRODUCTION_PLAN_HANDLER.toString())
                 .build();
 
         approveMatrixService.createRequest(application, ModuleCode.PRODUCTION, ApprovalBeanName.PRODUCTION_PLAN_HANDLER);
@@ -192,6 +192,7 @@ public class ProductionPlanServiceImpl implements ProductionPlanService {
                 .entityName("com.example.hoangyenbakery.repository.ProductionPlanRepository")
                 .entityCode(plan.getPlanCode())
                 .planId(processPlanSuccessReq.getPlanId())
+                .beanName(ApprovalBeanName.PRODUCTION_SUCCESS.toString())
                 .build();
 
         approveMatrixService.createRequest(application, ModuleCode.PRODUCTION, ApprovalBeanName.PRODUCTION_SUCCESS);
