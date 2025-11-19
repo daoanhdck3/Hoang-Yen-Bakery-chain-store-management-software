@@ -39,6 +39,9 @@ public class ProductionPlanDetail {
     @Column(name = "rounded_quantity")
     private int roundedQuantity;
 
+    @Column(name = "real_quantity")
+    private int realQuantity;
+
     @Column(name = "note")
     private String note;
 

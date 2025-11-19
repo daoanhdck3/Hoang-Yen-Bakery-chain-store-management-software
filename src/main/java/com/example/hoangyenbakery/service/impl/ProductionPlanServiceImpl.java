@@ -5,6 +5,7 @@ import com.example.hoangyenbakery.entity.ApprovalRequest;
 import com.example.hoangyenbakery.entity.ApprovalRequestDetail;
 import com.example.hoangyenbakery.entity.ProductionPlan;
 import com.example.hoangyenbakery.entity.dto.request.CreateProductionPlanReq;
+import com.example.hoangyenbakery.entity.dto.request.ProcessPlanSuccessReq;
 import com.example.hoangyenbakery.entity.dto.request.UpdatePlanReq;
 import com.example.hoangyenbakery.entity.dto.response.PdfFileDto;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
@@ -19,6 +20,7 @@ import com.example.hoangyenbakery.exception.ResourceExistException;
 import com.example.hoangyenbakery.matrix.ApproveMatrixService;
 import com.example.hoangyenbakery.matrix.GeneralMatrixService;
 import com.example.hoangyenbakery.repository.ProductionPlanRepository;
+import com.example.hoangyenbakery.service.ProductionPlanDetailService;
 import com.example.hoangyenbakery.service.ProductionPlanService;
 import com.example.hoangyenbakery.utils.GeneralService;
 import com.example.hoangyenbakery.utils.PdfService;
@@ -40,6 +42,8 @@ public class ProductionPlanServiceImpl implements ProductionPlanService {
     private final PdfService pdfService;
     private final GeneralMatrixService generalMatrixService;
     private final ApproveMatrixService approveMatrixService;
+    private final ProductionPlanService productionPlanService;
+    private final ProductionPlanDetailService productionPlanDetailService;
 
     @Override
     public ServiceResult<Page<ProductionPlan>> getAllProductionPlan(int page, int size) {
@@ -165,5 +169,32 @@ public class ProductionPlanServiceImpl implements ProductionPlanService {
 
         PdfFileDto result = new PdfFileDto(data,fileName);
         return ServiceResult.success(result,"Generate Phieu Xuat Pdf Successfully");
+    }
+
+    @Transactional
+    @Override
+    public ServiceResult<Applications> productionSuccess(ProcessPlanSuccessReq processPlanSuccessReq) {
+        ProductionPlan plan = getProductionPlanById(processPlanSuccessReq.getPlanId()).getData();
+
+        //cập nhật số lượng sản xuất thực tế
+        productionPlanDetailService.proccessSuccess(processPlanSuccessReq);
+
+        Applications application = Applications.builder()
+                .applicationCode(generalService.generateApplicationCode())
+                .applicationName("Biên bản hoàn thành sản xuất"+ plan.getPlanCode())
+                .description(plan.getDescription())
+                .createdBy(generalService.getCurrentUser().getUsername())
+                .createdDate(LocalDateTime.now())
+                .requestingDepartment(ModuleCode.PRODUCTION.name())
+                .exportWarehouse("HQ")
+                .importWarehouse("HQ")
+                .entityId(processPlanSuccessReq.getPlanId())
+                .entityName("com.example.hoangyenbakery.repository.ProductionPlanRepository")
+                .entityCode(plan.getPlanCode())
+                .planId(processPlanSuccessReq.getPlanId())
+                .build();
+
+        approveMatrixService.createRequest(application, ModuleCode.PRODUCTION, ApprovalBeanName.PRODUCTION_SUCCESS);
+        return ServiceResult.success(application,"Gửi thành công yêu cầu xác nhận sản phẩm sản xuất");
     }
 }

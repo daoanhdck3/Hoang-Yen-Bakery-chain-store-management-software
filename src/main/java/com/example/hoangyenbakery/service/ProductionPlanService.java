@@ -3,6 +3,7 @@ package com.example.hoangyenbakery.service;
 import com.example.hoangyenbakery.entity.Applications;
 import com.example.hoangyenbakery.entity.ProductionPlan;
 import com.example.hoangyenbakery.entity.dto.request.CreateProductionPlanReq;
+import com.example.hoangyenbakery.entity.dto.request.ProcessPlanSuccessReq;
 import com.example.hoangyenbakery.entity.dto.request.UpdatePlanReq;
 import com.example.hoangyenbakery.entity.dto.response.PdfFileDto;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
@@ -25,4 +26,5 @@ public interface ProductionPlanService {
     ServiceResult<ProductionPlan> createProductionPlan(CreateProductionPlanReq productionPlan);
     ServiceResult<ProductionPlan> createApplicationToManager(Long planId);
     ServiceResult<PdfFileDto> printPlan(Long planId);
+    ServiceResult<Applications> productionSuccess(ProcessPlanSuccessReq processPlanSuccessReq);
 }
