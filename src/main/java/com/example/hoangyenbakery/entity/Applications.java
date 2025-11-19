@@ -96,4 +96,7 @@ public class Applications {
 
     @Column(name = "entity_code")
     private String entityCode;
+
+    @Column(name = "bean_name")
+    private String beanName;
 }

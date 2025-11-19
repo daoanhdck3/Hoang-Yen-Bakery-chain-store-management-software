@@ -128,7 +128,7 @@ public class GeneralMatrixService {
         Object object = getEntityObject(recordId);
 
         ApprovalMatrixDetailRes result = ApprovalMatrixDetailRes.builder()
-                .entityName(applications.getEntityName())
+                .viewDetail(applications.getBeanName())
                 .data(object)
                 .build();
 

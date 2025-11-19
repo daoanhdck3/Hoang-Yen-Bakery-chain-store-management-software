@@ -6,6 +6,6 @@ import lombok.Data;
 @Data
 @Builder
 public class ApprovalMatrixDetailRes<T> {
-    private String entityName;
+    private String viewDetail;
     private T data;
 }
