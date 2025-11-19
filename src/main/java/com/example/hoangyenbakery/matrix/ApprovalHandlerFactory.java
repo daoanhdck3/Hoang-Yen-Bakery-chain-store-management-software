@@ -15,7 +15,6 @@ public class ApprovalHandlerFactory {
         return switch (approvalHandlerBeanName) {
             case PRODUCTION_PLAN_HANDLER -> context.getBean("PRODUCTION_PLAN_HANDLER", ApprovalActionHandler.class);
             case IMPORT_MATERIAL ->  context.getBean("IMPORT_MATERIAL", ApprovalActionHandler.class);
-            case PRODUCTION_APPLICATION -> context.getBean("PRODUCTION_APPLICATION_HANDLER", ApprovalActionHandler.class);
             case PRODUCTION_SUCCESS -> context.getBean("PRODUCTION_SUCCESS", ApprovalActionHandler.class);
             default -> null;
         };
