@@ -38,7 +38,7 @@ public interface ApprovalRequestRepository extends JpaRepository<ApprovalRequest
         )from ApprovalRequest a join Applications ap on a.recordId = ap.id
             where ap.entityCode = :entityCode
     """)
-    Optional<ApprovalMatrixRes> findByEntityCode(@Param("entityCode") String entityCode);
+    List<ApprovalMatrixRes> findByEntityCode(@Param("entityCode") String entityCode);
 
     @Query("""
         select new com.example.hoangyenbakery.entity.dto.response.ApprovalMatrixRes(

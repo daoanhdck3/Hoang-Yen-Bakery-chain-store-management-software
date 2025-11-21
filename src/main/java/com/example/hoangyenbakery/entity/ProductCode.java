@@ -44,4 +44,10 @@ public class ProductCode {
 
     @Column(name = "is_deleted")
     private Boolean isDeleted = false;
+
+    @Column(name = "image_source", length = 255)
+    private String imageSource;
+
+    @Column(name = "category_id", nullable = false)
+    private Long categoryId;
 }
