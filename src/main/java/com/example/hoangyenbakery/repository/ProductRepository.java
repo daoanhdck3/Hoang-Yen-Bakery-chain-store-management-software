@@ -52,4 +52,6 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     Page<ProductResponse> findProductsInWarehouseByBranch(@Param("branchId") Long branchId, Pageable pageable);
     Page<Product> findByIsDeletedFalse(Pageable pageable);
 
+    List<Product> findByIsDeletedIsFalseAndBranchIdAndStatusAndProductionBatch(Long branchId, String status, Long productionBatch);
+
 }

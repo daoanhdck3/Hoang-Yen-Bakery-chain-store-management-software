@@ -82,4 +82,13 @@ public class Product {
 
     @Transient
     private String categoryName;
+
+    @Column(name = "production_batch")
+    private Long productionBatch;
+
+    @Column(name = "status")
+    private String status;
+
+    @Column(name = "quantity")
+    private Integer quantity;
 }
