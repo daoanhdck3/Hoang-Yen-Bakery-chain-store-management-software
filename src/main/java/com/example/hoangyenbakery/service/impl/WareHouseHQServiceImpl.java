@@ -83,7 +83,7 @@ public class WareHouseHQServiceImpl implements WareHouseHQService {
 
         Applications applications = Applications.builder()
                 .applicationCode(generalService.generateApplicationCode())
-                .applicationName("Xác nhận nhập nguyên liệu")
+                .applicationName("Xác nhận nhập thành phẩm từ sản xuất")
                 .createdBy(generalService.getCurrentUser().getUsername())
                 .createdDate(LocalDateTime.now())
                 .requestingDepartment(ModuleCode.WAREHOUSE_STAFF_TO_MANAGER.name())

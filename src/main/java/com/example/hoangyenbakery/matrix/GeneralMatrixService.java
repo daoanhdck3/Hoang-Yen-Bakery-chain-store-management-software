@@ -141,9 +141,8 @@ public class GeneralMatrixService {
         return ServiceResult.success(matrixRes,"Get by entity code");
     }
 
-    public ServiceResult<ApprovalMatrixRes> searchByApplicationCode(String apCode) {
-        ApprovalMatrixRes result = approvalRequestRepository.findByApCode(apCode)
-                .orElseThrow(() -> new NotFound("Not found approval request"));
+    public ServiceResult<List<ApprovalMatrixRes>> searchByApplicationCode(String apCode) {
+        List<ApprovalMatrixRes> result = approvalRequestRepository.findByApCode(apCode);
 
         return ServiceResult.success(result,"Get by ap code");
     }
