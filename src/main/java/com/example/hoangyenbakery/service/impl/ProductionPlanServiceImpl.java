@@ -141,7 +141,7 @@ public class ProductionPlanServiceImpl implements ProductionPlanService {
                 .description(plan.getDescription())
                 .createdBy(generalService.getCurrentUser().getUsername())
                 .createdDate(LocalDateTime.now())
-                .requestingDepartment(ModuleCode.PRODUCTION.name())
+                .requestingDepartment(ModuleCode.PRODUCTION_STAFF_TO_MANAGER.name())
                 .exportWarehouse("HQ")
                 .importWarehouse("HQ")
                 .exportReason("Xuất để sản xuất")
@@ -152,7 +152,7 @@ public class ProductionPlanServiceImpl implements ProductionPlanService {
                 .beanName(ApprovalBeanName.PRODUCTION_PLAN_HANDLER.toString())
                 .build();
 
-        approveMatrixService.createRequest(application, ModuleCode.PRODUCTION, ApprovalBeanName.PRODUCTION_PLAN_HANDLER);
+        approveMatrixService.createRequest(application, ModuleCode.PRODUCTION_STAFF_TO_MANAGER, ApprovalBeanName.PRODUCTION_PLAN_HANDLER);
         return ServiceResult.success(plan,"Create Application To Manager");
     }
 
@@ -179,6 +179,8 @@ public class ProductionPlanServiceImpl implements ProductionPlanService {
     public ServiceResult<Applications> productionSuccess(ProcessPlanSuccessReq processPlanSuccessReq) {
         ProductionPlan plan = getProductionPlanById(processPlanSuccessReq.getPlanId()).getData();
 
+        if (!PlanStatus.APPROVE.toString().equals(plan.getStatus())) throw new BadRequestException("kế hoạch chưa sản xuất");
+
         //cập nhật số lượng sản xuất thực tế
         productionPlanDetailService.proccessSuccess(processPlanSuccessReq);
 
@@ -188,7 +190,7 @@ public class ProductionPlanServiceImpl implements ProductionPlanService {
                 .description(plan.getDescription())
                 .createdBy(generalService.getCurrentUser().getUsername())
                 .createdDate(LocalDateTime.now())
-                .requestingDepartment(ModuleCode.PRODUCTION.name())
+                .requestingDepartment(ModuleCode.PRODUCTION_STAFF_TO_MANAGER.name())
                 .exportWarehouse("HQ")
                 .importWarehouse("HQ")
                 .entityId(processPlanSuccessReq.getPlanId())
@@ -198,7 +200,7 @@ public class ProductionPlanServiceImpl implements ProductionPlanService {
                 .beanName(ApprovalBeanName.PRODUCTION_SUCCESS.toString())
                 .build();
 
-        approveMatrixService.createRequest(application, ModuleCode.PRODUCTION, ApprovalBeanName.PRODUCTION_SUCCESS);
+        approveMatrixService.createRequest(application, ModuleCode.PRODUCTION_STAFF_TO_MANAGER, ApprovalBeanName.PRODUCTION_SUCCESS);
         return ServiceResult.success(application,"Gửi thành công yêu cầu xác nhận sản phẩm sản xuất");
     }
 }

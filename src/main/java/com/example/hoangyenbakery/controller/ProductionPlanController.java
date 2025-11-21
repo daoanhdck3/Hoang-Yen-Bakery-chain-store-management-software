@@ -1,8 +1,10 @@
 package com.example.hoangyenbakery.controller;
 
+import com.example.hoangyenbakery.entity.Applications;
 import com.example.hoangyenbakery.entity.ProductionPlan;
 import com.example.hoangyenbakery.entity.ProductionPlanDetail;
 import com.example.hoangyenbakery.entity.dto.request.CreateProductionPlanReq;
+import com.example.hoangyenbakery.entity.dto.request.ProcessPlanSuccessReq;
 import com.example.hoangyenbakery.entity.dto.response.ApiResponse;
 import com.example.hoangyenbakery.entity.dto.response.PdfFileDto;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
@@ -77,5 +79,13 @@ public class ProductionPlanController {
                 .body(ApiResponse.success(result.getData(), result.getMessage()));
     }
 
+    @PostMapping("/success")
+    public ResponseEntity<ApiResponse<Applications>> success(@RequestBody ProcessPlanSuccessReq processPlanSuccessReq) {
+        ServiceResult<Applications> result = productionPlanService.productionSuccess(processPlanSuccessReq);
+
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(ApiResponse.success(result.getData(), result.getMessage()));
+    }
 
 }

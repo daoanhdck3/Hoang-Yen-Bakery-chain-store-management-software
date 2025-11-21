@@ -139,14 +139,14 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
                 .applicationName("Xác nhận nhập nguyên liệu")
                 .createdBy(generalService.getCurrentUser().getUsername())
                 .createdDate(LocalDateTime.now())
-                .requestingDepartment(ModuleCode.WAREHOUSE.name())
+                .requestingDepartment(ModuleCode.WAREHOUSE_STAFF_TO_MANAGER.name())
                 .entityId(purchaseOrder.getPoId())
                 .entityName("com.example.hoangyenbakery.repository.PurchaseOrderRepository")
                 .entityCode(purchaseOrder.getPoNumber())
                 .beanName(ApprovalBeanName.IMPORT_MATERIAL.toString())
                 .build();
 
-        approveMatrixService.createRequest(application, ModuleCode.WAREHOUSE, ApprovalBeanName.IMPORT_MATERIAL);
+        approveMatrixService.createRequest(application, ModuleCode.WAREHOUSE_STAFF_TO_MANAGER, ApprovalBeanName.IMPORT_MATERIAL);
         return ServiceResult.success(purchaseOrder,"Import Purchase Order Successfully");
     }
 }
