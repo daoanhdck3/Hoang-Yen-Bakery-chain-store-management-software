@@ -131,6 +131,9 @@ public class ProductionPlanServiceImpl implements ProductionPlanService {
     @Override
     public ServiceResult<ProductionPlan> createApplicationToManager(Long planId) {
         ProductionPlan plan = getProductionPlanById(planId).getData();
+        plan.setStatus(PlanStatus.PENDING.toString());
+
+        productionPlanRepository.save(plan);
 
         Applications application = Applications.builder()
                 .applicationCode(generalService.generateApplicationCode())
