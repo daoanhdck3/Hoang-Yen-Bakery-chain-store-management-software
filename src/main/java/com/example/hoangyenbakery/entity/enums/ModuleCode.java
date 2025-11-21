@@ -2,8 +2,8 @@ package com.example.hoangyenbakery.entity.enums;
 
 public enum ModuleCode {
     POS(1),
-    PRODUCTION(2),
-    WAREHOUSE(3);
+    PRODUCTION_STAFF_TO_MANAGER(2),
+    WAREHOUSE_STAFF_TO_MANAGER(3);
 
     private final int moduleCode;
 
