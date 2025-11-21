@@ -46,5 +46,5 @@ public interface ApprovalRequestRepository extends JpaRepository<ApprovalRequest
         )from ApprovalRequest a join Applications ap on a.recordId = ap.id
             where ap.applicationCode = :apCode
     """)
-    Optional<ApprovalMatrixRes> findByApCode(@Param("apCode") String apCode);
+    List<ApprovalMatrixRes> findByApCode(@Param("apCode") String apCode);
 }

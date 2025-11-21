@@ -12,6 +12,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/matrix")
 @RequiredArgsConstructor
@@ -75,11 +77,11 @@ public class MatrixController {
     }
 
     @GetMapping("/search")
-    public ResponseEntity<ServiceResult<ApprovalMatrixRes>> search(
+    public ResponseEntity<ServiceResult<List<ApprovalMatrixRes>>> search(
             @RequestParam(required = false) String entityCode,
             @RequestParam(required = false) String ap) {
 
-        ServiceResult<ApprovalMatrixRes> result;
+        ServiceResult<List<ApprovalMatrixRes>> result;
         if (entityCode != null) {
             result = generalMatrixService.searchByEntityCode(entityCode);
         } else if (ap != null) {
