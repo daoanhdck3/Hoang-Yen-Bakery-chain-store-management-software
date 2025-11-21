@@ -18,7 +18,7 @@ public interface ApprovalRequestRepository extends JpaRepository<ApprovalRequest
 
     @Query("""
         select new com.example.hoangyenbakery.entity.dto.response.ApprovalMatrixRes(
-                ap.applicationCode,ap.entityCode, a.requestId,a.status,a.createdAt,a.title
+                ap.id, ap.applicationCode,ap.entityCode, a.requestId,a.status,a.createdAt,a.title
         ) from ApprovalRequest a join Applications ap on a.recordId = ap.id
         where a.requesterId = :requesterId
         """)
@@ -26,7 +26,7 @@ public interface ApprovalRequestRepository extends JpaRepository<ApprovalRequest
 
     @Query("""
         select new com.example.hoangyenbakery.entity.dto.response.ApprovalMatrixRes(
-                ap.applicationCode,ap.entityCode, a.requestId,a.status,a.createdAt,a.title
+                ap.id, ap.applicationCode,ap.entityCode, a.requestId,a.status,a.createdAt,a.title
         ) from ApprovalRequest a join Applications ap on a.recordId = ap.id
         where a.requestId in :requestIds
         """)
@@ -34,7 +34,7 @@ public interface ApprovalRequestRepository extends JpaRepository<ApprovalRequest
 
     @Query("""
         select new com.example.hoangyenbakery.entity.dto.response.ApprovalMatrixRes(
-                ap.applicationCode,ap.entityCode, a.requestId,a.status,a.createdAt,a.title,'searchByEntityCode'
+               ap.id, ap.applicationCode,ap.entityCode, a.requestId,a.status,a.createdAt,a.title,'searchByEntityCode'
         )from ApprovalRequest a join Applications ap on a.recordId = ap.id
             where ap.entityCode = :entityCode
     """)
@@ -42,7 +42,7 @@ public interface ApprovalRequestRepository extends JpaRepository<ApprovalRequest
 
     @Query("""
         select new com.example.hoangyenbakery.entity.dto.response.ApprovalMatrixRes(
-                ap.applicationCode,ap.entityCode, a.requestId,a.status,a.createdAt,a.title,'searchByApCode'
+               ap.id, ap.applicationCode,ap.entityCode, a.requestId,a.status,a.createdAt,a.title,'searchByApCode'
         )from ApprovalRequest a join Applications ap on a.recordId = ap.id
             where ap.applicationCode = :apCode
     """)

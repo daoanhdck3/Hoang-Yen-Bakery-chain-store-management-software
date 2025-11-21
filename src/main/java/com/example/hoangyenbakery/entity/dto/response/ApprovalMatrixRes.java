@@ -8,6 +8,7 @@ import java.time.LocalDateTime;
 
 @Data
 public class ApprovalMatrixRes {
+    private Long applicationId;
     private String searchBy;
     private String applicationCode;
     private String entityCode;
@@ -18,7 +19,8 @@ public class ApprovalMatrixRes {
 
     public ApprovalMatrixRes(ApprovalMatrix approvalMatrix) {}
 
-    public ApprovalMatrixRes(String applicationCode, String entityCode, Long requestId, String status, LocalDateTime createdAt, String title) {
+    public ApprovalMatrixRes(Long applicationId , String applicationCode, String entityCode, Long requestId, String status, LocalDateTime createdAt, String title) {
+        this.applicationId = applicationId;
         this.applicationCode = applicationCode;
         this.entityCode = entityCode;
         this.requestId = requestId;
@@ -26,7 +28,8 @@ public class ApprovalMatrixRes {
         this.createdAt = createdAt;
         this.title = title;
     }
-    public ApprovalMatrixRes(String applicationCode, String entityCode, Long requestId, String status, LocalDateTime createdAt, String title, String searchBy) {
+    public ApprovalMatrixRes(Long applicationId, String applicationCode, String entityCode, Long requestId, String status, LocalDateTime createdAt, String title, String searchBy) {
+        this.applicationId = applicationId;
         this.applicationCode = applicationCode;
         this.entityCode = entityCode;
         this.requestId = requestId;

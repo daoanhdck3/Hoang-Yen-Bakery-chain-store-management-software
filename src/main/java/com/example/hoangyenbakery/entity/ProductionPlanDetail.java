@@ -40,7 +40,7 @@ public class ProductionPlanDetail {
     private int roundedQuantity;
 
     @Column(name = "real_quantity")
-    private int realQuantity;
+    private Integer realQuantity;
 
     @Column(name = "note")
     private String note;
