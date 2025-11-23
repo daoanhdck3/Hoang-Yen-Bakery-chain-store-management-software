@@ -181,6 +181,9 @@ public class ProductionPlanServiceImpl implements ProductionPlanService {
 
         if (!PlanStatus.APPROVE.toString().equals(plan.getStatus())) throw new BadRequestException("kế hoạch chưa sản xuất");
 
+        plan.setStatus(PlanStatus.WAIT_TO_COMPLETE.toString());
+        productionPlanRepository.save(plan);
+
         //cập nhật số lượng sản xuất thực tế
         productionPlanDetailService.proccessSuccess(processPlanSuccessReq);
 
