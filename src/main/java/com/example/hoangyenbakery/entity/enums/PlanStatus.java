@@ -5,5 +5,6 @@ public enum PlanStatus {
     PENDING,
     APPROVE,
     REJECT,
+    WAIT_TO_COMPLETE,
     COMPLETE
 }
