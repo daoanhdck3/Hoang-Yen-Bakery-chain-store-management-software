@@ -1,5 +1,6 @@
 package com.example.hoangyenbakery.service;
 
+import com.example.hoangyenbakery.entity.Order;
 import com.example.hoangyenbakery.entity.dto.request.customer.CustomerRequest;
 import com.example.hoangyenbakery.entity.Customer;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
@@ -16,6 +17,8 @@ public interface CustomerService {
     ServiceResult<CustomerResponse> createCustomer(CustomerRequest request);
 
     ServiceResult<CustomerResponse> updateCustomer(Long id, CustomerRequest request);
+
+    void updateCustomerAfterPayment(Long customerId, Order order);
 
     ServiceResult<Void> deleteCustomer(Long id);
     ServiceResult<Customer> addCustomer(Customer customer);

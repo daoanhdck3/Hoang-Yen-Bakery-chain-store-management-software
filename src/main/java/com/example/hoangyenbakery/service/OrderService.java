@@ -26,6 +26,8 @@ public interface OrderService {
 
     ServiceResult<Page<OrderResponse>> getOrderList(Pageable pageable);
 
+    ServiceResult<Order> verifyPayment(Long orderId);
+
     ServiceResult<Page<OrderResponse>> searchOrderList(String search, Pageable pageable);
 
     ServiceResult<Page<OrderResponse>> searchListOrderByPriceRange(BigDecimal minPrice, BigDecimal maxPrice, Pageable pageable);

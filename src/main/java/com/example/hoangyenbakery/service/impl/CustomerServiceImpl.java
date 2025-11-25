@@ -1,6 +1,7 @@
 package com.example.hoangyenbakery.service.impl;
 
 import com.example.hoangyenbakery.entity.Customer;
+import com.example.hoangyenbakery.entity.Order;
 import com.example.hoangyenbakery.entity.dto.request.customer.CustomerRequest;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import com.example.hoangyenbakery.entity.dto.response.customer.CustomerResponse;
@@ -15,7 +16,10 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import java.util.Optional;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+
+import static com.example.hoangyenbakery.entity.enums.MemberLevel.*;
 
 @Service
 @RequiredArgsConstructor
@@ -87,6 +91,48 @@ public class CustomerServiceImpl implements CustomerService {
         response.setMemberLevel(customer.getMemberLevel());
 
         return ServiceResult.success(response,"Update Customer Success");
+    }
+
+    @Override
+    @Transactional
+    public void updateCustomerAfterPayment(Long customerId, Order order) {
+
+        if (customerId == null || order == null) {
+            ServiceResult.fail("404", "CustomerId or Order is null");
+            return;
+        }
+
+        Customer customer = customerRepository.findById(customerId)
+                .orElse(null);
+
+        if (customer == null) {
+            ServiceResult.fail("404", "Customer not found");
+            return;
+        }
+
+        BigDecimal totalAmount = order.getTotalAmount();
+        int earnedPoints = totalAmount.divide(new BigDecimal("10000")).intValue();
+        if(customer.getLoyaltyPoints() == null) {
+            customer.setLoyaltyPoints(earnedPoints);
+        }
+        int newTotalPoints = customer.getLoyaltyPoints() + earnedPoints;
+        customer.setLoyaltyPoints(newTotalPoints);
+        customer.setUpdatedAt(LocalDateTime.now());
+
+        if (newTotalPoints >= 1000) {
+            customer.setMemberLevel(String.valueOf(DIAMOND));
+        } else if (newTotalPoints >= 500) {
+            customer.setMemberLevel(String.valueOf(GOLD));
+        } else if (newTotalPoints >= 200) {
+            customer.setMemberLevel(String.valueOf(SILVER));
+        } else {
+            customer.setMemberLevel(String.valueOf(STANDARD));
+        }
+
+        customerRepository.save(customer);
+
+        ServiceResult.success(customer,
+                "Payment completed. Earned " + earnedPoints + " points. Total = " + newTotalPoints);
     }
 
     @Transactional

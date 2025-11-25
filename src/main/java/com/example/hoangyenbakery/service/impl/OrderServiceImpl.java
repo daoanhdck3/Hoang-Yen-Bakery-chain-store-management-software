@@ -240,6 +240,21 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
+    public ServiceResult<Order> verifyPayment(Long orderId) {
+
+        Order order = orderRepository.findByOrderId(orderId).orElse(null);
+        if (order == null) {
+            return ServiceResult.fail("404", "Not found order");
+        }
+        if(!order.getStatus().equals(String.valueOf(DONE))){
+
+            return ServiceResult.fail("404", "Order not yet done");
+        }
+        return ServiceResult.success(order, "Verify payment successfully");
+
+    }
+
+    @Override
     public ServiceResult<Page<OrderResponse>> getOrderList(Pageable pageable) {
         Page<OrderResponse> orders = orderRepository.getListOrder(pageable);
         if (orders.isEmpty()) throw new NotFound("Order not found");

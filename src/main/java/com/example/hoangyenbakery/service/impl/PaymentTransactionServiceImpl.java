@@ -7,6 +7,7 @@ import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import com.example.hoangyenbakery.exception.RequestNullException;
 import com.example.hoangyenbakery.repository.OrderRepository;
 import com.example.hoangyenbakery.repository.PaymentTransactionRepository;
+import com.example.hoangyenbakery.service.CustomerService;
 import com.example.hoangyenbakery.service.PaymentTransactionService;
 import com.example.hoangyenbakery.service.WarehouseService;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +25,7 @@ public class PaymentTransactionServiceImpl implements PaymentTransactionService 
     private final OrderRepository orderRepository;
 
     private final WarehouseService warehouseService;
+    private final CustomerService customerService;
 
     @Override
     public ServiceResult<PaymentTransaction> addPaymentTransaction(PaymentTransactionRequest request) {
@@ -54,6 +56,9 @@ public class PaymentTransactionServiceImpl implements PaymentTransactionService 
         Order order = orderRepository.findByOrderIdAndStatus(transaction.getOrderId(), String.valueOf(WAITING_PAYMENT)).orElse(null);
         if(order == null)
             throw new RequestNullException("Order not found");
+        if(order.getCustomerId() != null){
+            customerService.updateCustomerAfterPayment(order.getCustomerId(), order);
+        }
         Boolean updateWarehouse = warehouseService.updateWarehouseByOrderId(order.getOrderId());
         if(!updateWarehouse)
             throw new RequestNullException("Warehouse not found");
