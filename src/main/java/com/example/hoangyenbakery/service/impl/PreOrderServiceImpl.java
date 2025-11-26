@@ -167,7 +167,7 @@ public class PreOrderServiceImpl implements PreOrderService {
 
     @Override
     public ServiceResult<List<PreOrderDetail>> getAllPreOrderDetailsByBranch(Long branchId) {
-        List<PreOrderDetail> preOrderDetailList = preOrderDetailRepository.findByIsDeletedIsFalseAndBranchIdAndStatus(branchId, PreOrderDetailStatus.SUCCESS.toString());
+        List<PreOrderDetail> preOrderDetailList = preOrderDetailRepository.findByIsDeletedIsFalseAndBranchIdAndStatus(branchId, PreOrderDetailStatus.PRODUCTION_SUCCESS.toString());
         return ServiceResult.success(preOrderDetailList,"Get All Pre Order Details");
     }
 }
