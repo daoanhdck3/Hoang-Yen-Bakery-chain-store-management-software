@@ -9,6 +9,7 @@ import com.example.hoangyenbakery.entity.dto.response.PdfFileDto;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import com.example.hoangyenbakery.entity.enums.ApprovalBeanName;
 import com.example.hoangyenbakery.entity.enums.ModuleCode;
+import com.example.hoangyenbakery.entity.enums.PurchaseOrderStatus;
 import com.example.hoangyenbakery.exception.NotFound;
 import com.example.hoangyenbakery.matrix.ApproveMatrixService;
 import com.example.hoangyenbakery.repository.MaterialCodeRepository;
@@ -132,6 +133,9 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
         }
 
         purchaseOrderItemRepository.saveAll(listSave);
+
+        purchaseOrder.setStatus(PurchaseOrderStatus.PENDING.toString());
+        purchaseOrderRepository.save(purchaseOrder);
 
         //taọ đơn đến warehouse manager
         Applications application = Applications.builder()

@@ -2,9 +2,11 @@ package com.example.hoangyenbakery.service.impl;
 
 import com.example.hoangyenbakery.entity.*;
 import com.example.hoangyenbakery.entity.dto.request.ImportProductFromPlan;
+import com.example.hoangyenbakery.entity.dto.request.RequestSendProduct;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import com.example.hoangyenbakery.entity.enums.ApprovalBeanName;
 import com.example.hoangyenbakery.entity.enums.ModuleCode;
+import com.example.hoangyenbakery.entity.enums.PreOrderStatus;
 import com.example.hoangyenbakery.entity.enums.ProductStatus;
 import com.example.hoangyenbakery.matrix.ApproveMatrixService;
 import com.example.hoangyenbakery.repository.*;
@@ -14,10 +16,7 @@ import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -32,6 +31,9 @@ public class WareHouseHQServiceImpl implements WareHouseHQService {
     private final GeneralService generalService;
     private final ProductionBatchRepository productionBatchRepository;
     private final ProductCodeRepository productCodeRepository;
+    private final PreOrderDetailRepository preOrderDetailRepository;
+    private final PreOrderRepository preOrderRepository;
+    private final ProductSendRepository productSendRepository;
 
     /**
      * tạo các bản ghi product từ production plan detail
@@ -90,10 +92,71 @@ public class WareHouseHQServiceImpl implements WareHouseHQService {
                 .entityId(productionBatch.getBatchId())
                 .entityName("com.example.hoangyenbakery.repository.ProductionBatchRepository")
                 .entityCode(plan.getPlanCode())
-                .beanName(ApprovalBeanName.IMPORT_MATERIAL.toString())
+                .beanName(ApprovalBeanName.IMPORT_PRODUCT_FROM_PLAN.toString())
                 .build();
 
         approveMatrixService.createRequest(applications, ModuleCode.WAREHOUSE_STAFF_TO_MANAGER, ApprovalBeanName.IMPORT_PRODUCT_FROM_PLAN);
         return ServiceResult.success(applications,"import production from production plan");
+    }
+
+    @Override
+    public ServiceResult<Applications> requestSendProduct(Long branchId, RequestSendProduct requestSendProduct) {
+        List<PreOrderDetail> preOrderDetailList = preOrderDetailRepository.findByIsDeletedIsFalseAndBranchIdAndStatus(branchId, PreOrderStatus.PRODUCTION_SUCCESS.toString());
+
+        List<Product> listProductInHQ = productRepository.findByIsDeletedIsFalseAndBranchIdAndStatus(1L, ProductStatus.APPROVED.toString());
+        Map<String, Product> productMap = listProductInHQ.stream()
+                .collect(Collectors.toMap(
+                        Product::getProductCode,
+                        product -> product
+                ));
+
+        ProductSend productSend = ProductSend.builder()
+                .sendCode(generalService.generateProductSendCode())
+                .createdBy(generalService.getCurrentUser().getUsername())
+                .createdDate(LocalDateTime.now())
+                .isDeleted(false)
+                .status(ProductStatus.PENDING.toString())
+                .build();
+        productSendRepository.save(productSend);
+        List<Product> listSave = new ArrayList<>();
+        for (PreOrderDetail preOrderDetail : preOrderDetailList) {
+            Product productInHQ = productMap.get(preOrderDetail.getProductCode());
+            Product productSendToBranch = Product.builder()
+                    .productCode(productInHQ.getProductCode())
+                    .productName(productInHQ.getProductName())
+                    .price(productInHQ.getPrice())
+                    .imageSource(productInHQ.getImageSource())
+                    .isCurrent(true)
+                    .createdBy(generalService.getCurrentUser().getUsername())
+                    .createdDate(LocalDateTime.now())
+                    .isDeleted(false)
+                    .categoryId(productInHQ.getCategoryId())
+                    .productionBatch(productInHQ.getProductionBatch())
+                    .productSend(productSend.getSendId())
+                    .status(ProductStatus.PENDING.toString())
+                    .branchId(branchId)
+                    .quantity(requestSendProduct.getRealQuantitySend().get(preOrderDetail.getPreorderDetailId()))
+                    .build();
+
+            listSave.add(productRepository.save(productSendToBranch));
+        }
+        productRepository.saveAll(listSave);
+
+        Applications applications = Applications.builder()
+                .applicationCode(generalService.generateApplicationCode())
+                .applicationName("Yêu cầu xuất thành phẩm đến chi nhánh: "+generalService.getBranchName(branchId))
+                .createdBy(generalService.getCurrentUser().getUsername())
+                .createdDate(LocalDateTime.now())
+                .requestingDepartment(ModuleCode.WAREHOUSE_STAFF_TO_MANAGER.name())
+                .entityId(productSend.getSendId())
+                .entityCode(productSend.getSendCode())
+                .entityName("com.example.hoangyenbakery.repository.ProductRepository")
+                .beanName(ApprovalBeanName.REQUEST_EXPORT_PRODUCT.toString())
+                .build();
+
+        approveMatrixService.createRequest(applications,
+                ModuleCode.WAREHOUSE_STAFF_TO_MANAGER,
+                ApprovalBeanName.REQUEST_EXPORT_PRODUCT);
+        return ServiceResult.success(applications,"request ex product");
     }
 }

@@ -99,4 +99,7 @@ public class Applications {
 
     @Column(name = "bean_name")
     private String beanName;
+
+    @Column(name = "pre_order_ids")
+    private String preOrderIds;
 }

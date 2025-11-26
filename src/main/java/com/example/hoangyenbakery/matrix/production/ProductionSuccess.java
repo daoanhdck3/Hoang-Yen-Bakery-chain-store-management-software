@@ -1,15 +1,24 @@
 package com.example.hoangyenbakery.matrix.production;
 
 import com.example.hoangyenbakery.entity.Applications;
+import com.example.hoangyenbakery.entity.PreOrderDetail;
 import com.example.hoangyenbakery.entity.ProductionPlan;
+import com.example.hoangyenbakery.entity.ProductionPlanDetail;
 import com.example.hoangyenbakery.entity.enums.PlanStatus;
+import com.example.hoangyenbakery.entity.enums.PreOrderStatus;
 import com.example.hoangyenbakery.exception.NotFound;
 import com.example.hoangyenbakery.matrix.ApprovalActionHandler;
 import com.example.hoangyenbakery.matrix.GeneralMatrixService;
 import com.example.hoangyenbakery.repository.ApplicationsRepository;
+import com.example.hoangyenbakery.repository.PreOrderDetailRepository;
+import com.example.hoangyenbakery.repository.ProductionPlanDetailRepository;
 import com.example.hoangyenbakery.repository.ProductionPlanRepository;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Component;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Component("PRODUCTION_SUCCESS")
 @AllArgsConstructor
@@ -18,15 +27,31 @@ public class ProductionSuccess implements ApprovalActionHandler {
     private final GeneralMatrixService generalMatrixService;
     private final ApplicationsRepository applicationsRepository;
     private final ProductionPlanRepository productionPlanRepository;
+    private final ProductionPlanDetailRepository productionPlanDetailRepository;
+    private final PreOrderDetailRepository preOrderDetailRepository;
 
     @Override
     public void onApproved(Long recordId) {
         Applications applications = generalMatrixService.getApplication(recordId);
-        ProductionPlan plan = productionPlanRepository.findByPlanId(applications.getPlanId())
+        ProductionPlan plan = productionPlanRepository.findByPlanId(applications.getEntityId())
                 .orElseThrow(() -> new NotFound("Not found production plan"));
 
         plan.setStatus(PlanStatus.COMPLETE.toString());
         productionPlanRepository.save(plan);
+
+        List<ProductionPlanDetail> planDetailList = productionPlanDetailRepository.findByPlanId(plan.getPlanId());
+        List<Long> preorderDetailId = planDetailList.stream()
+                .map(ProductionPlanDetail::getPreorderId)
+                .collect(Collectors.toList());
+
+        List<PreOrderDetail> preOrderDetailList = preOrderDetailRepository.findAllById(preorderDetailId);
+        List<PreOrderDetail> listSave = new ArrayList<>();
+        for (PreOrderDetail preOrderDetail : preOrderDetailList) {
+            preOrderDetail.setStatus(PreOrderStatus.PRODUCTION_SUCCESS.toString());
+
+            listSave.add(preOrderDetail);
+        }
+        preOrderDetailRepository.saveAll(listSave);
     }
 
     @Override

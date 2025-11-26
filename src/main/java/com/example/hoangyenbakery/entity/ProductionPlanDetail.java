@@ -65,4 +65,7 @@ public class ProductionPlanDetail {
 
     @Column(name = "branch_id")
     private Long branchId;
+
+    @Column(name = "preorder_id")
+    private Long preorderId;
 }

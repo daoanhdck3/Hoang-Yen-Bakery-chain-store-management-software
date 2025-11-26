@@ -4,6 +4,7 @@ import com.example.hoangyenbakery.entity.*;
 import com.example.hoangyenbakery.entity.dto.jpa.MaterialCountDto;
 import com.example.hoangyenbakery.entity.dto.response.MaterialForProductionDto;
 import com.example.hoangyenbakery.entity.enums.PlanStatus;
+import com.example.hoangyenbakery.entity.enums.PreOrderStatus;
 import com.example.hoangyenbakery.entity.enums.PurchaseOrderStatus;
 import com.example.hoangyenbakery.exception.NotFound;
 import com.example.hoangyenbakery.matrix.ApprovalActionHandler;
@@ -34,7 +35,8 @@ public class ProductionPlanHandler implements ApprovalActionHandler {
     private final GeneralService generalService;
     private final PurchaseOrderRepository purchaseOrderRepository;
     private final PurchaseOrderItemRepository purchaseOrderItemRepository;
-
+    private final ProductionPlanDetailRepository productionPlanDetailRepository;
+    private final PreOrderDetailRepository preOrderDetailRepository;
     /**
      * khi duyệt thì check tồn kho và tạo luôn yêu cầu mua đơn hàng
      * */
@@ -42,12 +44,26 @@ public class ProductionPlanHandler implements ApprovalActionHandler {
     public void onApproved(Long recordId) {
         Applications applications = generalMatrixService.getApplication(recordId);
 //        ProductionPlan plan = (ProductionPlan) generalMatrixService.getEntityObject(applications.getId());
-        ProductionPlan plan = productionPlanRepository.findByPlanId(applications.getPlanId())
+        ProductionPlan plan = productionPlanRepository.findByPlanId(applications.getEntityId())
                 .orElseThrow(() -> new NotFound("Not found production plan"));
 
         plan.setStatus(PlanStatus.APPROVE.toString());
 
         productionPlanRepository.save(plan);
+
+        List<ProductionPlanDetail> planDetailList = productionPlanDetailRepository.findByPlanId(plan.getPlanId());
+        List<Long> preorderDetailId = planDetailList.stream()
+                .map(ProductionPlanDetail::getPreorderId)
+                .collect(Collectors.toList());
+
+        List<PreOrderDetail> preOrderDetailList = preOrderDetailRepository.findAllById(preorderDetailId);
+        List<PreOrderDetail> listSave = new ArrayList<>();
+        for (PreOrderDetail preOrderDetail : preOrderDetailList) {
+            preOrderDetail.setStatus(PreOrderStatus.WAIT_TO_PRODUCTION.toString());
+
+            listSave.add(preOrderDetail);
+        }
+        preOrderDetailRepository.saveAll(listSave);
 
         //danh sách nguyên liệu cho sản xuất
         List<MaterialForProductionDto> materialForProductionList = materialForProductionRepository
@@ -135,7 +151,7 @@ public class ProductionPlanHandler implements ApprovalActionHandler {
     public void onRejected(Long recordId) {
         Applications applications = generalMatrixService.getApplication(recordId);
 //        ProductionPlan plan = (ProductionPlan) generalMatrixService.getEntityObject(applications.getId());
-        ProductionPlan plan = productionPlanRepository.findByPlanId(applications.getPlanId())
+        ProductionPlan plan = productionPlanRepository.findByPlanId(applications.getEntityId())
                 .orElseThrow(() -> new NotFound("Not found production plan"));
 
         plan.setStatus(PlanStatus.REJECT.toString());
