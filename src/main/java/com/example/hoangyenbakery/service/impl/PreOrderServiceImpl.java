@@ -4,6 +4,7 @@ import com.example.hoangyenbakery.entity.*;
 import com.example.hoangyenbakery.entity.dto.request.preorder.ListProductPreOrderReq;
 import com.example.hoangyenbakery.entity.dto.request.preorder.PreOrderReq;
 import com.example.hoangyenbakery.entity.dto.request.productionplan.PlanDetailReq;
+import com.example.hoangyenbakery.entity.dto.response.PreOrderSendCountShift;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import com.example.hoangyenbakery.entity.enums.PreOrderDetailStatus;
 import com.example.hoangyenbakery.entity.enums.ProductionShift;
@@ -21,12 +22,12 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -166,8 +167,33 @@ public class PreOrderServiceImpl implements PreOrderService {
     }
 
     @Override
-    public ServiceResult<List<PreOrderDetail>> getAllPreOrderDetailsByBranch(Long branchId) {
-        List<PreOrderDetail> preOrderDetailList = preOrderDetailRepository.findByIsDeletedIsFalseAndBranchIdAndStatus(branchId, PreOrderDetailStatus.SUCCESS.toString());
+    public ServiceResult<List<PreOrderSendCountShift>> getAllPreOrderDetailsByBranch() {
+        List<PreOrderSendCountShift> result = preOrderDetailRepository.getPreorderSendNative().stream()
+                .map(r -> {
+                    // r[6] là array Long[]
+                    List<Long> detailIds = r[6] != null
+                            ? Arrays.asList((Long[]) r[6])
+                            : Collections.emptyList();
+
+                    return new PreOrderSendCountShift(
+                            (String) r[0],                                  // branchName
+                            ((java.sql.Date) r[1]).toLocalDate(),           // createdDate
+                            (String) r[2],                                  // shift
+                            ((Number) r[3]).intValue(),                     // totalOrders
+                            ((Number) r[4]).intValue(),                     // totalQuantity
+                            (BigDecimal) r[5],                              // totalAmount
+                            detailIds                                       // preorderDetailIds
+                    );
+                })
+                .collect(Collectors.toList());
+
+        return ServiceResult.success(result, "Get All Pre Order Details");
+    }
+
+    @Override
+    public ServiceResult<List<PreOrderDetail>> getPreorderDetailByIds(List<Long> ids) {
+        List<PreOrderDetail> preOrderDetailList = preOrderDetailRepository.findAllByPreorderDetailIdIn(ids);
         return ServiceResult.success(preOrderDetailList,"Get All Pre Order Details");
     }
+
 }

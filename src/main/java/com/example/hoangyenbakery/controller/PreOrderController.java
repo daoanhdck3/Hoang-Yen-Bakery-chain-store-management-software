@@ -5,6 +5,7 @@ import com.example.hoangyenbakery.entity.PreOrderDetail;
 import com.example.hoangyenbakery.entity.dto.request.preorder.PreOrderReq;
 import com.example.hoangyenbakery.entity.dto.request.productionplan.PlanDetailReq;
 import com.example.hoangyenbakery.entity.dto.response.ApiResponse;
+import com.example.hoangyenbakery.entity.dto.response.PreOrderSendCountShift;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import com.example.hoangyenbakery.service.PreOrderService;
 import lombok.AllArgsConstructor;
@@ -69,9 +70,18 @@ public class PreOrderController {
                 .body(ApiResponse.success(result.getData(), result.getMessage()));
     }
 
-    @GetMapping("/production-success/branch/{id}")
-    private ResponseEntity<ApiResponse<List<PreOrderDetail>>> getAllPreOrdersByBranch(@PathVariable Long id){
-        ServiceResult<List<PreOrderDetail>> result = preOrderService.getAllPreOrderDetailsByBranch(id);
+    @GetMapping("/send")
+    private ResponseEntity<ApiResponse<List<PreOrderSendCountShift>>> getAllPreOrdersByBranch(){
+        ServiceResult<List<PreOrderSendCountShift>> result = preOrderService.getAllPreOrderDetailsByBranch();
+
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(ApiResponse.success(result.getData(),result.getMessage()));
+    }
+
+    @GetMapping("/send-details")
+    private ResponseEntity<ApiResponse<List<PreOrderDetail>>> getAllPreOrdersByBranchDetail(@RequestBody List<Long> ids){
+        ServiceResult<List<PreOrderDetail>> result = preOrderService.getPreorderDetailByIds(ids);
 
         return ResponseEntity
                 .status(HttpStatus.OK)
