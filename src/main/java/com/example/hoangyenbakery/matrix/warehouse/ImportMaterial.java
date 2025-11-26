@@ -2,6 +2,7 @@ package com.example.hoangyenbakery.matrix.warehouse;
 
 import com.example.hoangyenbakery.entity.*;
 import com.example.hoangyenbakery.entity.enums.MaterialStatus;
+import com.example.hoangyenbakery.entity.enums.PurchaseOrderStatus;
 import com.example.hoangyenbakery.exception.NotFound;
 import com.example.hoangyenbakery.matrix.ApprovalActionHandler;
 import com.example.hoangyenbakery.matrix.GeneralMatrixService;
@@ -42,6 +43,9 @@ public class ImportMaterial implements ApprovalActionHandler {
 
         PurchaseOrder purchaseOrder = purchaseOrderRepository.findById(applications.getEntityId())
                 .orElseThrow(() -> new NotFound("Purchase Order Not Found"));
+
+        purchaseOrder.setStatus(PurchaseOrderStatus.SUCCESS.toString());
+        purchaseOrderRepository.save(purchaseOrder);
 
         List<PurchaseOrderItem> purchaseOrderItemList = purchaseOrderItemRepository.findAllByIsDeletedIsFalseAndPoId(purchaseOrder.getPoId());
 
