@@ -1,5 +1,6 @@
 package com.example.hoangyenbakery.controller;
 
+import com.example.hoangyenbakery.entity.Order;
 import com.example.hoangyenbakery.entity.PaymentTransaction;
 import com.example.hoangyenbakery.entity.dto.request.order.AddToCartRequest;
 import com.example.hoangyenbakery.entity.dto.response.*;
@@ -99,8 +100,22 @@ public class OrderController {
                 .body(ApiResponse.fail(HttpStatus.BAD_REQUEST, result.getMessage()));
     }
 
+    @GetMapping("/verify-payment/{orderId}")
+    public ResponseEntity<ApiResponse<?>> verifyPayment(@PathVariable("orderId") Long orderId) {
+        ServiceResult<Order> result = orderService.verifyPayment(orderId);
+        if(result.isSuccess()) {
+            return ResponseEntity
+                    .status(HttpStatus.OK)
+                    .body(ApiResponse.success(result.getData(), result.getMessage()));
+        }
+        return ResponseEntity
+                .status(HttpStatus.NO_CONTENT)
+                .body(ApiResponse.fail(HttpStatus.BAD_REQUEST, result.getMessage()));
+
+    }
+
     @GetMapping("/orders")
-    public ResponseEntity<ApiResponse<Page<OrderResponse>>> getOrderList(@PathVariable("status") String status,
+    public ResponseEntity<ApiResponse<Page<OrderResponse>>> getOrderList(@RequestParam("status") String status,
                                                                          @PageableDefault(page = 0, size = 10, sort = "createdAt", direction = org.springframework.data.domain.Sort.Direction.DESC)
                                                                          Pageable pageable) {
         ServiceResult<Page<OrderResponse>> result;

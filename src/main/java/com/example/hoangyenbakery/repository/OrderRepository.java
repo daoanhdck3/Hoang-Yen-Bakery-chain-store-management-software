@@ -18,6 +18,8 @@ import java.util.Optional;
 @Repository
 public interface OrderRepository extends JpaRepository<Order, Long> {
 
+    Optional<Order> findByOrderId(Long orderId);
+
     Optional<Order> findByCustomerIdAndStatusAndIsDeletedFalse(Long customerId, String Status);
 
     Optional<Order> findByOrderIdAndStatus(Long orderId, String Status);
