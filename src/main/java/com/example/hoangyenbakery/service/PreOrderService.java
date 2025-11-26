@@ -9,6 +9,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 public interface PreOrderService {
@@ -19,4 +20,5 @@ public interface PreOrderService {
     ServiceResult<PreOrder> deletePreOrder(Long preOrderId);
     ServiceResult<Page<PreOrder>> getAllPreOrdersByBranchId( int page, int size);
     ServiceResult<Page<PlanDetailReq>> getAllPreOrderDetails(int page, int size);
+    ServiceResult<List<PreOrderDetail>> getAllPreOrderDetailsByBranch(Long branchId);
 }

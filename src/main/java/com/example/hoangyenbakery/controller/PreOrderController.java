@@ -15,6 +15,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @RestController
 @RequestMapping("/pre-order")
@@ -68,4 +69,12 @@ public class PreOrderController {
                 .body(ApiResponse.success(result.getData(), result.getMessage()));
     }
 
+    @GetMapping("/production-success/branch/{id}")
+    private ResponseEntity<ApiResponse<List<PreOrderDetail>>> getAllPreOrdersByBranch(@PathVariable Long id){
+        ServiceResult<List<PreOrderDetail>> result = preOrderService.getAllPreOrderDetailsByBranch(id);
+
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(ApiResponse.success(result.getData(),result.getMessage()));
+    }
 }

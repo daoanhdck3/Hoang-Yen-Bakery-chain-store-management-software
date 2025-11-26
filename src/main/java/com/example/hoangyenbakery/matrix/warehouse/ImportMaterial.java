@@ -44,7 +44,7 @@ public class ImportMaterial implements ApprovalActionHandler {
         PurchaseOrder purchaseOrder = purchaseOrderRepository.findById(applications.getEntityId())
                 .orElseThrow(() -> new NotFound("Purchase Order Not Found"));
 
-        purchaseOrder.setStatus(PurchaseOrderStatus.SUCCESS.toString());
+        purchaseOrder.setStatus(PurchaseOrderStatus.APPROVED.toString());
         purchaseOrderRepository.save(purchaseOrder);
 
         List<PurchaseOrderItem> purchaseOrderItemList = purchaseOrderItemRepository.findAllByIsDeletedIsFalseAndPoId(purchaseOrder.getPoId());
