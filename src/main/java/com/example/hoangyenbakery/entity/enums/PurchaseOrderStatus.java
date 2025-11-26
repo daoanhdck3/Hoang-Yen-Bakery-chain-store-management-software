@@ -1,5 +1,5 @@
 package com.example.hoangyenbakery.entity.enums;
 
 public enum PurchaseOrderStatus {
-    CREATED,SUCCESS,CANCELLED,PENDING
+    CREATED,APPROVED,REJECTED,PENDING
 }
