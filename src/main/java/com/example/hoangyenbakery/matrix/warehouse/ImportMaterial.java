@@ -68,7 +68,7 @@ public class ImportMaterial implements ApprovalActionHandler {
                     .imageSource(materialCode.getImageSource())
                     .unitOfMeasure(materialCode.getUom())
                     .status(MaterialStatus.AVAILABLE.toString())
-                    .unitCost(materialCode.getUnitCost())
+                    .unitCost(materialCode.getPrice())
                     .createdAt(LocalDateTime.now())
                     .isDeleted(false)
                     .materialCode(materialCode.getMaterialCode())
