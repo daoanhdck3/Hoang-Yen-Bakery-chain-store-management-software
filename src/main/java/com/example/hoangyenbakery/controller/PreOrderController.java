@@ -79,12 +79,13 @@ public class PreOrderController {
                 .body(ApiResponse.success(result.getData(),result.getMessage()));
     }
 
-    @GetMapping("/send-details")
-    private ResponseEntity<ApiResponse<List<PreOrderDetail>>> getAllPreOrdersByBranchDetail(@RequestBody List<Long> ids){
+    @PostMapping("/send-details")
+    public ResponseEntity<ApiResponse<List<PreOrderDetail>>> getAllPreOrdersByBranchDetail(
+            @RequestBody List<Long> ids) {
+
         ServiceResult<List<PreOrderDetail>> result = preOrderService.getPreorderDetailByIds(ids);
 
         return ResponseEntity
-                .status(HttpStatus.OK)
-                .body(ApiResponse.success(result.getData(),result.getMessage()));
+                .ok(ApiResponse.success(result.getData(), result.getMessage()));
     }
 }
