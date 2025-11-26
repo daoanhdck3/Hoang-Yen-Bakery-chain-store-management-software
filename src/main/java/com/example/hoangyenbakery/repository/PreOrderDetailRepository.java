@@ -10,12 +10,14 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Repository
 public interface PreOrderDetailRepository extends JpaRepository<PreOrderDetail, Long> {
     @Query("""
         SELECT new com.example.hoangyenbakery.entity.dto.request.productionplan.PlanDetailReq(
             c.branchId,
+            c.preorderDetailId,
             c.productCode,
             c.quantity,
             c.note
@@ -31,4 +33,6 @@ public interface PreOrderDetailRepository extends JpaRepository<PreOrderDetail, 
             @Param("createdAtBefore") LocalDateTime createdAtBefore,
             Pageable pageable
     );
+
+    List<PreOrderDetail> findByIsDeletedIsFalseAndBranchIdAndStatus(Long branchId, String status);
 }

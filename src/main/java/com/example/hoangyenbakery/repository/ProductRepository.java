@@ -48,10 +48,14 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
       AND w.isDeleted = false
       AND w.quantity > 0
       AND p.isDeleted = false
+      AND p.status = 'APPROVED'
 """)
     Page<ProductResponse> findProductsInWarehouseByBranch(@Param("branchId") Long branchId, Pageable pageable);
     Page<Product> findByIsDeletedFalse(Pageable pageable);
 
     List<Product> findByIsDeletedIsFalseAndBranchIdAndStatusAndProductionBatch(Long branchId, String status, Long productionBatch);
+    List<Product> findByIsDeletedIsFalseAndBranchIdAndStatus(Long branchId, String status);
+
+    List<Product> findAllByProductSend(Long productSend);
 
 }

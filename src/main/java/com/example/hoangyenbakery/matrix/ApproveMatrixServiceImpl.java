@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -63,6 +64,7 @@ public class ApproveMatrixServiceImpl implements ApproveMatrixService {
                 .findApprovalMatrixByModuleIdAndCanApproveAndLevelId(moduleId,true, firstLevel.getLevelId());
 
         //tạo approve chi tết
+        List<ApprovalRequestDetail> listSave = new ArrayList<>();
         for (ApprovalMatrix approver : approvers) {
             ApprovalRequestDetail detail = ApprovalRequestDetail.builder()
                     .requestId(approvalRequest.getRequestId())
@@ -70,14 +72,17 @@ public class ApproveMatrixServiceImpl implements ApproveMatrixService {
                     .approverId(approver.getUserId())
                     .action(null)
                     .build();
-            approvalRequestDetailRepository.save(detail);
+
+            listSave.add(detail);
         }
+        approvalRequestDetailRepository.saveAll(listSave);
     }
 
     @Transactional
-    @Override
     public void approveRequest(Long requestId, String comment) {
         Long approverId = generalService.getCurrentUser().getId();
+
+        // 1. Lấy detail cần duyệt
         ApprovalRequestDetail detail = approvalRequestDetailRepository
                 .findByRequestIdAndApproverIdAndActionIsNull(requestId, approverId)
                 .orElseThrow(() -> new NotFound("Không tìm thấy yêu cầu cần duyệt cho user này!"));
@@ -87,6 +92,7 @@ public class ApproveMatrixServiceImpl implements ApproveMatrixService {
         detail.setActionDate(LocalDateTime.now());
         approvalRequestDetailRepository.save(detail);
 
+        // Skip cùng cấp
         List<ApprovalRequestDetail> sameLevel = approvalRequestDetailRepository
                 .findByRequestIdAndLevelId(detail.getRequestId(), detail.getLevelId());
         for (ApprovalRequestDetail d : sameLevel) {
@@ -98,14 +104,70 @@ public class ApproveMatrixServiceImpl implements ApproveMatrixService {
         }
 
         ApprovalRequest request = approvalRequestRepository.findById(requestId)
-                .orElseThrow(() -> new NotFound("Không tìm thấy request!"));
-        request.setStatus(ApprovalRequestStatus.APPROVED.toString());
+                .orElseThrow(() -> new NotFound("not found approval request"));
+        Long moduleId = request.getModuleId();
+
+        ApprovalLevel current = approvalLevelRepository
+                .findById(detail.getLevelId())
+                .orElseThrow();
+
+        int currentOrder = current.getLevelOrder();
+
+        //  Kiểm tra level tiếp theo
+        ApprovalLevel nextLevel = approvalLevelRepository
+                .findApprovalLevelsByModuleIdAndLevelOrder(moduleId, currentOrder + 1)
+                .orElse(null);
+
+        // CASE 1: Module chỉ có 1 level => duyệt final
+        if (currentOrder == 1 && nextLevel == null) {
+            request.setStatus(ApprovalRequestStatus.APPROVED.toString());
+            approvalRequestRepository.save(request);
+
+            // trigger
+            ApprovalActionHandler handler =
+                    approvalHandlerFactory.getHandler(ApprovalBeanName.valueOf(request.getBeanName()));
+            if (handler != null) handler.onApproved(request.getRecordId());
+            return;
+        }
+
+        // CASE 2: Đây là level 1 và có level 2 → chuyển sang người nhận sửa
+        if (currentOrder == 1 && nextLevel != null) {
+            request.setStatus(ApprovalRequestStatus.WAITING_RECEIVER_EDIT.toString());
+            approvalRequestRepository.save(request);
+            return;
+        }
+
+        // ✔ CASE 3: Duyệt cấp 2 trở đi → duyệt final
+        if (nextLevel == null) {
+            request.setStatus(ApprovalRequestStatus.APPROVED.toString());
+            approvalRequestRepository.save(request);
+
+            // trigger
+            ApprovalActionHandler handler =
+                    approvalHandlerFactory.getHandler(ApprovalBeanName.valueOf(request.getBeanName()));
+            if (handler != null) handler.onApproved(request.getRecordId());
+            return;
+        }
+
+        //  CASE 4: Có level tiếp theo
+        request.setStatus(ApprovalRequestStatus.RESUBMITTED.toString());
         approvalRequestRepository.save(request);
 
-        ApprovalActionHandler handler = approvalHandlerFactory.getHandler(ApprovalBeanName.valueOf(request.getBeanName()));
-        if (handler != null) {
-            handler.onApproved(request.getRecordId());
+        List<ApprovalMatrix> nextApprovers =
+                approvalMatrixRepository.findApprovalMatrixByModuleIdAndCanApproveAndLevelId(
+                        moduleId, true, nextLevel.getLevelId());
+
+        List<ApprovalRequestDetail> listSave = new ArrayList<>();
+        for (ApprovalMatrix approver : nextApprovers) {
+            listSave.add(ApprovalRequestDetail.builder()
+                    .requestId(requestId)
+                    .levelId(nextLevel.getLevelId())
+                    .approverId(approver.getUserId())
+                    .action(null)
+                    .build());
         }
+
+        approvalRequestDetailRepository.saveAll(listSave);
     }
 
     @Transactional
@@ -141,4 +203,43 @@ public class ApproveMatrixServiceImpl implements ApproveMatrixService {
             handler.onRejected(request.getRecordId());
         }
     }
+
+    @Transactional
+    public void receiverResubmit(Long requestId) {
+        ApprovalRequest request = approvalRequestRepository.findById(requestId)
+                .orElseThrow(() -> new NotFound("Không tìm thấy request!"));
+
+        // Chỉ cho gửi lại nếu đang chờ sửa
+        if (!request.getStatus().equals(ApprovalRequestStatus.WAITING_RECEIVER_EDIT.toString())) {
+            throw new RuntimeException("Không trong trạng thái chờ người nhận sửa");
+        }
+
+        // Gửi lại
+        request.setStatus(ApprovalRequestStatus.RESUBMITTED.toString());
+        approvalRequestRepository.save(request);
+
+        Long moduleId = request.getModuleId();
+
+        // Tìm level 2
+        ApprovalLevel level2 = approvalLevelRepository
+                .findApprovalLevelsByModuleIdAndLevelOrder(moduleId, 2)
+                .orElseThrow();
+
+        // Tạo detail cho cấp 2
+        List<ApprovalMatrix> approvers = approvalMatrixRepository
+                .findApprovalMatrixByModuleIdAndCanApproveAndLevelId(
+                        moduleId, true, level2.getLevelId());
+
+        List<ApprovalRequestDetail> listDetails = new ArrayList<>();
+        for (ApprovalMatrix ap : approvers) {
+            listDetails.add(ApprovalRequestDetail.builder()
+                    .requestId(requestId)
+                    .levelId(level2.getLevelId())
+                    .approverId(ap.getUserId())
+                    .action(null)
+                    .build());
+        }
+        approvalRequestDetailRepository.saveAll(listDetails);
+    }
+
 }

@@ -7,6 +7,7 @@ import lombok.Data;
 @AllArgsConstructor
 public class PlanDetailReq {
     private Long fromBranchId;
+    private Long preorderId;
     private String productCode;
     private int quantity;
     private String note;

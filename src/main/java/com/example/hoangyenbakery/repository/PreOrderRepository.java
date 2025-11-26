@@ -7,6 +7,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -19,4 +21,6 @@ public interface PreOrderRepository extends JpaRepository<PreOrder, Long> {
 
     @Query(value = "SELECT nextval('preorder_seq')", nativeQuery = true)
     Long getNextPreorderSeq();
+
+    List<PreOrder> findAllByPreorderIdIn(Collection<Long> preorderIds);
 }

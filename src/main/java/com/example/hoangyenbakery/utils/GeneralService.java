@@ -7,10 +7,7 @@ import com.example.hoangyenbakery.entity.User;
 import com.example.hoangyenbakery.entity.enums.ProductionShift;
 import com.example.hoangyenbakery.entity.enums.UOM;
 import com.example.hoangyenbakery.exception.NotFound;
-import com.example.hoangyenbakery.repository.ApplicationsRepository;
-import com.example.hoangyenbakery.repository.PreOrderRepository;
-import com.example.hoangyenbakery.repository.UomConversionRepository;
-import com.example.hoangyenbakery.repository.UserRepository;
+import com.example.hoangyenbakery.repository.*;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import lombok.AllArgsConstructor;
@@ -34,6 +31,7 @@ public class GeneralService {
     private final UomConversionRepository uomConversionRepository;
     private final PreOrderRepository preOrderRepository;
     private final ApplicationsRepository applicationsRepository;
+    private final BranchRepository branchRepository;
 
     public String generateEmployeeCode(String prefix) {
         String sequenceName = switch (prefix.toUpperCase()) {
@@ -64,7 +62,7 @@ public class GeneralService {
     public String generateNextPreOrderNumber(){
         Long nextVal = preOrderRepository.getNextPreorderSeq();
 
-        return String.format("PO_%06d", nextVal);
+        return String.format("PREORDER%06d", nextVal);
     }
 
     public String generatePlanCode(LocalDate planDate, ProductionShift productionShift){
@@ -127,6 +125,13 @@ public class GeneralService {
 
         return "PO" + String.format("%06d", nextVal);
     }
+    public String generateProductSendCode(){
+        Long nextVal = ((Number) entityManager
+                .createNativeQuery("SELECT nextval('seq_product_send_code')")
+                .getSingleResult()).longValue();
+
+        return "SEND" + String.format("%06d", nextVal);
+    }
 
     public Applications getApplication(Long id){
         return applicationsRepository.findById(id).orElseThrow(() -> new NotFound("Application Not Found"));
@@ -139,5 +144,9 @@ public class GeneralService {
     }
     public User getWHManager(){
         return userRepository.findById(12L).orElseThrow(() -> new NotFound("User not found"));
+    }
+    public String getBranchName(Long branchId){
+        Branch branch = branchRepository.findById(branchId).orElseThrow(() -> new NotFound("Branch not found"));
+        return branch.getBranchName();
     }
 }

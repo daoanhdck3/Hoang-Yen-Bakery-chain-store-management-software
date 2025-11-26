@@ -54,7 +54,7 @@ public class GetProductFromProduction implements ApprovalActionHandler {
 
         List<Product> listSave = new ArrayList<>();
         for (Product product : productList) {
-            product.setStatus(ProductStatus.APPROVED.toString());
+            product.setStatus(ProductStatus.REJECTED.toString());
 
             listSave.add(productRepository.save(product));
         }

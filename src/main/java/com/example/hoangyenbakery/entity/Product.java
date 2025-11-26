@@ -91,4 +91,7 @@ public class Product {
 
     @Column(name = "quantity")
     private Integer quantity;
+
+    @Column(name = "product_send")
+    private Long productSend;
 }
