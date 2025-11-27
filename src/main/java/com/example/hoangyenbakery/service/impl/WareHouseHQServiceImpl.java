@@ -4,10 +4,7 @@ import com.example.hoangyenbakery.entity.*;
 import com.example.hoangyenbakery.entity.dto.request.ImportProductFromPlan;
 import com.example.hoangyenbakery.entity.dto.request.RequestSendProduct;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
-import com.example.hoangyenbakery.entity.enums.ApprovalBeanName;
-import com.example.hoangyenbakery.entity.enums.ModuleCode;
-import com.example.hoangyenbakery.entity.enums.PreOrderStatus;
-import com.example.hoangyenbakery.entity.enums.ProductStatus;
+import com.example.hoangyenbakery.entity.enums.*;
 import com.example.hoangyenbakery.matrix.ApproveMatrixService;
 import com.example.hoangyenbakery.repository.*;
 import com.example.hoangyenbakery.service.WareHouseHQService;
@@ -42,6 +39,9 @@ public class WareHouseHQServiceImpl implements WareHouseHQService {
     public ServiceResult<Applications> getProductFromProduction(ImportProductFromPlan importProductFromPlan) {
         ProductionPlan plan = productionPlanRepository.findById(importProductFromPlan.getPlanId())
                 .orElseThrow(() -> new RuntimeException("productionPlan not found"));
+        plan.setStatus(PlanStatus.WAIT_TO_IMPORT.toString());
+        productionPlanRepository.save(plan);
+
         List<ProductionPlanDetail> planDetailList = productionPlanDetailRepository.findByPlanId(importProductFromPlan.getPlanId());
         List<String> productCodeIn = planDetailList.stream()
                 .map(ProductionPlanDetail::getProductCode)
@@ -101,7 +101,8 @@ public class WareHouseHQServiceImpl implements WareHouseHQService {
 
     @Override
     public ServiceResult<Applications> requestSendProduct(Long branchId, RequestSendProduct requestSendProduct) {
-        List<PreOrderDetail> preOrderDetailList = preOrderDetailRepository.findByIsDeletedIsFalseAndBranchIdAndStatus(branchId, PreOrderStatus.PRODUCTION_SUCCESS.toString());
+        List<Long> preDetailIds = requestSendProduct.getRealQuantitySend().keySet().stream().toList();
+        List<PreOrderDetail> preOrderDetailList = preOrderDetailRepository.findAllByPreorderDetailIdIn(preDetailIds);
 
         List<Product> listProductInHQ = productRepository.findByIsDeletedIsFalseAndBranchIdAndStatus(1L, ProductStatus.APPROVED.toString());
         Map<String, Product> productMap = listProductInHQ.stream()

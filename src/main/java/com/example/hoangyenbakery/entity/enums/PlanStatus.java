@@ -6,5 +6,7 @@ public enum PlanStatus {
     APPROVE,
     REJECT,
     WAIT_TO_COMPLETE,
-    COMPLETE
+    COMPLETE,
+    WAIT_TO_IMPORT,
+    IMPORT,
 }
