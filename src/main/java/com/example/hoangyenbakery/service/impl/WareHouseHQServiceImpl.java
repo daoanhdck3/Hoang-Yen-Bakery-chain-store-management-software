@@ -150,7 +150,7 @@ public class WareHouseHQServiceImpl implements WareHouseHQService {
                 .requestingDepartment(ModuleCode.WAREHOUSE_STAFF_TO_MANAGER.name())
                 .entityId(productSend.getSendId())
                 .entityCode(productSend.getSendCode())
-                .entityName("com.example.hoangyenbakery.repository.ProductRepository")
+                .entityName("com.example.hoangyenbakery.repository.ProductSendRepository")
                 .beanName(ApprovalBeanName.REQUEST_EXPORT_PRODUCT.toString())
                 .build();
 
