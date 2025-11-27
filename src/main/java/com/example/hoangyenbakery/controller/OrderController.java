@@ -115,11 +115,15 @@ public class OrderController {
     }
 
     @GetMapping("/orders")
-    public ResponseEntity<ApiResponse<Page<OrderResponse>>> getOrderList(@RequestParam("status") String status,
-                                                                         @PageableDefault(page = 0, size = 10, sort = "createdAt", direction = org.springframework.data.domain.Sort.Direction.DESC)
-                                                                         Pageable pageable) {
+    public ResponseEntity<ApiResponse<Page<OrderResponse>>> getOrderList(
+            //@RequestParam("status") String status,
+            @RequestParam(value = "status", required = false) String status,
+            @PageableDefault(page = 0, size = 10, sort = "createdAt", direction = org.springframework.data.domain.Sort.Direction.DESC)
+            Pageable pageable) {
+
         ServiceResult<Page<OrderResponse>> result;
-        if (status == null) {
+       // if (status == null) {
+        if (status == null || status.isEmpty() || status.equalsIgnoreCase("ALL")) {
             result = orderService.getOrderList(pageable);
         } else {
             result = orderService.getOrdersByStatus(status, pageable);

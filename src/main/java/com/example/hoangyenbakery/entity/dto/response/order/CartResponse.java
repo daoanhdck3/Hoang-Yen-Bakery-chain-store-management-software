@@ -20,5 +20,7 @@ public class CartResponse {
     private BigDecimal totalAmount;
     private BigDecimal discountAmount;
     private BigDecimal netAmount;
+    private String paymentMethod;
+    private String customerName;
     private List<CartItemResponse> items;
 }

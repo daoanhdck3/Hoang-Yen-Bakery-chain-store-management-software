@@ -140,6 +140,7 @@ public class OrderServiceImpl implements OrderService {
         if(order == null)
             throw new NotFound("Order not found");
         order.setStatus(String.valueOf(DONE));
+        order.setPaymentMethod("Tiền mặt");
         order.setUpdatedAt(LocalDateTime.now());
         orderRepository.save(order);
         AddToCartResponse response = convertToAddToCartResponse(order);
@@ -226,6 +227,13 @@ public class OrderServiceImpl implements OrderService {
                     .build();
         }).collect(Collectors.toList());
 
+
+        String custName = "Khách lẻ";
+        if (order.getCustomerId() != null) {
+            Customer c = customerRepository.findById(order.getCustomerId()).orElse(null);
+            if (c != null) custName = c.getFullName();
+        }
+
         CartResponse cartResponse = CartResponse.builder()
                 .orderId(order.getOrderId())
                 .orderDate(order.getOrderDate())
@@ -233,6 +241,8 @@ public class OrderServiceImpl implements OrderService {
                 .totalAmount(order.getTotalAmount())
                 .discountAmount(order.getDiscountAmount())
                 .netAmount(order.getNetAmount())
+                .paymentMethod(order.getPaymentMethod())
+                .customerName(custName)
                 .items(itemResponses)
                 .build();
 
