@@ -58,4 +58,5 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
     List<Product> findAllByProductSend(Long productSend);
 
+    List<Product> getProductByProductSend(Long productSend);
 }

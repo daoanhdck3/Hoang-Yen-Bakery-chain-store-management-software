@@ -159,4 +159,10 @@ public class WareHouseHQServiceImpl implements WareHouseHQService {
                 ApprovalBeanName.REQUEST_EXPORT_PRODUCT);
         return ServiceResult.success(applications,"request ex product");
     }
+
+    @Override
+    public ServiceResult<List<Product>> getProductSend(Long sendId) {
+        List<Product> result = productRepository.findAllByProductSend(sendId);
+        return ServiceResult.success(result,"get product send");
+    }
 }

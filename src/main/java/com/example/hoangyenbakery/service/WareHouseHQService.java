@@ -1,10 +1,13 @@
 package com.example.hoangyenbakery.service;
 
 import com.example.hoangyenbakery.entity.Applications;
+import com.example.hoangyenbakery.entity.Product;
 import com.example.hoangyenbakery.entity.dto.request.ImportProductFromPlan;
 import com.example.hoangyenbakery.entity.dto.request.RequestSendProduct;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 @Service
 public interface WareHouseHQService {
@@ -18,4 +21,5 @@ public interface WareHouseHQService {
      * */
     ServiceResult<Applications> requestSendProduct(Long branchId, RequestSendProduct requestSendProduct);
 
+    ServiceResult<List<Product>> getProductSend(Long sendId);
 }
