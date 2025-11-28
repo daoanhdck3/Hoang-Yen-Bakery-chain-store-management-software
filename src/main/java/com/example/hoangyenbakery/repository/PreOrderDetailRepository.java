@@ -10,7 +10,9 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.List;
 
 @Repository
@@ -23,15 +25,18 @@ public interface PreOrderDetailRepository extends JpaRepository<PreOrderDetail, 
             c.quantity,
             c.note
         )
-        FROM PreOrderDetail c
+        FROM PreOrderDetail c 
+            join PreOrder p on c.preorderId = p.preorderId 
         WHERE c.isDeleted = false
           AND c.status = :status
-          AND c.createdAt BETWEEN :createdAtAfter AND :createdAtBefore
+          AND p.deliveryTime BETWEEN :shipTimeAt AND :shipTimeEnd
+          AND p.deliveryDate = :shipDate
     """)
     Page<PlanDetailReq> findPlanDetailsByStatusAndCreatedAtBetween(
             @Param("status") String status,
-            @Param("createdAtAfter") LocalDateTime createdAtAfter,
-            @Param("createdAtBefore") LocalDateTime createdAtBefore,
+            @Param("shipTimeAt") LocalTime shipTimeAt,
+            @Param("shipTimeEnd") LocalTime shipTimeEnd,
+            @Param("shipDate") LocalDate  shipDate,
             Pageable pageable
     );
 

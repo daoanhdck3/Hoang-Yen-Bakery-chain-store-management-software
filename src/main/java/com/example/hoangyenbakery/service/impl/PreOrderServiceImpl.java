@@ -145,24 +145,22 @@ public class PreOrderServiceImpl implements PreOrderService {
     }
 
     @Override
-    public ServiceResult<Page<PlanDetailReq>> getAllPreOrderDetails(int page, int size) {
+    public ServiceResult<Page<PlanDetailReq>> getAllPreOrderDetails(LocalDate shipDate,ProductionShift shift, int page, int size) {
         Pageable pageable = PageRequest.of(page, size);
 
-        LocalDateTime now = LocalDateTime.now();
-        LocalDateTime noon = LocalDateTime.of(LocalDate.now(), LocalTime.NOON);
-        LocalDateTime createdAtAfter ;
-        LocalDateTime createdAtBefore ;
+        LocalTime shipTimeAt;
+        LocalTime shipTimeEnd;
+        if (ProductionShift.AM.equals(shift)) {
+            shipTimeAt = LocalTime.of(11,30); //11h30 trưa
+            shipTimeEnd = LocalTime.of(17,30);//5h chiều
+        }else {
+            shipTimeAt = LocalTime.of(7,30);
+            shipTimeEnd = LocalTime.of(11,30);
 
-        if (now.isBefore(noon)) {
-            createdAtAfter = LocalDateTime.of(LocalDate.now(), LocalTime.of(7, 0));   // 7h00 sáng
-            createdAtBefore = LocalDateTime.of(LocalDate.now(), LocalTime.of(11, 30));    // 11h30 trưa
-        } else {
-            createdAtAfter = LocalDateTime.of(LocalDate.now(), LocalTime.of(11, 30)); // 11h30 trưa
-            createdAtBefore = LocalDateTime.of(LocalDate.now(), LocalTime.of(17, 30));     // 17h30 chiều
+            shipDate = shipDate.plusDays(1);
         }
 
-
-        Page<PlanDetailReq> result = preOrderDetailRepository.findPlanDetailsByStatusAndCreatedAtBetween(PreOrderDetailStatus.APPROVED.toString(),createdAtAfter,createdAtBefore,pageable);
+        Page<PlanDetailReq> result = preOrderDetailRepository.findPlanDetailsByStatusAndCreatedAtBetween(PreOrderDetailStatus.APPROVED.toString(),shipTimeAt,shipTimeEnd,shipDate,pageable);
         return ServiceResult.success(result,"Get All Pre Order Details");
     }
 

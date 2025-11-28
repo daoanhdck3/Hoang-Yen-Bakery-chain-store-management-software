@@ -7,6 +7,7 @@ import com.example.hoangyenbakery.entity.dto.request.productionplan.PlanDetailRe
 import com.example.hoangyenbakery.entity.dto.response.ApiResponse;
 import com.example.hoangyenbakery.entity.dto.response.PreOrderSendCountShift;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
+import com.example.hoangyenbakery.entity.enums.ProductionShift;
 import com.example.hoangyenbakery.service.PreOrderService;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -15,6 +16,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -60,10 +62,12 @@ public class PreOrderController {
 
     @GetMapping("/to-production")
     public ResponseEntity<ApiResponse<Page<PlanDetailReq>>> getAllPreOrders(
+            @RequestParam() LocalDate shipDate,
+            @RequestParam() ProductionShift shift,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
     ) {
-        ServiceResult<Page<PlanDetailReq>> result = preOrderService.getAllPreOrderDetails(page, size);
+        ServiceResult<Page<PlanDetailReq>> result = preOrderService.getAllPreOrderDetails(shipDate,shift, page, size);
 
         return ResponseEntity
                 .status(HttpStatus.OK)
