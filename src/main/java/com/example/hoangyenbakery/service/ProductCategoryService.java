@@ -8,6 +8,8 @@ import org.springframework.data.domain.Page;
 public interface ProductCategoryService {
     ServiceResult<Page<ProductCategory>> getAllProductCategory(int page, int size);
 
+    ServiceResult<Page<ProductCategory>> getAllProductCategoryInBranch(int page, int size);
+
     ServiceResult<ProductCategory> getProductCategoryById(Long productCategoryId);
 
     ServiceResult<ProductCategory> addProductCategory(ProductCategoryRequest request);

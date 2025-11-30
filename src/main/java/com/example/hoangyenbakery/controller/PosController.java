@@ -42,7 +42,7 @@ public class PosController {
     public ResponseEntity<ApiResponse<Page<ProductCategory>>> getProductCategory(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
-        ServiceResult<Page<ProductCategory>> result = productCategoryService.getAllProductCategory(page,size);
+        ServiceResult<Page<ProductCategory>> result = productCategoryService.getAllProductCategoryInBranch(page,size);
         if (result.isSuccess()) {
             return ResponseEntity
                     .status(HttpStatus.OK)
