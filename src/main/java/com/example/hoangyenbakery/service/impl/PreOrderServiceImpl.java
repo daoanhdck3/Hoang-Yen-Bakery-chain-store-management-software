@@ -194,4 +194,10 @@ public class PreOrderServiceImpl implements PreOrderService {
         return ServiceResult.success(preOrderDetailList,"Get All Pre Order Details");
     }
 
+    @Override
+    public ServiceResult<List<PreOrderDetail>> getPreorderDetailByPreOrderId(Long preOrderId) {
+        List<PreOrderDetail> preOrderDetailList = preOrderDetailRepository.findAllByPreorderId(preOrderId);
+        return ServiceResult.success(preOrderDetailList,"Get All Pre Order Details");
+    }
+
 }

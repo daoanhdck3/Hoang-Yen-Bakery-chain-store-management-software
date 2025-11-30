@@ -90,6 +90,16 @@ public class PreOrderController {
         ServiceResult<List<PreOrderDetail>> result = preOrderService.getPreorderDetailByIds(ids);
 
         return ResponseEntity
-                .ok(ApiResponse.success(result.getData(), result.getMessage()));
+                .status(HttpStatus.OK)
+                .body(ApiResponse.success(result.getData(),result.getMessage()));
+    }
+
+    @GetMapping("/detail-by/{preOrderId}")
+    public ResponseEntity<ApiResponse<List<PreOrderDetail>>> getPreOrderDetailById(@PathVariable Long preOrderId) {
+        ServiceResult<List<PreOrderDetail>> result = preOrderService.getPreorderDetailByPreOrderId(preOrderId);
+
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(ApiResponse.success(result.getData(),result.getMessage()));
     }
 }

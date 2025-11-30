@@ -80,4 +80,5 @@ public interface PreOrderDetailRepository extends JpaRepository<PreOrderDetail, 
 
     List<PreOrderDetail> findAllByPreorderDetailIdIn(List<Long> ids);
 
+    List<PreOrderDetail> findAllByPreorderId(Long preorderId);
 }
