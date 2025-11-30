@@ -25,4 +25,5 @@ public interface PreOrderService {
     ServiceResult<Page<PlanDetailReq>> getAllPreOrderDetails(LocalDate shipDate, ProductionShift shift, int page, int size);
     ServiceResult<List<PreOrderSendCountShift>> getAllPreOrderDetailsByBranch();
     ServiceResult<List<PreOrderDetail>> getPreorderDetailByIds(List<Long> ids);
+    ServiceResult<List<PreOrderDetail>> getPreorderDetailByPreOrderId(Long preOrderId);
 }
