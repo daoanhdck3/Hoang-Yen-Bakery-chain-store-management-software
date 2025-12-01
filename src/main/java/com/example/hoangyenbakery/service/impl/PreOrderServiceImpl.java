@@ -3,7 +3,7 @@ package com.example.hoangyenbakery.service.impl;
 import com.example.hoangyenbakery.entity.*;
 import com.example.hoangyenbakery.entity.dto.request.preorder.ListProductPreOrderReq;
 import com.example.hoangyenbakery.entity.dto.request.preorder.PreOrderReq;
-import com.example.hoangyenbakery.entity.dto.request.productionplan.PlanDetailReq;
+import com.example.hoangyenbakery.entity.dto.response.PlanDetailRes;
 import com.example.hoangyenbakery.entity.dto.response.PreOrderSendCountShift;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import com.example.hoangyenbakery.entity.enums.PreOrderDetailStatus;
@@ -12,18 +12,15 @@ import com.example.hoangyenbakery.exception.NotFound;
 import com.example.hoangyenbakery.repository.*;
 import com.example.hoangyenbakery.service.CustomerService;
 import com.example.hoangyenbakery.service.PreOrderService;
-import com.example.hoangyenbakery.service.ProductionPlanService;
 import com.example.hoangyenbakery.utils.GeneralService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -145,7 +142,7 @@ public class PreOrderServiceImpl implements PreOrderService {
     }
 
     @Override
-    public ServiceResult<Page<PlanDetailReq>> getAllPreOrderDetails(LocalDate shipDate,ProductionShift shift, int page, int size) {
+    public ServiceResult<Page<PlanDetailRes>> getAllPreOrderDetails(LocalDate shipDate, ProductionShift shift, int page, int size) {
         Pageable pageable = PageRequest.of(page, size);
 
         LocalTime shipTimeAt;
@@ -160,7 +157,7 @@ public class PreOrderServiceImpl implements PreOrderService {
             shipDate = shipDate.plusDays(1);
         }
 
-        Page<PlanDetailReq> result = preOrderDetailRepository.findPlanDetailsByStatusAndCreatedAtBetween(PreOrderDetailStatus.APPROVED.toString(),shipTimeAt,shipTimeEnd,shipDate,pageable);
+        Page<PlanDetailRes> result = preOrderDetailRepository.findPlanDetailsByStatusAndCreatedAtBetween(PreOrderDetailStatus.APPROVED.toString(),shipTimeAt,shipTimeEnd,shipDate,pageable);
         return ServiceResult.success(result,"Get All Pre Order Details");
     }
 

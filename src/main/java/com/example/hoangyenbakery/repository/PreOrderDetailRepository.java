@@ -1,8 +1,7 @@
 package com.example.hoangyenbakery.repository;
 
 import com.example.hoangyenbakery.entity.PreOrderDetail;
-import com.example.hoangyenbakery.entity.dto.request.productionplan.PlanDetailReq;
-import com.example.hoangyenbakery.entity.dto.response.PreOrderSendCountShift;
+import com.example.hoangyenbakery.entity.dto.response.PlanDetailRes;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -11,15 +10,15 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
 
 @Repository
 public interface PreOrderDetailRepository extends JpaRepository<PreOrderDetail, Long> {
     @Query("""
-        SELECT new com.example.hoangyenbakery.entity.dto.request.productionplan.PlanDetailReq(
+        SELECT new com.example.hoangyenbakery.entity.dto.response.PlanDetailRes(
             c.branchId,
+            p.preorderId,
             c.preorderDetailId,
             c.productCode,
             c.quantity,
@@ -32,7 +31,7 @@ public interface PreOrderDetailRepository extends JpaRepository<PreOrderDetail, 
           AND p.deliveryTime BETWEEN :shipTimeAt AND :shipTimeEnd
           AND p.deliveryDate = :shipDate
     """)
-    Page<PlanDetailReq> findPlanDetailsByStatusAndCreatedAtBetween(
+    Page<PlanDetailRes> findPlanDetailsByStatusAndCreatedAtBetween(
             @Param("status") String status,
             @Param("shipTimeAt") LocalTime shipTimeAt,
             @Param("shipTimeEnd") LocalTime shipTimeEnd,

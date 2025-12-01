@@ -44,6 +44,9 @@ public class PurchaseOrderItem {
     @Column(name = "quantity_received", precision = 18, scale = 3)
     private BigDecimal quantityReceived = BigDecimal.ZERO;
 
+    @Column(name = "quantity_minus", precision = 18, scale = 3)
+    private BigDecimal quantityMinus = BigDecimal.ZERO;
+
     @Column(name = "created_date")
     private LocalDateTime createdDate = LocalDateTime.now();
 

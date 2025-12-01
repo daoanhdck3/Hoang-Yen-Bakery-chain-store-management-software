@@ -74,7 +74,9 @@ public class ImportMaterial implements ApprovalActionHandler {
                     .materialCode(materialCode.getMaterialCode())
                     .supplierId(purchaseOrderItem.getSupplierId())
                     .supplierName(purchaseOrderItem.getSupplierName())
-                    .quantity(purchaseOrderItem.getQuantityReceived())
+                    .quantity(purchaseOrderItem.getQuantityReceived().
+                            subtract(purchaseOrderItem.getQuantityMinus())) //trừ đi số lượng còn thiếu của sản xuất trước
+                    .quantityImport(purchaseOrderItem.getQuantityReceived())
                     .categoryName(materialCode.getCategoryName())
                     .build();
 
