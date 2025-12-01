@@ -3,21 +3,19 @@ package com.example.hoangyenbakery.controller;
 import com.example.hoangyenbakery.entity.PreOrder;
 import com.example.hoangyenbakery.entity.PreOrderDetail;
 import com.example.hoangyenbakery.entity.dto.request.preorder.PreOrderReq;
-import com.example.hoangyenbakery.entity.dto.request.productionplan.PlanDetailReq;
 import com.example.hoangyenbakery.entity.dto.response.ApiResponse;
+import com.example.hoangyenbakery.entity.dto.response.PlanDetailRes;
 import com.example.hoangyenbakery.entity.dto.response.PreOrderSendCountShift;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import com.example.hoangyenbakery.entity.enums.ProductionShift;
 import com.example.hoangyenbakery.service.PreOrderService;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.List;
 
 @RestController
@@ -61,13 +59,13 @@ public class PreOrderController {
     }
 
     @GetMapping("/to-production")
-    public ResponseEntity<ApiResponse<Page<PlanDetailReq>>> getAllPreOrders(
+    public ResponseEntity<ApiResponse<Page<PlanDetailRes>>> getAllPreOrders(
             @RequestParam() LocalDate shipDate,
             @RequestParam() ProductionShift shift,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
     ) {
-        ServiceResult<Page<PlanDetailReq>> result = preOrderService.getAllPreOrderDetails(shipDate,shift, page, size);
+        ServiceResult<Page<PlanDetailRes>> result = preOrderService.getAllPreOrderDetails(shipDate,shift, page, size);
 
         return ResponseEntity
                 .status(HttpStatus.OK)
