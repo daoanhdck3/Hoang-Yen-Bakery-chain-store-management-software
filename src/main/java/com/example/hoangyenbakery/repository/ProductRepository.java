@@ -1,6 +1,7 @@
 package com.example.hoangyenbakery.repository;
 
 import com.example.hoangyenbakery.entity.Product;
+import com.example.hoangyenbakery.entity.dto.response.CountProductInBranchHQRes;
 import com.example.hoangyenbakery.entity.dto.response.product.ProductResponse;
 import org.springframework.data.domain.Page;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -54,9 +55,33 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     Page<Product> findByIsDeletedFalse(Pageable pageable);
 
     List<Product> findByIsDeletedIsFalseAndBranchIdAndStatusAndProductionBatch(Long branchId, String status, Long productionBatch);
-    List<Product> findByIsDeletedIsFalseAndBranchIdAndStatus(Long branchId, String status);
+
+    @Query("""
+        select new com.example.hoangyenbakery.entity.dto.response.CountProductInBranchHQRes(
+                p.productCode,
+                p.productName,
+                p.price,
+                p.imageSource,
+                p.categoryId,
+                p.productionBatch,
+                p.productSend,
+                SUM(p.quantity)
+        )
+              from Product p 
+                  where p.branchId = :branchId and p.status = 'APPROVED'
+                      group by p.productCode,
+                p.productName,
+                p.price,
+                p.imageSource,
+                p.categoryId,
+                p.productionBatch,
+                p.productSend
+    """)
+    List<CountProductInBranchHQRes> findByIsDeletedIsFalseAndBranchIdAndStatus(@Param("branchId") Long branchId);
 
     List<Product> findAllByProductSend(Long productSend);
 
     List<Product> getProductByProductSend(Long productSend);
+
+    List<Product> findAllByIsDeletedIsFalseAndProductCodeInOrderByCreatedDateAsc(Collection<String> productCodes);
 }

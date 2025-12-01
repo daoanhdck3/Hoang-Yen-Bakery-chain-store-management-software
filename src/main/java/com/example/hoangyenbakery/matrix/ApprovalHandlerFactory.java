@@ -18,6 +18,7 @@ public class ApprovalHandlerFactory {
             case PRODUCTION_SUCCESS -> context.getBean("PRODUCTION_SUCCESS", ApprovalActionHandler.class);
             case IMPORT_PRODUCT_FROM_PLAN -> context.getBean("IMPORT_PRODUCT_FROM_PLAN", ApprovalActionHandler.class);
             case REQUEST_EXPORT_PRODUCT -> context.getBean("REQUEST_EXPORT_PRODUCT", ApprovalActionHandler.class);
+            case IMPORT_PRODUCT -> context.getBean("IMPORT_PRODUCT", ApprovalActionHandler.class);
             default -> null;
         };
     }

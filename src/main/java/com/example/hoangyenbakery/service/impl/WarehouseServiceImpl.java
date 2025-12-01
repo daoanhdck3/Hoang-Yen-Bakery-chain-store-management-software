@@ -1,17 +1,19 @@
 package com.example.hoangyenbakery.service.impl;
 
-import com.example.hoangyenbakery.entity.Order;
-import com.example.hoangyenbakery.entity.OrderDetail;
-import com.example.hoangyenbakery.entity.Product;
-import com.example.hoangyenbakery.entity.Warehouse;
+import com.example.hoangyenbakery.entity.*;
+import com.example.hoangyenbakery.entity.dto.request.ImportProductFromHQ;
 import com.example.hoangyenbakery.entity.dto.request.warehouse.WarehouseRequest;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
+import com.example.hoangyenbakery.entity.enums.ApprovalBeanName;
+import com.example.hoangyenbakery.entity.enums.ModuleCode;
 import com.example.hoangyenbakery.exception.RequestNullException;
+import com.example.hoangyenbakery.matrix.ApproveMatrixService;
 import com.example.hoangyenbakery.repository.OrderDetailRepository;
 import com.example.hoangyenbakery.repository.OrderRepository;
 import com.example.hoangyenbakery.repository.ProductRepository;
 import com.example.hoangyenbakery.repository.WarehouseRepository;
 import com.example.hoangyenbakery.service.WarehouseService;
+import com.example.hoangyenbakery.utils.GeneralService;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -21,6 +23,8 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 import static com.example.hoangyenbakery.entity.enums.OrderStatus.DONE;
 
@@ -31,6 +35,8 @@ public class WarehouseServiceImpl implements WarehouseService {
     private final OrderRepository orderRepository;
     private final OrderDetailRepository orderDetailRepository;
     private final ProductRepository productRepository;
+    private final GeneralService generalService;
+    private final ApproveMatrixService approveMatrixService;
 
     @Override
     @Transactional
@@ -146,6 +152,38 @@ public class WarehouseServiceImpl implements WarehouseService {
         warehouseRepository.save(warehouse);
 
         return ServiceResult.success(warehouse, "Warehouse updated successfully");
+    }
+
+    @Override
+    public ServiceResult<Applications> importProducts(ImportProductFromHQ importProductFromHQ) {
+        List<Long> productIds = importProductFromHQ.getRealQuantityReciver().keySet().stream().collect(Collectors.toList());
+        List<Product> listProductReciver = productRepository.findByProductIdIn(productIds);
+
+        List<Product> listSave = new ArrayList<>();
+        for (Product product : listProductReciver) {
+            product.setQuantity(importProductFromHQ.getRealQuantityReciver().get(product.getProductId()));
+
+            listSave.add(product);
+        }
+        productRepository.saveAll(listProductReciver);
+
+        Applications applications = Applications.builder()
+                .applicationCode(generalService.generateApplicationCode())
+                .applicationName("Biên bản nhập thành phẩm")
+                .createdBy(generalService.getCurrentUser().getUsername())
+                .createdDate(LocalDateTime.now())
+                .requestingDepartment(ModuleCode.POS.name())
+                .entityId(importProductFromHQ.getSendId())
+                .entityCode(importProductFromHQ.getSendCode())
+                .entityName("com.example.hoangyenbakery.repository.ProductSendRepository")
+                .beanName(ApprovalBeanName.IMPORT_PRODUCT.toString())
+                .build();
+
+        approveMatrixService.createRequest(applications,
+                ModuleCode.POS,
+                ApprovalBeanName.IMPORT_PRODUCT);
+
+        return ServiceResult.success(applications, "Products imported successfully");
     }
 
 }
