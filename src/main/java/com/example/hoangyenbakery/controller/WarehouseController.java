@@ -1,6 +1,8 @@
 package com.example.hoangyenbakery.controller;
 
+import com.example.hoangyenbakery.entity.Applications;
 import com.example.hoangyenbakery.entity.Product;
+import com.example.hoangyenbakery.entity.dto.request.ImportProductFromHQ;
 import com.example.hoangyenbakery.entity.dto.request.warehouse.WarehouseRequest;
 import com.example.hoangyenbakery.entity.dto.response.ApiResponse;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
@@ -56,6 +58,21 @@ public class WarehouseController {
     @GetMapping("/send/{sendId}")
     public ResponseEntity<ApiResponse<?>> sendWarehouse(@PathVariable Long sendId) {
         ServiceResult<List<Product>> result = wareHouseHQService.getProductSend(sendId);
+
+        if (result.isSuccess()) {
+            return ResponseEntity
+                    .status(HttpStatus.OK)
+                    .body(ApiResponse.success(result.getData(), result.getMessage()));
+        } else {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(ApiResponse.fail(HttpStatus.BAD_REQUEST, result.getMessage()));
+        }
+    }
+
+    @PostMapping("/import")
+    public ResponseEntity<ApiResponse<Applications>> importProduct(@RequestBody ImportProductFromHQ importProductFromHQ) {
+        ServiceResult<Applications> result = warehouseService.importProducts(importProductFromHQ);
 
         if (result.isSuccess()) {
             return ResponseEntity

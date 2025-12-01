@@ -3,14 +3,17 @@ package com.example.hoangyenbakery.service.impl;
 import com.example.hoangyenbakery.entity.*;
 import com.example.hoangyenbakery.entity.dto.request.ImportProductFromPlan;
 import com.example.hoangyenbakery.entity.dto.request.RequestSendProduct;
+import com.example.hoangyenbakery.entity.dto.response.CountProductInBranchHQRes;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import com.example.hoangyenbakery.entity.enums.*;
+import com.example.hoangyenbakery.exception.BadRequestException;
 import com.example.hoangyenbakery.matrix.ApproveMatrixService;
 import com.example.hoangyenbakery.repository.*;
 import com.example.hoangyenbakery.service.WareHouseHQService;
 import com.example.hoangyenbakery.utils.GeneralService;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.*;
@@ -104,12 +107,14 @@ public class WareHouseHQServiceImpl implements WareHouseHQService {
         List<Long> preDetailIds = requestSendProduct.getRealQuantitySend().keySet().stream().toList();
         List<PreOrderDetail> preOrderDetailList = preOrderDetailRepository.findAllByPreorderDetailIdIn(preDetailIds);
 
-        List<Product> listProductInHQ = productRepository.findByIsDeletedIsFalseAndBranchIdAndStatus(1L, ProductStatus.APPROVED.toString());
-        Map<String, Product> productMap = listProductInHQ.stream()
-                .collect(Collectors.toMap(
-                        Product::getProductCode,
-                        product -> product
-                ));
+        List<String> productCodes = preOrderDetailList.stream()
+                .map(PreOrderDetail::getProductCode)
+                .collect(Collectors.toList());
+
+        List<ProductCode> productCodesEntity = productCodeRepository.findByIsDeletedIsFalseAndProductCodeIn(productCodes);
+
+        Map<String,ProductCode> productCodeMap = productCodesEntity.stream()
+                .collect(Collectors.toMap(ProductCode::getProductCode, Function.identity()));
 
         ProductSend productSend = ProductSend.builder()
                 .sendCode(generalService.generateProductSendCode())
@@ -119,28 +124,40 @@ public class WareHouseHQServiceImpl implements WareHouseHQService {
                 .status(ProductStatus.PENDING.toString())
                 .build();
         productSendRepository.save(productSend);
+
+        Map<String,Integer> productQuantityDeduce = new HashMap<>();
         List<Product> listSave = new ArrayList<>();
         for (PreOrderDetail preOrderDetail : preOrderDetailList) {
-            Product productInHQ = productMap.get(preOrderDetail.getProductCode());
+            ProductCode productCode = productCodeMap.get(preOrderDetail.getProductCode());
+
+            //tạo các bản ghi ở chi nhánh con nhưng chưa active
             Product productSendToBranch = Product.builder()
-                    .productCode(productInHQ.getProductCode())
-                    .productName(productInHQ.getProductName())
-                    .price(productInHQ.getPrice())
-                    .imageSource(productInHQ.getImageSource())
+                    .productCode(productCode.getProductCode())
+                    .productName(productCode.getProductName())
+                    .price(productCode.getPrice())
+                    .imageSource(productCode.getImageSource())
                     .isCurrent(true)
                     .createdBy(generalService.getCurrentUser().getUsername())
                     .createdDate(LocalDateTime.now())
                     .isDeleted(false)
-                    .categoryId(productInHQ.getCategoryId())
-                    .productionBatch(productInHQ.getProductionBatch())
+                    .categoryId(productCode.getCategoryId())
+//                    .productionBatch(productCode.getProductionBatch())
                     .productSend(productSend.getSendId())
                     .status(ProductStatus.PENDING.toString())
                     .branchId(branchId)
                     .quantity(requestSendProduct.getRealQuantitySend().get(preOrderDetail.getPreorderDetailId()))
                     .build();
 
+            //thêm vào map để xử lý trừ đi sản phẩm trong kho
+            productQuantityDeduce.put(productCode.getProductCode()
+                    ,requestSendProduct.getRealQuantitySend().get(preOrderDetail.getPreorderDetailId()));
+
             listSave.add(productRepository.save(productSendToBranch));
         }
+
+        //trừ sản phẩm trong kho đi khi chuyển chi nhánh
+        transactionDeduceProductInHQ(productQuantityDeduce);
+
         productRepository.saveAll(listSave);
 
         Applications applications = Applications.builder()
@@ -159,6 +176,50 @@ public class WareHouseHQServiceImpl implements WareHouseHQService {
                 ModuleCode.WAREHOUSE_STAFF_TO_MANAGER,
                 ApprovalBeanName.REQUEST_EXPORT_PRODUCT);
         return ServiceResult.success(applications,"request ex product");
+    }
+
+    @Transactional
+    protected void transactionDeduceProductInHQ(Map<String, Integer> productQuantityDeduce) {
+
+        List<String> productCodes = productQuantityDeduce.keySet().stream().toList();
+
+        // Lấy toàn bộ sản phẩm nhưng phải ORDER BY createdAt ASC để FIFO
+        List<Product> productListInHQ =
+                productRepository.findAllByIsDeletedIsFalseAndProductCodeInOrderByCreatedDateAsc(productCodes);
+
+        // Group theo productCode để dễ xử lý
+        Map<String, List<Product>> groupByCode = productListInHQ.stream()
+                .collect(Collectors.groupingBy(Product::getProductCode));
+
+        List<Product> listSave = new ArrayList<>();
+        for (String code : productCodes) {
+            Integer needDeduct = productQuantityDeduce.get(code); // Số lượng cần trừ
+            List<Product> fifoList = groupByCode.getOrDefault(code, new ArrayList<>());
+
+            for (Product p : fifoList) {
+                if (needDeduct <= 0) break; // đã trừ xong
+
+                int available = p.getQuantity();
+
+                if (available >= needDeduct) {
+                    // Bản ghi này đủ để trừ hết
+                    p.setQuantity(available - needDeduct);
+                    needDeduct = 0;
+                } else {
+                    // Bản ghi này không đủ → trừ hết và giảm số còn lại
+                    p.setQuantity(0);
+                    needDeduct -= available;
+                }
+
+                listSave.add(p);
+            }
+
+            productRepository.saveAll(listSave);
+            // Nếu trừ xong nhưng số cần trừ vẫn > 0 → lỗi thiếu tồn kho
+            if (needDeduct > 0) {
+                throw new BadRequestException("Không đủ số lượng sản phẩm trong kho HQ: " + code);
+            }
+        }
     }
 
     @Override

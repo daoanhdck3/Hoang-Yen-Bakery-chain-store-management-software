@@ -25,20 +25,20 @@ public class RequestExportProduct implements ApprovalActionHandler {
 
     @Override
     public void onApproved(Long recordId) {
-        Applications applications = generalMatrixService.getApplication(recordId);
-
-        ProductSend productSend = productSendRepository.findById(applications.getEntityId())
-                .orElseThrow(() -> new NotFound("product not found"));
-
-        List<Product> listProductSend = productRepository.findAllByProductSend(productSend.getSendId());
-
-        List<Product> listSave = new ArrayList<>();
-        for (Product product : listProductSend) {
-            product.setStatus(ProductStatus.APPROVED.toString());
-
-            listSave.add(product);
-        }
-        productRepository.saveAll(listSave);
+//        Applications applications = generalMatrixService.getApplication(recordId);
+//
+//        ProductSend productSend = productSendRepository.findById(applications.getEntityId())
+//                .orElseThrow(() -> new NotFound("product not found"));
+//
+//        List<Product> listProductSend = productRepository.findAllByProductSend(productSend.getSendId());
+//
+//        List<Product> listSave = new ArrayList<>();
+//        for (Product product : listProductSend) {
+//            product.setStatus(ProductStatus.APPROVED.toString());
+//
+//            listSave.add(product);
+//        }
+//        productRepository.saveAll(listSave);
     }
 
     @Override

@@ -134,6 +134,7 @@ public class ApproveMatrixServiceImpl implements ApproveMatrixService {
         if (currentOrder == 1 && nextLevel != null) {
             request.setStatus(ApprovalRequestStatus.WAITING_RECEIVER_EDIT.toString());
             approvalRequestRepository.save(request);
+            createRequestDetail(requestId,moduleId,nextLevel);
             return;
         }
 
@@ -153,6 +154,11 @@ public class ApproveMatrixServiceImpl implements ApproveMatrixService {
         request.setStatus(ApprovalRequestStatus.RESUBMITTED.toString());
         approvalRequestRepository.save(request);
 
+        createRequestDetail(requestId,moduleId,nextLevel);
+    }
+
+    @Transactional
+    protected void createRequestDetail(Long requestId, Long moduleId, ApprovalLevel nextLevel) {
         List<ApprovalMatrix> nextApprovers =
                 approvalMatrixRepository.findApprovalMatrixByModuleIdAndCanApproveAndLevelId(
                         moduleId, true, nextLevel.getLevelId());
