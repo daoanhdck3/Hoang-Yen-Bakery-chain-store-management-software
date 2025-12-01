@@ -46,7 +46,6 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     JOIN Warehouse w ON p.productId = w.productId
     WHERE w.branchId = :branchId
       AND w.isDeleted = false
-      AND w.quantity > 0
       AND p.isDeleted = false
       AND p.status = 'APPROVED'
 """)

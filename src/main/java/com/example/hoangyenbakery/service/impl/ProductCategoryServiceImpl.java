@@ -1,12 +1,16 @@
 package com.example.hoangyenbakery.service.impl;
 
+import com.example.hoangyenbakery.entity.Employee;
 import com.example.hoangyenbakery.entity.ProductCategory;
+import com.example.hoangyenbakery.entity.User;
 import com.example.hoangyenbakery.entity.dto.request.product.ProductCategoryRequest;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import com.example.hoangyenbakery.exception.NotFound;
 import com.example.hoangyenbakery.exception.RequestNullException;
+import com.example.hoangyenbakery.repository.EmployeeRepository;
 import com.example.hoangyenbakery.repository.ProductCategoryRepository;
 import com.example.hoangyenbakery.service.ProductCategoryService;
+import com.example.hoangyenbakery.utils.GeneralService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -21,11 +25,22 @@ import java.util.Optional;
 public class ProductCategoryServiceImpl implements ProductCategoryService {
 
     private final ProductCategoryRepository productCategoryRepository;
+    private final EmployeeRepository employeeRepository;
+    private final GeneralService generalService;
 
     @Override
     public ServiceResult<Page<ProductCategory>> getAllProductCategory(int page, int size) {
         Pageable pageable = PageRequest.of(page, size);
         Page<ProductCategory> productCategory = productCategoryRepository.findAllByIsDeletedFalse(pageable);
+        return ServiceResult.success(productCategory, "Fetched all active materials successfully");
+    }
+
+    @Override
+    public ServiceResult<Page<ProductCategory>> getAllProductCategoryInBranch(int page, int size) {
+        User currentUser = generalService.getCurrentUser();
+        Employee employee = employeeRepository.findByUserId(currentUser.getId());
+        Pageable pageable = PageRequest.of(page, size);
+        Page<ProductCategory> productCategory = productCategoryRepository.findAllByBranch(employee.getBranchId(), pageable);
         return ServiceResult.success(productCategory, "Fetched all active materials successfully");
     }
 
