@@ -173,7 +173,7 @@ public class WareHouseHQServiceImpl implements WareHouseHQService {
                 .build();
 
         approveMatrixService.createRequest(applications,
-                ModuleCode.REQUEST_EXPORT_PRODUCT,
+                ModuleCode.WAREHOUSE_STAFF_TO_MANAGER,
                 ApprovalBeanName.REQUEST_EXPORT_PRODUCT);
         return ServiceResult.success(applications,"request ex product");
     }
