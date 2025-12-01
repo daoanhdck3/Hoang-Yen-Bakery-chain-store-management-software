@@ -14,7 +14,6 @@ import lombok.AllArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -87,7 +86,7 @@ public class ProductionPlanDetailImpl implements ProductionPlanDetailService {
                     .productName(productCode.getData().getProductName())
                     .planId(plan.getPlanId())
                     .branchId(planDetailReq.getFromBranchId())
-                    .preorderId(planDetailReq.getPreorderDetailId())
+                    .preorderId(planDetailReq.getPreorderId())
                     .build();
 
             listSave.add(productionPlanDetail);

@@ -75,4 +75,13 @@ public interface MaterialRepository extends JpaRepository<Material, Long> {
             GROUP BY m.materialCode, m.materialName, m.unitOfMeasure
             """)
     List<MaterialCountDto> findAllActiveByMaterialCodeIn(@Param("materialCodes") Collection<String> materialCodes);
+
+    @Query("""
+        select c
+            from Material c
+            where c.materialCode = :materialCode
+                and c.quantity > 0
+                order by c.createdAt asc 
+    """)
+    List<Material> findLotsFIFO(@Param("materialCode") String materialCode);
 }

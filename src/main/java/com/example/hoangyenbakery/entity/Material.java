@@ -41,6 +41,9 @@ public class Material {
     @Column(name = "quantity", precision = 15, scale = 2)
     private BigDecimal quantity = BigDecimal.ZERO;
 
+    @Column(name = "quantity_import", precision = 15, scale = 2)
+    private BigDecimal quantityImport = BigDecimal.ZERO;
+
     @Column(name = "min_stock_level", precision = 15, scale = 2)
     private BigDecimal minStockLevel = BigDecimal.ZERO;
 

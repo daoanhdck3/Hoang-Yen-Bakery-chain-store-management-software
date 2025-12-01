@@ -76,6 +76,7 @@ public class MaterialServiceImpl implements MaterialService {
                 .imageSource(material.getImageSource())
                 .unitOfMeasure(material.getUnitOfMeasure())
                 .quantity(material.getQuantity())
+                .quantityImport(material.getQuantity())
                 .minStockLevel(material.getMinStockLevel())
                 .shelfLifeDays(material.getShelfLifeDays())
                 .unitCost(material.getUnitCost())
@@ -107,7 +108,7 @@ public class MaterialServiceImpl implements MaterialService {
         existing.setCategoryId(details.getCategoryId());
         existing.setImageSource(details.getImageSource());
         existing.setUnitOfMeasure(details.getUnitOfMeasure());
-        existing.setQuantity(details.getQuantity());
+        //existing.setQuantity(details.getQuantity());
         existing.setMinStockLevel(details.getMinStockLevel());
         existing.setShelfLifeDays(details.getShelfLifeDays());
         existing.setUnitCost(details.getUnitCost());

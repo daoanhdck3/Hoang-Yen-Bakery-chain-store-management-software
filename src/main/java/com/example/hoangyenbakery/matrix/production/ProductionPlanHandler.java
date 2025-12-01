@@ -13,8 +13,10 @@ import com.example.hoangyenbakery.repository.*;
 import com.example.hoangyenbakery.utils.GeneralService;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -93,17 +95,44 @@ public class ProductionPlanHandler implements ApprovalActionHandler {
         List<PurchaseOrderItem> purchaseOrderItemList = new ArrayList<>();
 
         for (MaterialForProductionDto item : materialForProductionList) {
-            if (materialExistsMap.get(item.getMaterialCode())
-                    .subtract(item.getTotalMaterialRequest())
-                    .compareTo(materialCodeMap.get(item.getMaterialCode()).getMinValue()) < 0) {
+
+            String code = item.getMaterialCode();
+            BigDecimal requiredQty = item.getTotalMaterialRequest();
+            BigDecimal currentStock = materialExistsMap.getOrDefault(code, BigDecimal.ZERO);
+            BigDecimal minValue = materialCodeMap.get(code).getMinValue();
+            BigDecimal batchReceive = materialCodeMap.get(code).getBatchRecive();
+            BigDecimal unitPrice = materialCodeMap.get(code).getPrice();
+
+            // 1) phần thực tế phải trừ khỏi kho ngay: consume = min(currentStock, requiredQty)
+            BigDecimal consume = currentStock.min(requiredQty);
+            if (consume.compareTo(BigDecimal.ZERO) > 0) {
+                deductMaterialFIFO(code, consume);
+                // cập nhật map tồn để vòng sau dùng
+                materialExistsMap.put(code, currentStock.subtract(consume));
+                currentStock = currentStock.subtract(consume);
+            }
+
+            // 2) sau khi trừ phần có thể trừ, tính stock sau khi dùng hết requiredQty (có thể âm)
+            BigDecimal stockAfterConsumption = currentStock.subtract(requiredQty.subtract(consume));
+            // equivalently: stockAfterConsumption = (originalCurrentStock - requiredQty)
+
+            // 3) nếu sau khi sử dụng mà < minValue => cần tạo PO
+            if (stockAfterConsumption.compareTo(minValue) < 0) {
+                // Số cần bù để đạt minValue
+                BigDecimal needToReachMin = minValue.subtract(stockAfterConsumption);
+                // làm tròn lên theo batchReceive (đặt theo nhiều lô batchReceive)
+                BigDecimal batch = needToReachMin
+                        .divide(batchReceive, 0, RoundingMode.UP); // số lô cần đặt (làm tròn lên)
+                BigDecimal batches = batch.add(BigDecimal.ONE);
+                BigDecimal orderQty = batchReceive.multiply(batches);
 
                 PurchaseOrderItem pi = PurchaseOrderItem.builder()
-                        .materialCode(item.getMaterialCode())
-                        .quantityOrdered(materialCodeMap.get(item.getMaterialCode()).getBatchRecive())
-                        .unitPrice(materialCodeMap.get(item.getMaterialCode()).getPrice())
-                        .subTotal(materialCodeMap.get(item.getMaterialCode()).getBatchRecive()
-                                .multiply(materialCodeMap.get(item.getMaterialCode()).getPrice()))
+                        .materialCode(code)
+                        .quantityOrdered(orderQty)
+                        .unitPrice(unitPrice)
+                        .subTotal(orderQty.multiply(unitPrice))
                         .uom(item.getUnit())
+                        .quantityMinus(needToReachMin) // số thực cần bù (không phải số đặt)
                         .materialName(item.getMaterialName())
                         .createdDate(LocalDateTime.now())
                         .createdBy(generalService.getCurrentUser().getUsername())
@@ -158,4 +187,33 @@ public class ProductionPlanHandler implements ApprovalActionHandler {
 
         productionPlanRepository.save(plan);
     }
+
+    @Transactional
+    public void deductMaterialFIFO(String materialCode, BigDecimal requiredQty) {
+
+        // Chỉ query 1 lần
+        List<Material> lots =materialRepository.findLotsFIFO(materialCode);
+
+        BigDecimal need = requiredQty;
+
+        List<Material> listSave = new ArrayList<>();
+        for (Material lot : lots) {
+            if (need.compareTo(BigDecimal.ZERO) <= 0) break;
+
+            BigDecimal available = lot.getQuantity();
+
+            if (available.compareTo(need) >= 0) {
+                lot.setQuantity(available.subtract(need));
+                need = BigDecimal.ZERO;
+            } else {
+                lot.setQuantity(BigDecimal.ZERO);
+                need = need.subtract(available);
+            }
+
+            listSave.add(lot);
+        }
+
+        materialRepository.saveAll(listSave);
+    }
+
 }

@@ -28,6 +28,7 @@ import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -46,7 +47,7 @@ public class ProductionPlanServiceImpl implements ProductionPlanService {
 
     @Override
     public ServiceResult<Page<ProductionPlan>> getAllProductionPlan(int page, int size) {
-        Pageable pageable = PageRequest.of(page, size);
+        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
         Page<ProductionPlan> productionPlans = productionPlanRepository.findByIsDeletedIsFalse(pageable);
         return ServiceResult.success(productionPlans,"Get All Production Plan Successfully");
     }
