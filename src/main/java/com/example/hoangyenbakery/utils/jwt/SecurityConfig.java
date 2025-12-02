@@ -18,7 +18,7 @@
     public class SecurityConfig {
 
         private final JwtAuthenticationFilter jwtAuthenticationFilter;
-//        private final PermissionFilter permissionFilter;
+        private final PermissionFilter permissionFilter;
 
         @Bean
         public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
@@ -26,7 +26,7 @@
                     .csrf(csrf -> csrf.disable())
                     .cors(cors -> {})
                     .authorizeHttpRequests(auth -> auth
-                            .requestMatchers("/auth/login**").permitAll()
+                            .requestMatchers("/auth/login").permitAll()
                             .requestMatchers("/auth/register**").permitAll()
                             .requestMatchers(
                                     "/swagger/**",
@@ -40,7 +40,7 @@
                             .anyRequest().authenticated()
                     )
                     .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
-//                    .addFilterAfter(permissionFilter, JwtAuthenticationFilter.class)
+                    .addFilterAfter(permissionFilter, JwtAuthenticationFilter.class)
                     .formLogin(form -> form.disable())
                     .httpBasic( basic -> basic.disable());
 
