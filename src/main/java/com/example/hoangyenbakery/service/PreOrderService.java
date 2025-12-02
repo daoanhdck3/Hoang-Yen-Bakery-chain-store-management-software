@@ -25,4 +25,5 @@ public interface PreOrderService {
     ServiceResult<List<PreOrderSendCountShift>> getAllPreOrderDetailsByBranch();
     ServiceResult<List<PreOrderDetail>> getPreorderDetailByIds(List<Long> ids);
     ServiceResult<List<PreOrderDetail>> getPreorderDetailByPreOrderId(Long preOrderId);
+    ServiceResult<PreOrder> paymentProcess(Long preOrderId);
 }

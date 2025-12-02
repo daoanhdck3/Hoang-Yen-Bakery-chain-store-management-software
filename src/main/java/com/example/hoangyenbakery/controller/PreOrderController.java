@@ -100,4 +100,13 @@ public class PreOrderController {
                 .status(HttpStatus.OK)
                 .body(ApiResponse.success(result.getData(),result.getMessage()));
     }
+
+    @PutMapping("/payment/{preOrderId}")
+    public ResponseEntity<ApiResponse<PreOrder>> paymentProcess(@PathVariable Long preOrderId) {
+        ServiceResult<PreOrder> result = preOrderService.paymentProcess(preOrderId);
+
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(ApiResponse.success(result.getData(),result.getMessage()));
+    }
 }

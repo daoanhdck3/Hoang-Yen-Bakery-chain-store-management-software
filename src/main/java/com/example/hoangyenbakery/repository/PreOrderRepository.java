@@ -23,4 +23,6 @@ public interface PreOrderRepository extends JpaRepository<PreOrder, Long> {
     Long getNextPreorderSeq();
 
     List<PreOrder> findAllByPreorderIdIn(Collection<Long> preorderIds);
+
+    Optional<PreOrder> findByPreorderIdAndBranchIdAndStatus(Long preorderId, Long branchId, String status);
 }
