@@ -6,9 +6,11 @@ import com.example.hoangyenbakery.entity.dto.request.preorder.PreOrderReq;
 import com.example.hoangyenbakery.entity.dto.response.PlanDetailRes;
 import com.example.hoangyenbakery.entity.dto.response.PreOrderSendCountShift;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
+import com.example.hoangyenbakery.entity.enums.ApprovalRequestStatus;
 import com.example.hoangyenbakery.entity.enums.PreOrderDetailStatus;
 import com.example.hoangyenbakery.entity.enums.PreOrderStatus;
 import com.example.hoangyenbakery.entity.enums.ProductionShift;
+import com.example.hoangyenbakery.exception.BadRequestException;
 import com.example.hoangyenbakery.exception.NotFound;
 import com.example.hoangyenbakery.repository.*;
 import com.example.hoangyenbakery.service.CustomerService;
@@ -206,6 +208,91 @@ public class PreOrderServiceImpl implements PreOrderService {
     public ServiceResult<List<PreOrderDetail>> getPreorderDetailByPreOrderId(Long preOrderId) {
         List<PreOrderDetail> preOrderDetailList = preOrderDetailRepository.findAllByPreorderId(preOrderId);
         return ServiceResult.success(preOrderDetailList,"Get All Pre Order Details");
+    }
+
+    @Transactional
+    @Override
+    public ServiceResult<PreOrder> paymentProcess(Long preOrderId) {
+
+        PreOrder preOrder = preOrderRepository.findByPreorderIdAndBranchIdAndStatus(
+                preOrderId,
+                generalService.getCurrentUser().getBranchId(),
+                PreOrderStatus.NOT_PAID.toString()
+        ).orElseThrow(() -> new NotFound("Không tìm thấy đơn hàng"));
+
+        // Lấy danh sách detail trong PreOrder
+        List<PreOrderDetail> preOrderDetailList = preOrderDetailRepository.findAllByPreorderId(preOrderId);
+
+        // Lấy danh sách product code
+        List<String> productCodes = preOrderDetailList.stream()
+                .map(PreOrderDetail::getProductCode)
+                .collect(Collectors.toList());
+
+        // Gom số lượng order theo productCode
+        Map<String, Integer> quantityOrderMap = preOrderDetailList.stream()
+                .collect(Collectors.groupingBy(
+                        PreOrderDetail::getProductCode,
+                        Collectors.summingInt(PreOrderDetail::getQuantity)
+                ));
+
+        // Lấy danh sách product trong kho (nhiều dòng)
+        List<Product> productListInBranch = productRepository
+                .findAllByIsDeletedIsFalseAndBranchIdAndStatusAndProductCodeInAndQuantityGreaterThanOrderByCreatedDate(
+                        generalService.getCurrentUser().getBranchId(),
+                        ApprovalRequestStatus.APPROVED.toString(),
+                        productCodes,0
+                );
+
+        // Gom theo productCode để FIFO theo từng sản phẩm
+        Map<String, List<Product>> productInBranchMap =
+                productListInBranch.stream()
+                        .collect(Collectors.groupingBy(Product::getProductCode));
+
+        List<Product> listSave = new ArrayList<>();
+
+        for (String productCode : productCodes) {
+
+            int quantityNeeded = quantityOrderMap.get(productCode);
+
+            // Lấy tất cả lô hàng của product theo thứ tự createdDate ASC
+            List<Product> lots = productInBranchMap.get(productCode);
+
+            if (lots == null || lots.isEmpty()) {
+                throw new BadRequestException("Không tìm thấy hàng trong kho cho sản phẩm " + productCode);
+            }
+
+            for (Product lot : lots) {
+
+                if (quantityNeeded <= 0) break;
+
+                int available = lot.getQuantity();
+
+                if (available >= quantityNeeded) {
+                    // Lô này đủ
+                    lot.setQuantity(available - quantityNeeded);
+                    quantityNeeded = 0;
+                } else {
+                    // Lô này không đủ → trừ hết, chuyển sang lô tiếp
+                    lot.setQuantity(0);
+                    quantityNeeded -= available;
+                }
+
+                listSave.add(lot);
+            }
+
+            if (quantityNeeded > 0) {
+                throw new BadRequestException("Sản phẩm " + productCode + " không đủ số lượng trong kho");
+            }
+        }
+
+        // Lưu lại số lượng sau khi trừ theo FIFO
+        productRepository.saveAll(listSave);
+
+        // Update PreOrder
+        preOrder.setDepositStatus(PreOrderStatus.PAID.toString());
+        preOrderRepository.save(preOrder);
+
+        return ServiceResult.success(preOrder, "Payment Success");
     }
 
 }

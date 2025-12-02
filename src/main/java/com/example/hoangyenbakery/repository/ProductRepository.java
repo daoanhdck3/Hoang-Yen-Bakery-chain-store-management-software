@@ -83,4 +83,12 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     List<Product> getProductByProductSend(Long productSend);
 
     List<Product> findAllByIsDeletedIsFalseAndProductCodeInOrderByCreatedDateAsc(Collection<String> productCodes);
+
+    List<Product> findAllByIsDeletedIsFalseAndBranchIdAndStatusAndProductCodeInAndQuantityGreaterThanOrderByCreatedDate(
+            Long branchId,
+            String status,
+            Collection<String> productCodes,
+            Integer quantity
+    );
+
 }
