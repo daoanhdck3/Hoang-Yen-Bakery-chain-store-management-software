@@ -25,10 +25,7 @@ import vn.payos.model.v2.paymentRequests.PaymentLinkItem;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import static com.example.hoangyenbakery.entity.enums.OrderStatus.*;
@@ -294,7 +291,53 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     public ServiceResult<OrderDashboardResponse> getOrderDashboard() {
-        OrderDashboardResponse response = orderRepository.getOrderDashboardData();
+        User currentUser = generalService.getCurrentUser();
+        Employee employee = employeeRepository.findByUserId(currentUser.getId());
+        OrderDashboardResponse response = orderRepository.getOrderDashboardData(employee.getBranchId());
+        LocalDateTime startDate = LocalDate.now().minusDays(7).atStartOfDay();
+
+        List<Order> orders = orderRepository
+                .findByBranchIdAndOrderDateAfterAndIsDeletedFalse(employee.getBranchId(), startDate);
+
+        Map<LocalDate, Map<Integer, Long>> dailyHourCounts = orders.stream()
+                .collect(Collectors.groupingBy(
+                        o -> o.getOrderDate().toLocalDate(),
+                        Collectors.groupingBy(
+                                o -> o.getOrderDate().getHour(),
+                                Collectors.counting()
+                        )
+                ));
+
+        List<OrderHourStats> orderHourStatsList = new ArrayList<>();
+        List<Integer> peakHoursOf7Days = new ArrayList<>();
+
+        for (LocalDate day : dailyHourCounts.keySet()) {
+            Map<Integer, Long> hourCounts = dailyHourCounts.get(day);
+
+            int peakHour = hourCounts.entrySet().stream()
+                    .max(Map.Entry.comparingByValue())
+                    .map(Map.Entry::getKey)
+                    .orElse(0);
+
+            peakHoursOf7Days.add(peakHour);
+
+            hourCounts.forEach((hour, count) -> {
+                orderHourStatsList.add(
+                        new OrderHourStats(day.atTime(hour, 0), hour, count)
+                );
+            });
+        }
+
+        int averagePeakHourOfWeek = peakHoursOf7Days.stream()
+                .collect(Collectors.groupingBy(h -> h, Collectors.counting()))
+                .entrySet().stream()
+                .max(Map.Entry.comparingByValue())
+                .map(Map.Entry::getKey)
+                .orElse(0);
+
+        response.setOrderHourStatsList(orderHourStatsList);
+        response.setAveragePeakHourOfWeek(averagePeakHourOfWeek);
+
         return ServiceResult.success(response, "OrderDashboard successfully");
     }
 

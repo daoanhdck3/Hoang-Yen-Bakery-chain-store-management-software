@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @Data
 @AllArgsConstructor
@@ -22,4 +23,6 @@ public class OrderDashboardResponse {
     private BigDecimal totalAmountPerDay3;
     private BigDecimal totalAmountPerMonth;
     private BigDecimal totalAmountPerWeek;
+    private List<OrderHourStats> orderHourStatsList;
+    private double averagePeakHourOfWeek;
 }

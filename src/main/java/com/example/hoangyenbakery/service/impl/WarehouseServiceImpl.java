@@ -4,14 +4,12 @@ import com.example.hoangyenbakery.entity.*;
 import com.example.hoangyenbakery.entity.dto.request.ImportProductFromHQ;
 import com.example.hoangyenbakery.entity.dto.request.warehouse.WarehouseRequest;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
+import com.example.hoangyenbakery.entity.dto.response.order.LowStockProductResponse;
 import com.example.hoangyenbakery.entity.enums.ApprovalBeanName;
 import com.example.hoangyenbakery.entity.enums.ModuleCode;
 import com.example.hoangyenbakery.exception.RequestNullException;
 import com.example.hoangyenbakery.matrix.ApproveMatrixService;
-import com.example.hoangyenbakery.repository.OrderDetailRepository;
-import com.example.hoangyenbakery.repository.OrderRepository;
-import com.example.hoangyenbakery.repository.ProductRepository;
-import com.example.hoangyenbakery.repository.WarehouseRepository;
+import com.example.hoangyenbakery.repository.*;
 import com.example.hoangyenbakery.service.WarehouseService;
 import com.example.hoangyenbakery.utils.GeneralService;
 import jakarta.transaction.Transactional;
@@ -23,7 +21,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.Collectors;
 
 import static com.example.hoangyenbakery.entity.enums.OrderStatus.DONE;
@@ -37,6 +34,7 @@ public class WarehouseServiceImpl implements WarehouseService {
     private final ProductRepository productRepository;
     private final GeneralService generalService;
     private final ApproveMatrixService approveMatrixService;
+    private final EmployeeRepository employeeRepository;
 
     @Override
     @Transactional
@@ -185,5 +183,14 @@ public class WarehouseServiceImpl implements WarehouseService {
 
         return ServiceResult.success(applications, "Products imported successfully");
     }
+
+    @Override
+    public ServiceResult<List<LowStockProductResponse>> getLowStockProducts() {
+        User currentUser = generalService.getCurrentUser();
+        Employee employee = employeeRepository.findByUserId(currentUser.getId());
+        List<LowStockProductResponse> lowStockProductResponses = warehouseRepository.findLowStockProducts(employee.getBranchId());
+        return ServiceResult.success(lowStockProductResponses, "Done get list of low stock products");
+    }
+
 
 }

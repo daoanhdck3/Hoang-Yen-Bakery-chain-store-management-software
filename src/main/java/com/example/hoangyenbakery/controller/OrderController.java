@@ -18,8 +18,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import vn.payos.model.v2.paymentRequests.CreatePaymentLinkResponse;
 
-import java.math.BigDecimal;
-
 @RestController
 @RequestMapping("/pos/cart")
 @RequiredArgsConstructor
@@ -69,11 +67,9 @@ public class OrderController {
 
     @GetMapping("/success")
     public ResponseEntity<ApiResponse<?>> successPayment(
+            @RequestParam("code") String code,
             @RequestParam("orderCode") String orderCode,
-            @RequestParam("status") String status,
-            @RequestParam("amount") BigDecimal amount,
-            @RequestParam(value = "transactionId", required = false) String transactionId,
-            @RequestParam(value = "signature", required = false) String signature) {
+            @RequestParam("status") String status) {
         ServiceResult<PaymentTransaction> result = paymentTransactionService.successPaymentTransaction(orderCode);
         if (result.isSuccess()) {
             return ResponseEntity
