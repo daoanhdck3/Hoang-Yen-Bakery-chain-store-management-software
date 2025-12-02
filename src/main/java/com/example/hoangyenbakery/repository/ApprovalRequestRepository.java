@@ -47,4 +47,12 @@ public interface ApprovalRequestRepository extends JpaRepository<ApprovalRequest
             where ap.applicationCode = :apCode
     """)
     List<ApprovalMatrixRes> findByApCode(@Param("apCode") String apCode);
+
+    @Query("""
+        select new com.example.hoangyenbakery.entity.dto.response.ApprovalMatrixRes(
+                ap.id, ap.applicationCode,ap.entityCode, a.requestId,a.status,a.createdAt,a.title
+        ) from ApprovalRequest a join Applications ap on a.recordId = ap.id
+        where ap.beanName in :beanNames and a.status = 'APPROVED'
+    """)
+    Page<ApprovalMatrixRes> findIncomingForPosStaff(@Param("beanNames") List<String> beanNames, Pageable pageable);
 }
