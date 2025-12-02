@@ -7,6 +7,7 @@ import com.example.hoangyenbakery.entity.dto.response.PlanDetailRes;
 import com.example.hoangyenbakery.entity.dto.response.PreOrderSendCountShift;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import com.example.hoangyenbakery.entity.enums.PreOrderDetailStatus;
+import com.example.hoangyenbakery.entity.enums.PreOrderStatus;
 import com.example.hoangyenbakery.entity.enums.ProductionShift;
 import com.example.hoangyenbakery.exception.NotFound;
 import com.example.hoangyenbakery.repository.*;
@@ -90,6 +91,8 @@ public class PreOrderServiceImpl implements PreOrderService {
                 .note(preOrderReq.getNote())
                 .preorderId(null)
                 .createdAt(LocalDateTime.now())
+                .depositAmount(preOrderReq.getDepositAmount())
+                .depositStatus(PreOrderStatus.NOT_PAID.toString())
                 .isDeleted(false)
                 .build();
 
@@ -111,22 +114,30 @@ public class PreOrderServiceImpl implements PreOrderService {
 
         //tạo pre-order chi tiết và plan chi tiết
         List<PreOrderDetail> preOrderDetails = new ArrayList<>();
+        BigDecimal totalPrice = BigDecimal.ZERO;
         for (ListProductPreOrderReq i :  preOrderReq.getListProductPreOrderReq()) {
+            BigDecimal quantity = BigDecimal.valueOf(i.getQuantity());
+            BigDecimal unitPrice = productMap.get(i.getProductCode()).getPrice();
             PreOrderDetail preOrderDetail = PreOrderDetail.builder()
                     .preorderId(preOrder.getPreorderId())
                     .quantity(i.getQuantity())
-                    .unitPrice(productMap.get(i.getProductCode()).getPrice())
+                    .unitPrice(unitPrice)
                     .note(i.getNote())
                     .createdAt(preOrder.getCreatedAt())
                     .isDeleted(false)
                     .status(PreOrderDetailStatus.APPROVED.toString())
                     .productCode(i.getProductCode())
                     .branchId(preOrder.getBranchId())
+                    .subtotal(unitPrice.multiply(quantity))
                     .build();
 
+            totalPrice = totalPrice.add(unitPrice.multiply(quantity));
             preOrderDetails.add(preOrderDetail);
         }
         preOrderDetailRepository.saveAll(preOrderDetails);
+
+        preOrder.setTotalAmount(totalPrice);
+        preOrderRepository.save(preOrder);
 
         return ServiceResult.success(preOrder,"Create New PreOrder Success");
     }
