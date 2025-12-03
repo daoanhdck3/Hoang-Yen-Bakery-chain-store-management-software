@@ -11,6 +11,7 @@ public class CreateNewAccDTO {
     private Long roleId;
     private LocalDate startDate;
     private LocalDate endDate;
+    private Long branchId;
 
     public String getUserName() {
         return userName;
@@ -59,6 +60,12 @@ public class CreateNewAccDTO {
     }
     public void setEndDate(LocalDate endDate) {
         this.endDate = endDate;
+    }
+    public Long getBranchId() {
+        return branchId;
+    }
+    public void setBranchId(Long branchId) {
+        this.branchId = branchId;
     }
 
 }
