@@ -13,6 +13,9 @@ import com.example.hoangyenbakery.service.WarehouseService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
+
+import static com.example.hoangyenbakery.entity.enums.OrderStatus.DONE;
 import static com.example.hoangyenbakery.entity.enums.OrderStatus.WAITING_PAYMENT;
 import static com.example.hoangyenbakery.entity.enums.PaymentStatus.SUCCESS;
 import static javax.management.remote.JMXConnectionNotification.FAILED;
@@ -56,6 +59,9 @@ public class PaymentTransactionServiceImpl implements PaymentTransactionService 
         Order order = orderRepository.findByOrderIdAndStatus(transaction.getOrderId(), String.valueOf(WAITING_PAYMENT)).orElse(null);
         if(order == null)
             throw new RequestNullException("Order not found");
+        order.setStatus(String.valueOf(DONE));
+        order.setUpdatedAt(LocalDateTime.now());
+        orderRepository.save(order);
         if(order.getCustomerId() != null){
             customerService.updateCustomerAfterPayment(order.getCustomerId(), order);
         }

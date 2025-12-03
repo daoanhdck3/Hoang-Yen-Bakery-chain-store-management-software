@@ -51,6 +51,9 @@ public class Warehouse {
     @Column(name = "quantity", precision = 10, scale = 2, nullable = false)
     private BigDecimal quantity;
 
+    @Column(name = "min_stock", precision = 15, scale = 2)
+    private BigDecimal minStockLevel = BigDecimal.ZERO;
+
     @Column(name = "created_date", updatable = false)
     private LocalDateTime createdDate = LocalDateTime.now();
 

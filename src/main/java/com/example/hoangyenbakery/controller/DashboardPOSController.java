@@ -2,9 +2,11 @@ package com.example.hoangyenbakery.controller;
 
 import com.example.hoangyenbakery.entity.dto.response.ApiResponse;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
+import com.example.hoangyenbakery.entity.dto.response.order.LowStockProductResponse;
 import com.example.hoangyenbakery.entity.dto.response.order.OrderDashboardResponse;
 import com.example.hoangyenbakery.entity.dto.response.order.OrderResponse;
 import com.example.hoangyenbakery.service.OrderService;
+import com.example.hoangyenbakery.service.WarehouseService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -17,17 +19,25 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @RestController
 @RequestMapping("/pos/dashboard")
 @RequiredArgsConstructor
-public class DashboadPOSController {
+public class DashboardPOSController {
 
     private final OrderService orderService;
+    private final WarehouseService warehouseService;
 
-    @GetMapping("/order-numer")
+    @GetMapping("/order-number")
     public ResponseEntity<ApiResponse<OrderDashboardResponse>> getOrderDashboard() {
         ServiceResult<OrderDashboardResponse> result = orderService.getOrderDashboard();
+        return ResponseEntity.ok(ApiResponse.success(result.getData(), result.getMessage()));
+    }
+
+    @GetMapping("/product-low-stock")
+    public ResponseEntity<ApiResponse<List<LowStockProductResponse>>> getLowStockProducts() {
+        ServiceResult<List<LowStockProductResponse>> result = warehouseService.getLowStockProducts();
         return ResponseEntity.ok(ApiResponse.success(result.getData(), result.getMessage()));
     }
 
