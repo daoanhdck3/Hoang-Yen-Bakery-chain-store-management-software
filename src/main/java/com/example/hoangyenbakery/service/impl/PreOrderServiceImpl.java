@@ -90,6 +90,8 @@ public class PreOrderServiceImpl implements PreOrderService {
                 .branchId(generalService.getCurrentUser().getBranchId())
                 .deliveryDate(preOrderReq.getShipDate())
                 .deliveryTime(preOrderReq.getShipTime())
+                .shipPhone(preOrderReq.getShipPhone())
+                .shipAddress(preOrderReq.getShipAddress())
                 .note(preOrderReq.getNote())
                 .preorderId(null)
                 .createdAt(LocalDateTime.now())
