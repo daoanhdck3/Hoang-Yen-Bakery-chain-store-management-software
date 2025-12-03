@@ -79,6 +79,8 @@ public class OtherServiceImpl implements OtherService {
         Roles role = roleRepository.findById(createNewAccDTO.getRoleId()).orElseThrow(() -> new RequestNullException("Role not found"));
         user.getRoles().add(role);
 
+        user.setBranchId(createNewAccDTO.getBranchId());
+
         userRepository.save(user);
 
         String prefix = "POS";
@@ -128,6 +130,7 @@ public class OtherServiceImpl implements OtherService {
                 .createdDate(LocalDateTime.now())
                 .createdBy(isAdmin.getUsername())
                 .userId(user.getId())
+                .branchId(user.getBranchId())
                 .build();
         employeeRepository.save(employee);
 
