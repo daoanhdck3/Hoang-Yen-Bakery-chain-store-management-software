@@ -34,7 +34,9 @@
                                     "/swagger-ui/**",
                                     "/v3/api-docs/**",
                                     "/swagger-resources/**",
-                                    "/webjars/**"
+                                    "/webjars/**",
+                                    "/pos/cart/success",
+                                    "/pos/cart/failed"
                             ).permitAll()
                             .requestMatchers("/webhook").permitAll()
                             .anyRequest().authenticated()

@@ -152,7 +152,7 @@ public class OrderServiceImpl implements OrderService {
     @Transactional
     public ServiceResult<CreatePaymentLinkResponse> createPaymentLink(Long orderId) {
         try {
-            Order order = orderRepository.findByOrderIdAndStatus(orderId, String.valueOf(PENDING)).orElse(null);
+            Order order = orderRepository.findByOrderIdAndStatus(orderId, String.valueOf(WAITING_PAYMENT)).orElse(null);
             assert order != null;
             long amount = order.getTotalAmount().longValue();
 
