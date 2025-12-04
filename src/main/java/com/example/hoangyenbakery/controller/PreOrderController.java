@@ -2,6 +2,7 @@ package com.example.hoangyenbakery.controller;
 
 import com.example.hoangyenbakery.entity.PreOrder;
 import com.example.hoangyenbakery.entity.PreOrderDetail;
+import com.example.hoangyenbakery.entity.dto.request.PaymentPreOrderReq;
 import com.example.hoangyenbakery.entity.dto.request.preorder.PreOrderReq;
 import com.example.hoangyenbakery.entity.dto.response.ApiResponse;
 import com.example.hoangyenbakery.entity.dto.response.PlanDetailRes;
@@ -102,8 +103,8 @@ public class PreOrderController {
     }
 
     @PutMapping("/payment/{preOrderId}")
-    public ResponseEntity<ApiResponse<PreOrder>> paymentProcess(@PathVariable Long preOrderId) {
-        ServiceResult<PreOrder> result = preOrderService.paymentProcess(preOrderId);
+    public ResponseEntity<ApiResponse<PreOrder>> paymentProcess(@PathVariable Long preOrderId,@RequestBody PaymentPreOrderReq paymentPreOrderReq) {
+        ServiceResult<PreOrder> result = preOrderService.paymentProcess(preOrderId,paymentPreOrderReq);
 
         return ResponseEntity
                 .status(HttpStatus.OK)
