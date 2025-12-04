@@ -97,7 +97,7 @@ public class PreOrderServiceImpl implements PreOrderService {
                 .preorderId(null)
                 .createdAt(LocalDateTime.now())
                 .depositAmount(preOrderReq.getDepositAmount())
-                .depositStatus(PreOrderStatus.NOT_PAID.toString())
+                .status(PreOrderStatus.NOT_PAID.toString())
                 .isDeleted(false)
                 .build();
 
@@ -292,7 +292,7 @@ public class PreOrderServiceImpl implements PreOrderService {
         productRepository.saveAll(listSave);
 
         // Update PreOrder
-        preOrder.setDepositStatus(PreOrderStatus.PAID.toString());
+        preOrder.setStatus(PreOrderStatus.PAID.toString());
         preOrder.setPaymentMethod(paymentPreOrderReq.getPaymenMethod().toString());
         preOrderRepository.save(preOrder);
 
