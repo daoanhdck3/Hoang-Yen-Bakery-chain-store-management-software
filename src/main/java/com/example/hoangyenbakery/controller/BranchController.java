@@ -14,12 +14,12 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/admin/branch")
-@PreAuthorize("hasRole('ADMIN')")
 @RequiredArgsConstructor
 public class BranchController {
 
     private final BranchService branchService;
 
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping
     public ResponseEntity<ApiResponse<Page<Branch>>> getAllBranches(
             @RequestParam(defaultValue = "0") int page,
@@ -41,6 +41,7 @@ public class BranchController {
         );
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/by-name")
     public ResponseEntity<ApiResponse<Branch>> getBranchByName(@RequestParam String branchName) {
         ServiceResult<Branch> result = branchService.getBranchByBranchName(branchName);
@@ -50,6 +51,7 @@ public class BranchController {
         );
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
     public ResponseEntity<ApiResponse<Branch>> createBranch(
             @RequestBody BranchCreateReq request
@@ -61,6 +63,7 @@ public class BranchController {
         );
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
     public ResponseEntity<ApiResponse<Branch>> updateBranch(
             @PathVariable Long id,
@@ -73,6 +76,7 @@ public class BranchController {
         );
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<Branch>> deleteBranch(@PathVariable Long id) {
         ServiceResult<Branch> result = branchService.deleteBranch(id);
