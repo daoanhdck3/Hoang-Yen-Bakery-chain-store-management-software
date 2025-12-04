@@ -5,6 +5,7 @@ import com.example.hoangyenbakery.entity.dto.request.BranchCreateReq;
 import com.example.hoangyenbakery.entity.dto.request.BranchUpdateReq;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import com.example.hoangyenbakery.entity.enums.BranchStatus;
+import com.example.hoangyenbakery.exception.BadRequestException;
 import com.example.hoangyenbakery.exception.NotFound;
 import com.example.hoangyenbakery.repository.BranchRepository;
 import com.example.hoangyenbakery.service.BranchService;
@@ -47,6 +48,9 @@ public class BranchServiceImpl implements BranchService {
     @Transactional
     @Override
     public ServiceResult<Branch> createNewBranch(BranchCreateReq request) {
+        Branch branchCheck = branchRepository.findByBranchNameAndIsDeletedFalse(request.getBranchName()).orElse(null);
+        if(branchCheck != null) throw new BadRequestException("Branch already exists");
+
         Branch branch = Branch.builder()
                 .branchName(request.getBranchName())
                 .address(request.getAddress())
