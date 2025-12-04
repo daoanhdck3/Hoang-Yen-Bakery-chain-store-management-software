@@ -1,16 +1,17 @@
 package com.example.hoangyenbakery.service.impl;
 
-import com.example.hoangyenbakery.entity.MaterialCode;
-import com.example.hoangyenbakery.entity.ProductCode;
-import com.example.hoangyenbakery.entity.Recipe;
-import com.example.hoangyenbakery.entity.RecipeDetail;
+import com.example.hoangyenbakery.entity.*;
 import com.example.hoangyenbakery.entity.dto.request.CreateRecipeReq;
 import com.example.hoangyenbakery.entity.dto.request.CreateRecipeSubReq;
 import com.example.hoangyenbakery.entity.dto.request.UpdateRecipeReq;
 import com.example.hoangyenbakery.entity.dto.request.UpdateRecipeSubReq;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
+import com.example.hoangyenbakery.entity.enums.ApprovalBeanName;
+import com.example.hoangyenbakery.entity.enums.ModuleCode;
+import com.example.hoangyenbakery.entity.enums.RecipeStatus;
 import com.example.hoangyenbakery.exception.NotFound;
 import com.example.hoangyenbakery.exception.ResourceExistException;
+import com.example.hoangyenbakery.matrix.ApproveMatrixService;
 import com.example.hoangyenbakery.repository.RecipeDetailRepository;
 import com.example.hoangyenbakery.repository.RecipeRepository;
 import com.example.hoangyenbakery.service.MaterialCodeService;
@@ -18,6 +19,7 @@ import com.example.hoangyenbakery.service.ProductCodeService;
 import com.example.hoangyenbakery.service.RecipeService;
 import com.example.hoangyenbakery.utils.GeneralService;
 import lombok.AllArgsConstructor;
+import org.springframework.beans.BeanUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -41,11 +43,12 @@ public class RecipeServiceImpl implements RecipeService {
     private final RecipeDetailRepository recipeDetailRepository;
     private final MaterialCodeService materialCodeService;
     private final GeneralService generalService;
+    private final ApproveMatrixService approveMatrixService;
 
     @Override
     public ServiceResult<Page<Recipe>> findAllRecipes(int page, int size) {
         Pageable pageable = PageRequest.of(page, size, Sort.by("recipeId").descending());
-        Page<Recipe> recipes = recipeRepository.findByIsDeletedFalse(pageable);
+        Page<Recipe> recipes = recipeRepository.findByIsDeletedFalseAndStatus(RecipeStatus.ACTIVE.toString(),pageable);
 
         return ServiceResult.success(recipes, "Get All Recipes Successfully");
     }
@@ -59,21 +62,21 @@ public class RecipeServiceImpl implements RecipeService {
 
     @Override
     public ServiceResult<Recipe> findByProductCode(String productCode) {
-        Recipe recipe = recipeRepository.findByIsDeletedFalseAndProductCode(productCode)
+        Recipe recipe = recipeRepository.findByIsDeletedFalseAndProductCodeAndStatus(productCode,RecipeStatus.ACTIVE.toString())
                 .orElseThrow(() -> new NotFound("Recipe Not Found"));
         return ServiceResult.success(recipe, "Get Recipe Successfully");
     }
 
     @Override
     public ServiceResult<Recipe> findByName(String name) {
-        Recipe recipe = recipeRepository.findByIsDeletedFalseAndName(name)
+        Recipe recipe = recipeRepository.findByIsDeletedFalseAndNameAndStatus(name,RecipeStatus.ACTIVE.toString())
                 .orElseThrow(() -> new NotFound("Recipe Not Found"));
         return ServiceResult.success(recipe, "Get Recipe Successfully");
     }
 
     @Override
     public ServiceResult<Recipe> findByRecipeCode(String recipeCode) {
-        Recipe recipe = recipeRepository.findByIsDeletedFalseAndRecipeCode(recipeCode)
+        Recipe recipe = recipeRepository.findByIsDeletedFalseAndRecipeCodeAndStatus(recipeCode,RecipeStatus.ACTIVE.toString())
                 .orElseThrow(() -> new NotFound("Recipe Not Found"));
 
         return ServiceResult.success(recipe, "Get Recipe Successfully");
@@ -91,6 +94,7 @@ public class RecipeServiceImpl implements RecipeService {
                 .recipeCode(generalService.generateRecipeCode())
                 .createdAt(LocalDateTime.now())
                 .isDeleted(false)
+                .status(RecipeStatus.PENDING.toString())
                 .build();
         recipeRepository.save(newRecipe);
 
@@ -111,6 +115,22 @@ public class RecipeServiceImpl implements RecipeService {
         }
         recipeDetailRepository.saveAll(recipeDetails);
 
+        Applications application = Applications.builder()
+                .applicationCode(generalService.generateApplicationCode())
+                .applicationName("Tạo mới công thức sản xuất")
+                .createdBy(generalService.getCurrentUser().getUsername())
+                .createdDate(LocalDateTime.now())
+                .requestingDepartment(ModuleCode.PRODUCTION_STAFF_TO_MANAGER.name())
+                .entityId(newRecipe.getRecipeId())
+                .entityName("com.example.hoangyenbakery.repository.RecipeRepository")
+                .entityCode(newRecipe.getRecipeCode())
+                .beanName(ApprovalBeanName.CREATE_RECIPE.toString())
+                .build();
+
+        approveMatrixService.createRequest(application,
+                ModuleCode.PRODUCTION_STAFF_TO_MANAGER,
+                ApprovalBeanName.CREATE_RECIPE);
+
         return ServiceResult.success(newRecipe, "Create Recipe Successfully");
     }
 
@@ -120,9 +140,17 @@ public class RecipeServiceImpl implements RecipeService {
 
         Recipe recipeExist = serviceResult.getData();
 
-        recipeExist.setName(recipe.getName());
-        recipeExist.setUpdatedAt(LocalDateTime.now());
-        recipeExist.setBatchSize(recipe.getBatchSize());
+
+        Recipe recipeCopy = new Recipe();
+        BeanUtils.copyProperties(recipeExist, recipeCopy,"recipeId");
+        recipeCopy.setName(recipe.getName());
+        recipeCopy.setUpdatedAt(LocalDateTime.now());
+        recipeCopy.setBatchSize(recipe.getBatchSize());
+        recipeCopy.setStatus(RecipeStatus.PENDING.toString());
+        recipeCopy.setRefCode(recipeId);
+        recipeCopy.setRecipeCode(generalService.generateRecipeCode());
+
+        recipeRepository.save(recipeCopy);
 
         List<Long> recipedetailIds = recipe.getSubReqs().stream()
                 .map(UpdateRecipeSubReq::getRecipeDetailId)
@@ -138,16 +166,35 @@ public class RecipeServiceImpl implements RecipeService {
             UpdateRecipeSubReq recipeDetailReq = reqMap.get(recipeDetail.getRecipeDetailId());
             MaterialCode materialCode = materialCodeService.findByMaterialCode(recipeDetailReq.getMaterialCode()).getData();
 
-            recipeDetail.setMaterialCode(materialCode.getMaterialCode());
-            recipeDetail.setQuantityRequired(recipeDetailReq.getQuantityRequired());
-            recipeDetail.setUnit(recipeDetailReq.getUnit());
+            RecipeDetail recipeDetailCopy = new RecipeDetail();
+            BeanUtils.copyProperties(recipeDetail, recipeDetailCopy,"recipeDetailId");
+            recipeDetailCopy.setMaterialCode(materialCode.getMaterialCode());
+            recipeDetailCopy.setQuantityRequired(recipeDetailReq.getQuantityRequired());
+            recipeDetailCopy.setUnit(recipeDetailReq.getUnit());
+            recipeDetailCopy.setRecipeId(recipeCopy.getRecipeId());
 
-            listSave.add(recipeDetail);
+            listSave.add(recipeDetailCopy);
         }
 
-        recipeRepository.save(recipeExist);
         recipeDetailRepository.saveAll(listSave);
-        return serviceResult.success(recipeExist, "Update Recipe Successfully");
+
+        Applications application = Applications.builder()
+                .applicationCode(generalService.generateApplicationCode())
+                .applicationName("Cập nhật công thức sản xuất")
+                .createdBy(generalService.getCurrentUser().getUsername())
+                .createdDate(LocalDateTime.now())
+                .requestingDepartment(ModuleCode.PRODUCTION_STAFF_TO_MANAGER.name())
+                .entityId(recipeCopy.getRecipeId())
+                .entityName("com.example.hoangyenbakery.repository.RecipeRepository")
+                .entityCode(recipeCopy.getRecipeCode())
+                .beanName(ApprovalBeanName.UPDATE_RECIPE.toString())
+                .build();
+
+        approveMatrixService.createRequest(application,
+                ModuleCode.PRODUCTION_STAFF_TO_MANAGER,
+                ApprovalBeanName.UPDATE_RECIPE);
+
+        return serviceResult.success(recipeCopy, "Update Recipe Successfully");
     }
 
     @Override

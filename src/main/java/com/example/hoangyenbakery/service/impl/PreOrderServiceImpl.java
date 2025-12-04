@@ -7,10 +7,7 @@ import com.example.hoangyenbakery.entity.dto.request.preorder.PreOrderReq;
 import com.example.hoangyenbakery.entity.dto.response.PlanDetailRes;
 import com.example.hoangyenbakery.entity.dto.response.PreOrderSendCountShift;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
-import com.example.hoangyenbakery.entity.enums.ApprovalRequestStatus;
-import com.example.hoangyenbakery.entity.enums.PreOrderDetailStatus;
-import com.example.hoangyenbakery.entity.enums.PreOrderStatus;
-import com.example.hoangyenbakery.entity.enums.ProductionShift;
+import com.example.hoangyenbakery.entity.enums.*;
 import com.example.hoangyenbakery.exception.BadRequestException;
 import com.example.hoangyenbakery.exception.NotFound;
 import com.example.hoangyenbakery.repository.*;
@@ -113,7 +110,7 @@ public class PreOrderServiceImpl implements PreOrderService {
                 .stream()
                 .collect(Collectors.toMap(ProductCode::getProductCode, p -> p));
         Map<String, Recipe> recipeMap = recipeRepository
-                .findByIsDeletedFalseAndProductCodeIn(productCodes)
+                .findByIsDeletedFalseAndStatusAndProductCodeIn( RecipeStatus.ACTIVE.toString(),productCodes)
                 .stream()
                 .collect(Collectors.toMap(Recipe::getProductCode, p -> p));
 

@@ -43,5 +43,11 @@ public class Recipe {
 
     @Column(name = "is_deleted", nullable = false)
     private Boolean isDeleted = false;
+
+    @Column(name = "status")
+    private String status;
+
+    @Column(name = "ref_code")
+    private Long refCode;
 }
 

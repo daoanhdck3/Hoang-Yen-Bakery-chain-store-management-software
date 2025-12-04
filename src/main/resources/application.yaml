@@ -28,10 +28,10 @@ spring:
   jpa:
     hibernate:
       ddl-auto: validate
-    show-sql: true
+    show-sql: false
     properties:
       hibernate:
-        format_sql: true
+        format_sql: false
 
 jwt:
   secret: my-super-secret-key-ngtmanh17-realmadrid-neymarjr-foodball.screthey..
