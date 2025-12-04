@@ -70,4 +70,7 @@ public class PreOrder {
 
     @Column(name = "ship_phone")
     private String shipPhone;
+
+    @Column(name = "payment_method", length = 50)
+    private String paymentMethod; // CASH, CARD, QR, E-WALLET
 }

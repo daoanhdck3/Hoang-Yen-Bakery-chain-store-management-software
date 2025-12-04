@@ -1,6 +1,7 @@
 package com.example.hoangyenbakery.service.impl;
 
 import com.example.hoangyenbakery.entity.*;
+import com.example.hoangyenbakery.entity.dto.request.PaymentPreOrderReq;
 import com.example.hoangyenbakery.entity.dto.request.preorder.ListProductPreOrderReq;
 import com.example.hoangyenbakery.entity.dto.request.preorder.PreOrderReq;
 import com.example.hoangyenbakery.entity.dto.response.PlanDetailRes;
@@ -214,7 +215,7 @@ public class PreOrderServiceImpl implements PreOrderService {
 
     @Transactional
     @Override
-    public ServiceResult<PreOrder> paymentProcess(Long preOrderId) {
+    public ServiceResult<PreOrder> paymentProcess(Long preOrderId, PaymentPreOrderReq paymentPreOrderReq) {
 
         PreOrder preOrder = preOrderRepository.findByPreorderIdAndBranchIdAndStatus(
                 preOrderId,
@@ -292,6 +293,7 @@ public class PreOrderServiceImpl implements PreOrderService {
 
         // Update PreOrder
         preOrder.setDepositStatus(PreOrderStatus.PAID.toString());
+        preOrder.setPaymentMethod(paymentPreOrderReq.getPaymenMethod().toString());
         preOrderRepository.save(preOrder);
 
         return ServiceResult.success(preOrder, "Payment Success");
