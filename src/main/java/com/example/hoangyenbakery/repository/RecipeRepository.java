@@ -12,13 +12,13 @@ import java.util.Optional;
 
 @Repository
 public interface RecipeRepository extends JpaRepository<Recipe, Long> {
-    List<Recipe> findByIsDeletedFalseAndProductCodeIn(Collection<String> productCodes);
+    List<Recipe> findByIsDeletedFalseAndStatusAndProductCodeIn(String status,Collection<String> productCodes);
 
-    Page<Recipe> findByIsDeletedFalse(Pageable pageable);
+    Page<Recipe> findByIsDeletedFalseAndStatus(String status, Pageable pageable);
 
     Optional<Recipe> findByIsDeletedFalseAndRecipeId(Long recipeId);
-    Optional<Recipe> findByIsDeletedFalseAndProductCode(String productCode);
-    Optional<Recipe> findByIsDeletedFalseAndName(String name);
-    Optional<Recipe> findByIsDeletedFalseAndRecipeCode(String recipeCode);
+    Optional<Recipe> findByIsDeletedFalseAndProductCodeAndStatus(String productCode,String status);
+    Optional<Recipe> findByIsDeletedFalseAndNameAndStatus(String name,String status);
+    Optional<Recipe> findByIsDeletedFalseAndRecipeCodeAndStatus(String recipeCode,String status);
 
 }

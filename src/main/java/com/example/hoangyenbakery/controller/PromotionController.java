@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import java.time.LocalDate;
 
 @RestController
-@RequestMapping("/api/promotions")
+@RequestMapping("/promotions")
 public class PromotionController {
 
     private final PromotionService promotionService;
