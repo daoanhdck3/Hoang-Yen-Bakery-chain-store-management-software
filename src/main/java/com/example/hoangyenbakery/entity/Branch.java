@@ -39,4 +39,13 @@ public class Branch {
 
     @Column(name = "is_deleted")
     private Boolean isDeleted = false;
+
+    @Column(name = "bank_name")
+    private String bankName;
+
+    @Column(name = "bank_account_no")
+    private String bankAccountNo;
+
+    @Column(name = "bank_account_name")
+    private String bankAccountName;
 }
