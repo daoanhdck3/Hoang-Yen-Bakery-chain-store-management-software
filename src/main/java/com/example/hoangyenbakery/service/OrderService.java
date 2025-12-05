@@ -2,11 +2,8 @@ package com.example.hoangyenbakery.service;
 
 import com.example.hoangyenbakery.entity.Order;
 import com.example.hoangyenbakery.entity.dto.request.order.AddToCartRequest;
-import com.example.hoangyenbakery.entity.dto.response.order.AddToCartResponse;
-import com.example.hoangyenbakery.entity.dto.response.order.CartResponse;
+import com.example.hoangyenbakery.entity.dto.response.order.*;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
-import com.example.hoangyenbakery.entity.dto.response.order.OrderDashboardResponse;
-import com.example.hoangyenbakery.entity.dto.response.order.OrderResponse;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import vn.payos.model.v2.paymentRequests.CreatePaymentLinkResponse;
@@ -34,7 +31,7 @@ public interface OrderService {
 
     ServiceResult<Page<OrderResponse>> getOrdersByCustomerId(Long customerId,Pageable pageable);
 
-    ServiceResult<OrderDashboardResponse> getOrderDashboard();
+    ServiceResult<DashboardResponse> getOrderDashboard();
 
     ServiceResult<Page<OrderResponse>> getOrdersByStatus(String status, Pageable pageable);
 

@@ -152,29 +152,41 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     );
 
     @Query(value = """
-                SELECT
-                    -- Orders count per day
-                    COALESCE(SUM(CASE WHEN DATE(o.created_at) = CURDATE() - INTERVAL 1 DAY THEN 1 ELSE 0 END), 0) AS ordersPerDay1,
-                    COALESCE(SUM(CASE WHEN DATE(o.created_at) = CURDATE() - INTERVAL 2 DAY THEN 1 ELSE 0 END), 0) AS ordersPerDay2,
-                    COALESCE(SUM(CASE WHEN DATE(o.created_at) = CURDATE() - INTERVAL 3 DAY THEN 1 ELSE 0 END), 0) AS ordersPerDay3,
-            
-                    -- Orders count per week and month
-                    COALESCE(SUM(CASE WHEN YEARWEEK(o.created_at, 1) = YEARWEEK(CURDATE(), 1) THEN 1 ELSE 0 END), 0) AS ordersPerWeek,
-                    COALESCE(SUM(CASE WHEN YEAR(o.created_at) = YEAR(CURDATE()) AND MONTH(o.created_at) = MONTH(CURDATE()) THEN 1 ELSE 0 END), 0) AS ordersPerMonth,
-            
-                    -- Total amount per day
-                    COALESCE(SUM(CASE WHEN DATE(o.created_at) = CURDATE() - INTERVAL 1 DAY THEN o.total_amount ELSE 0 END), 0) AS totalAmountPerDay1,
-                    COALESCE(SUM(CASE WHEN DATE(o.created_at) = CURDATE() - INTERVAL 2 DAY THEN o.total_amount ELSE 0 END), 0) AS totalAmountPerDay2,
-                    COALESCE(SUM(CASE WHEN DATE(o.created_at) = CURDATE() - INTERVAL 3 DAY THEN o.total_amount ELSE 0 END), 0) AS totalAmountPerDay3,
-            
-                    -- Total amount per week and month
-                    COALESCE(SUM(CASE WHEN YEARWEEK(o.created_at, 1) = YEARWEEK(CURDATE(), 1) THEN o.total_amount ELSE 0 END), 0) AS totalAmountPerWeek,
-                    COALESCE(SUM(CASE WHEN YEAR(o.created_at) = YEAR(CURDATE()) AND MONTH(o.created_at) = MONTH(CURDATE()) THEN o.total_amount ELSE 0 END), 0) AS totalAmountPerMonth
-            
-                FROM orders o
-                WHERE o.branchId = :branchId
-                    AND o.is_deleted = FALSE
-            """, nativeQuery = true)
+        SELECT
+            -- Orders count per day
+            COALESCE(SUM(CASE WHEN DATE(o.created_at) = CURRENT_DATE - INTERVAL '1 day' THEN 1 ELSE 0 END), 0) AS ordersPerDay1,
+            COALESCE(SUM(CASE WHEN DATE(o.created_at) = CURRENT_DATE - INTERVAL '2 day' THEN 1 ELSE 0 END), 0) AS ordersPerDay2,
+            COALESCE(SUM(CASE WHEN DATE(o.created_at) = CURRENT_DATE - INTERVAL '3 day' THEN 1 ELSE 0 END), 0) AS ordersPerDay3,
+
+            -- Orders count per current week
+            COALESCE(SUM(CASE 
+                WHEN DATE_TRUNC('week', o.created_at) = DATE_TRUNC('week', CURRENT_DATE) 
+                THEN 1 ELSE 0 END), 0) AS ordersPerWeek,
+
+            -- Orders count per current month
+            COALESCE(SUM(CASE 
+                WHEN DATE_TRUNC('month', o.created_at) = DATE_TRUNC('month', CURRENT_DATE) 
+                THEN 1 ELSE 0 END), 0) AS ordersPerMonth,
+
+            -- Total amount per day
+            COALESCE(SUM(CASE WHEN DATE(o.created_at) = CURRENT_DATE - INTERVAL '1 day' THEN o.total_amount ELSE 0 END), 0) AS totalAmountPerDay1,
+            COALESCE(SUM(CASE WHEN DATE(o.created_at) = CURRENT_DATE - INTERVAL '2 day' THEN o.total_amount ELSE 0 END), 0) AS totalAmountPerDay2,
+            COALESCE(SUM(CASE WHEN DATE(o.created_at) = CURRENT_DATE - INTERVAL '3 day' THEN o.total_amount ELSE 0 END), 0) AS totalAmountPerDay3,
+
+            -- Total amount per current week
+            COALESCE(SUM(CASE 
+                WHEN DATE_TRUNC('week', o.created_at) = DATE_TRUNC('week', CURRENT_DATE) 
+                THEN o.total_amount ELSE 0 END), 0) AS totalAmountPerWeek,
+
+            -- Total amount per current month
+            COALESCE(SUM(CASE 
+                WHEN DATE_TRUNC('month', o.created_at) = DATE_TRUNC('month', CURRENT_DATE) 
+                THEN o.total_amount ELSE 0 END), 0) AS totalAmountPerMonth
+
+        FROM orders o
+        WHERE o.branch_id = :branchId
+          AND o.is_deleted = FALSE
+        """, nativeQuery = true)
     OrderDashboardResponse getOrderDashboardData(@Param("branchId") Long branchId);
 
     @Query("""

@@ -38,6 +38,7 @@ public class OrderServiceImpl implements OrderService {
 
     private final OrderRepository orderRepository;
     private final OrderDetailRepository orderDetailRepository;
+    private final PreOrderRepository preOrderRepository;
     private final ProductRepository productRepository;
     private final WarehouseRepository warehouseRepository;
     private final CustomerRepository customerRepository;
@@ -152,7 +153,7 @@ public class OrderServiceImpl implements OrderService {
     @Transactional
     public ServiceResult<CreatePaymentLinkResponse> createPaymentLink(Long orderId) {
         try {
-            Order order = orderRepository.findByOrderIdAndStatus(orderId, String.valueOf(WAITING_PAYMENT)).orElse(null);
+            Order order = orderRepository.findByOrderIdAndStatus(orderId, String.valueOf(PENDING)).orElse(null);
             assert order != null;
             long amount = order.getTotalAmount().longValue();
 
@@ -290,55 +291,41 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
-    public ServiceResult<OrderDashboardResponse> getOrderDashboard() {
+    public ServiceResult<DashboardResponse> getOrderDashboard() {
+
         User currentUser = generalService.getCurrentUser();
         Employee employee = employeeRepository.findByUserId(currentUser.getId());
-        OrderDashboardResponse response = orderRepository.getOrderDashboardData(employee.getBranchId());
-        LocalDateTime startDate = LocalDate.now().minusDays(7).atStartOfDay();
 
-        List<Order> orders = orderRepository
-                .findByBranchIdAndOrderDateAfterAndIsDeletedFalse(employee.getBranchId(), startDate);
+        OrderDashboardResponse orderData =
+                orderRepository.getOrderDashboardData(employee.getBranchId());
 
-        Map<LocalDate, Map<Integer, Long>> dailyHourCounts = orders.stream()
-                .collect(Collectors.groupingBy(
-                        o -> o.getOrderDate().toLocalDate(),
-                        Collectors.groupingBy(
-                                o -> o.getOrderDate().getHour(),
-                                Collectors.counting()
-                        )
-                ));
+        PreorderDashboardResponse preorderData =
+                preOrderRepository.getPreorderDashboardData(employee.getBranchId());
 
-        List<OrderHourStats> orderHourStatsList = new ArrayList<>();
-        List<Integer> peakHoursOf7Days = new ArrayList<>();
+        Long totalOrdersWeek =
+                orderData.getOrdersPerWeek() + preorderData.getPreordersPerWeek();
 
-        for (LocalDate day : dailyHourCounts.keySet()) {
-            Map<Integer, Long> hourCounts = dailyHourCounts.get(day);
+        BigDecimal totalPriceWeek =
+                orderData.getTotalAmountPerWeek()
+                        .add(preorderData.getTotalAmountPerWeek());
 
-            int peakHour = hourCounts.entrySet().stream()
-                    .max(Map.Entry.comparingByValue())
-                    .map(Map.Entry::getKey)
-                    .orElse(0);
+        Long totalOrdersMonth =
+                orderData.getOrdersPerMonth() + preorderData.getPreordersPerMonth();
 
-            peakHoursOf7Days.add(peakHour);
+        BigDecimal totalPriceMonth =
+                orderData.getTotalAmountPerMonth()
+                        .add(preorderData.getTotalAmountPerMonth());
 
-            hourCounts.forEach((hour, count) -> {
-                orderHourStatsList.add(
-                        new OrderHourStats(day.atTime(hour, 0), hour, count)
-                );
-            });
-        }
+        DashboardResponse response = DashboardResponse.builder()
+                .order(orderData)
+                .preorder(preorderData)
+                .totalOrdersWeek(totalOrdersWeek)
+                .totalOrdersMonth(totalOrdersMonth)
+                .totalPriceWeek(totalPriceWeek)
+                .totalPriceMonth(totalPriceMonth)
+                .build();
 
-        int averagePeakHourOfWeek = peakHoursOf7Days.stream()
-                .collect(Collectors.groupingBy(h -> h, Collectors.counting()))
-                .entrySet().stream()
-                .max(Map.Entry.comparingByValue())
-                .map(Map.Entry::getKey)
-                .orElse(0);
-
-        response.setOrderHourStatsList(orderHourStatsList);
-        response.setAveragePeakHourOfWeek(averagePeakHourOfWeek);
-
-        return ServiceResult.success(response, "OrderDashboard successfully");
+        return ServiceResult.success(response, "Dashboard data loaded successfully.");
     }
 
     @Override

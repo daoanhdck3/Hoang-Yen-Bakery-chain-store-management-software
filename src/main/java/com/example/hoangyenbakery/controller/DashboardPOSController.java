@@ -2,8 +2,8 @@ package com.example.hoangyenbakery.controller;
 
 import com.example.hoangyenbakery.entity.dto.response.ApiResponse;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
+import com.example.hoangyenbakery.entity.dto.response.order.DashboardResponse;
 import com.example.hoangyenbakery.entity.dto.response.order.LowStockProductResponse;
-import com.example.hoangyenbakery.entity.dto.response.order.OrderDashboardResponse;
 import com.example.hoangyenbakery.entity.dto.response.order.OrderResponse;
 import com.example.hoangyenbakery.service.OrderService;
 import com.example.hoangyenbakery.service.WarehouseService;
@@ -30,8 +30,8 @@ public class DashboardPOSController {
     private final WarehouseService warehouseService;
 
     @GetMapping("/order-number")
-    public ResponseEntity<ApiResponse<OrderDashboardResponse>> getOrderDashboard() {
-        ServiceResult<OrderDashboardResponse> result = orderService.getOrderDashboard();
+    public ResponseEntity<ApiResponse<DashboardResponse>> getOrderDashboard() {
+        ServiceResult<DashboardResponse> result = orderService.getOrderDashboard();
         return ResponseEntity.ok(ApiResponse.success(result.getData(), result.getMessage()));
     }
 
@@ -54,10 +54,10 @@ public class DashboardPOSController {
 
     @GetMapping("/order/order-price-range")
     public ResponseEntity<ApiResponse<Page<OrderResponse>>> searchListOrderByPriceRange(@PageableDefault(page = 0, size = 10, sort = "createdAt", direction = org.springframework.data.domain.Sort.Direction.DESC)
-                                                                                        @RequestParam BigDecimal mixPrice,
+                                                                                        @RequestParam BigDecimal minPrice,
                                                                                         @RequestParam BigDecimal maxPrice,
                                                                                         Pageable pageable) {
-        ServiceResult<Page<OrderResponse>> result = orderService.searchListOrderByPriceRange(mixPrice, maxPrice, pageable);
+        ServiceResult<Page<OrderResponse>> result = orderService.searchListOrderByPriceRange(minPrice, maxPrice, pageable);
 
         return ResponseEntity
                 .status(HttpStatus.OK)
