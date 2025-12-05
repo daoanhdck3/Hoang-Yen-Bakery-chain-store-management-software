@@ -1,9 +1,6 @@
 package com.example.hoangyenbakery.matrix;
 
-import com.example.hoangyenbakery.entity.Applications;
-import com.example.hoangyenbakery.entity.ApprovalRequest;
-import com.example.hoangyenbakery.entity.ApprovalRequestDetail;
-import com.example.hoangyenbakery.entity.User;
+import com.example.hoangyenbakery.entity.*;
 import com.example.hoangyenbakery.entity.dto.response.ApprovalMatrixRes;
 import com.example.hoangyenbakery.entity.dto.response.ApprovalMatrixDetailRes;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
@@ -72,14 +69,21 @@ public class GeneralMatrixService {
     }
 
     public ServiceResult<Page<ApprovalMatrixRes>> listRequestIncomming(int page, int size) {
+        Page<ApprovalMatrixRes> approvalRequests = null;
         User user = generalService.getCurrentUser();
 
-        List<ApprovalRequestDetail> approvalRequestDetails = approvalRequestDetailRepository.findAllByApproverId(user.getId());
-        List<Long> requestIds = approvalRequestDetails.stream().map(ApprovalRequestDetail::getRequestId).collect(Collectors.toList());
+        Roles userRole = user.getRoles().stream().findFirst().orElseThrow(() -> new NotFound("Roles Not Found"));
+        if (userRole.getName().equals("POSSTAFF")) {
+            List<String> beanNames = List.of("REQUEST_EXPORT_PRODUCT");
+            approvalRequests = approvalRequestRepository.findIncomingForPosStaff(beanNames,
+                    PageRequest.of(page, size, Sort.by("createdAt").descending()));
+        }else {
+            List<ApprovalRequestDetail> approvalRequestDetails = approvalRequestDetailRepository.findAllByApproverId(user.getId());
+            List<Long> requestIds = approvalRequestDetails.stream().map(ApprovalRequestDetail::getRequestId).collect(Collectors.toList());
 
-        Page<ApprovalMatrixRes> approvalRequests = approvalRequestRepository.findAllByRequestIdIn(requestIds,
-                PageRequest.of(page, size, Sort.by("createdAt").descending()));
-
+             approvalRequests = approvalRequestRepository.findAllByRequestIdIn(requestIds,
+                    PageRequest.of(page, size, Sort.by("createdAt").descending()));
+        }
         return ServiceResult.success(approvalRequests,"Get ALl Request");
     }
 

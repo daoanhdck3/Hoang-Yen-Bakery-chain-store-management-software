@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import java.time.LocalDateTime;
 
 @RestController
-@RequestMapping("/api/material-categories")
+@RequestMapping("/material-categories")
 @AllArgsConstructor
 public class MaterialCategoryController {
 

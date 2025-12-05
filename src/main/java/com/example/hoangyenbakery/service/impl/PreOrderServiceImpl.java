@@ -1,15 +1,13 @@
 package com.example.hoangyenbakery.service.impl;
 
 import com.example.hoangyenbakery.entity.*;
+import com.example.hoangyenbakery.entity.dto.request.PaymentPreOrderReq;
 import com.example.hoangyenbakery.entity.dto.request.preorder.ListProductPreOrderReq;
 import com.example.hoangyenbakery.entity.dto.request.preorder.PreOrderReq;
 import com.example.hoangyenbakery.entity.dto.response.PlanDetailRes;
 import com.example.hoangyenbakery.entity.dto.response.PreOrderSendCountShift;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
-import com.example.hoangyenbakery.entity.enums.ApprovalRequestStatus;
-import com.example.hoangyenbakery.entity.enums.PreOrderDetailStatus;
-import com.example.hoangyenbakery.entity.enums.PreOrderStatus;
-import com.example.hoangyenbakery.entity.enums.ProductionShift;
+import com.example.hoangyenbakery.entity.enums.*;
 import com.example.hoangyenbakery.exception.BadRequestException;
 import com.example.hoangyenbakery.exception.NotFound;
 import com.example.hoangyenbakery.repository.*;
@@ -90,11 +88,13 @@ public class PreOrderServiceImpl implements PreOrderService {
                 .branchId(generalService.getCurrentUser().getBranchId())
                 .deliveryDate(preOrderReq.getShipDate())
                 .deliveryTime(preOrderReq.getShipTime())
+                .shipPhone(preOrderReq.getShipPhone())
+                .shipAddress(preOrderReq.getShipAddress())
                 .note(preOrderReq.getNote())
                 .preorderId(null)
                 .createdAt(LocalDateTime.now())
                 .depositAmount(preOrderReq.getDepositAmount())
-                .depositStatus(PreOrderStatus.NOT_PAID.toString())
+                .status(PreOrderStatus.NOT_PAID.toString())
                 .isDeleted(false)
                 .build();
 
@@ -110,7 +110,7 @@ public class PreOrderServiceImpl implements PreOrderService {
                 .stream()
                 .collect(Collectors.toMap(ProductCode::getProductCode, p -> p));
         Map<String, Recipe> recipeMap = recipeRepository
-                .findByIsDeletedFalseAndProductCodeIn(productCodes)
+                .findByIsDeletedFalseAndStatusAndProductCodeIn( RecipeStatus.ACTIVE.toString(),productCodes)
                 .stream()
                 .collect(Collectors.toMap(Recipe::getProductCode, p -> p));
 
@@ -212,7 +212,7 @@ public class PreOrderServiceImpl implements PreOrderService {
 
     @Transactional
     @Override
-    public ServiceResult<PreOrder> paymentProcess(Long preOrderId) {
+    public ServiceResult<PreOrder> paymentProcess(Long preOrderId, PaymentPreOrderReq paymentPreOrderReq) {
 
         PreOrder preOrder = preOrderRepository.findByPreorderIdAndBranchIdAndStatus(
                 preOrderId,
@@ -289,7 +289,8 @@ public class PreOrderServiceImpl implements PreOrderService {
         productRepository.saveAll(listSave);
 
         // Update PreOrder
-        preOrder.setDepositStatus(PreOrderStatus.PAID.toString());
+        preOrder.setStatus(PreOrderStatus.PAID.toString());
+        preOrder.setPaymentMethod(paymentPreOrderReq.getPaymenMethod().toString());
         preOrderRepository.save(preOrder);
 
         return ServiceResult.success(preOrder, "Payment Success");
