@@ -40,6 +40,14 @@ public class BranchController {
                 ApiResponse.success(result.getData(), result.getMessage())
         );
     }
+    @GetMapping("/current-user")
+    public ResponseEntity<ApiResponse<Branch>> getBranch() {
+        ServiceResult<Branch> result = branchService.getBranchCurrent();
+
+        return ResponseEntity.ok(
+                ApiResponse.success(result.getData(), result.getMessage())
+        );
+    }
 
     @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/by-name")

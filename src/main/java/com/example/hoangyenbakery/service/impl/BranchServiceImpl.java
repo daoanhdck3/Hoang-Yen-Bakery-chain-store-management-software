@@ -39,6 +39,13 @@ public class BranchServiceImpl implements BranchService {
     }
 
     @Override
+    public ServiceResult<Branch> getBranchCurrent() {
+        Branch branch = branchRepository.findById(generalService.getCurrentUser().getBranchId())
+                .orElseThrow(() -> new NotFound("Không tìm thấy chi nhánh"));
+        return ServiceResult.success(branch,"getbranchById");
+    }
+
+    @Override
     public ServiceResult<Branch> getBranchByBranchName(String branchName) {
         Branch branch = branchRepository.findByBranchNameAndIsDeletedFalse(branchName)
                 .orElseThrow(() -> new NotFound("Không tìm thấy chi nhánh theo branchName"));
