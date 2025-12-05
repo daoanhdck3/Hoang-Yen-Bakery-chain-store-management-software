@@ -76,7 +76,7 @@ public class PermissionFilter extends OncePerRequestFilter {
                     ? permPath.substring(0, permPath.indexOf("{"))
                     : permPath;
 
-            if (path.startsWith(prefix)) {
+            if (path.startsWith(permPath)) {
                 mask = entry.getValue();
                 break;
             }
