@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 public interface BranchService {
     ServiceResult<Page<Branch>> getAllBranches(int page, int size);
     ServiceResult<Branch> getBranchById(Long branchId);
+    ServiceResult<Branch> getBranchCurrent();
     ServiceResult<Branch> getBranchByBranchName(String branchName);
     ServiceResult<Branch> createNewBranch(BranchCreateReq request);
     ServiceResult<Branch> updateBranch(Long branchId, BranchUpdateReq request);
