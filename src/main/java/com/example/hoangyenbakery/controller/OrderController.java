@@ -20,7 +20,7 @@ import vn.payos.model.v2.paymentRequests.CreatePaymentLinkResponse;
 import java.math.BigDecimal;
 
 @RestController
-@RequestMapping("/pos/cart")
+@RequestMapping("/cart")
 @RequiredArgsConstructor
 public class OrderController {
 

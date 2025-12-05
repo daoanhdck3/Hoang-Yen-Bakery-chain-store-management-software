@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.math.BigDecimal;
 
 @RestController
-@RequestMapping("/pos/dashboard")
+@RequestMapping("/dashboard")
 @RequiredArgsConstructor
 public class DashboadPOSController {
 
