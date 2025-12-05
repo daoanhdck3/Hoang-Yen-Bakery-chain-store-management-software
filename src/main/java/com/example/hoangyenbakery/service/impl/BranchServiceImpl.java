@@ -87,6 +87,7 @@ public class BranchServiceImpl implements BranchService {
         branch.setBankAccountNo(request.getBankAccountNo());
         branch.setBankAccountName(request.getBankAccountName());
         branch.setUpdatedAt(LocalDateTime.now());
+        branch.setStatus(request.getBranchStatus().toString());
 
         branchRepository.save(branch);
         return ServiceResult.success(branch, "Update Branch Success");
