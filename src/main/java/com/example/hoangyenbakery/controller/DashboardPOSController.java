@@ -22,7 +22,7 @@ import java.math.BigDecimal;
 import java.util.List;
 
 @RestController
-@RequestMapping("/pos/dashboard")
+@RequestMapping("/dashboard")
 @RequiredArgsConstructor
 public class DashboardPOSController {
 

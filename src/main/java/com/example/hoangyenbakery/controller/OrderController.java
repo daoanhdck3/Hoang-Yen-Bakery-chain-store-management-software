@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.*;
 import vn.payos.model.v2.paymentRequests.CreatePaymentLinkResponse;
 
 @RestController
-@RequestMapping("/pos/cart")
+@RequestMapping("/cart")
 @RequiredArgsConstructor
 public class OrderController {
 
