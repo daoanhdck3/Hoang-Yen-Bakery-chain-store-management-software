@@ -1,5 +1,6 @@
 package com.example.hoangyenbakery.controller;
 
+import com.example.hoangyenbakery.entity.Customer;
 import com.example.hoangyenbakery.entity.dto.request.customer.CustomerRequest;
 import com.example.hoangyenbakery.entity.dto.response.ApiResponse;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
@@ -61,6 +62,15 @@ public class CustomerController {
         HttpStatus status = result.isSuccess() ? HttpStatus.OK : HttpStatus.NOT_FOUND;
         return ResponseEntity
                 .status(status)
+                .body(ApiResponse.success(null, result.getMessage()));
+    }
+
+    @GetMapping("/phone")
+    public ResponseEntity<ApiResponse<Customer>> getCustomerByPhone(@RequestParam String phone) {
+        ServiceResult<Customer> result = customerService.getCustomerByPhone(phone);
+
+        return ResponseEntity
+                .status(HttpStatus.OK)
                 .body(ApiResponse.success(null, result.getMessage()));
     }
 }

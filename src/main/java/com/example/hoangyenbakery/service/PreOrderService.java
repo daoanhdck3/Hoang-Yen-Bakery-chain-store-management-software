@@ -13,6 +13,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.util.Date;
 import java.util.List;
 
 @Service
@@ -28,4 +29,5 @@ public interface PreOrderService {
     ServiceResult<List<PreOrderDetail>> getPreorderDetailByIds(List<Long> ids);
     ServiceResult<List<PreOrderDetail>> getPreorderDetailByPreOrderId(Long preOrderId);
     ServiceResult<PreOrder> paymentProcess(Long preOrderId, PaymentPreOrderReq paymentPreOrderReq);
+    ServiceResult<Page<PreOrder>> searchByDeliverDate(LocalDate deliveryDate, int page, int size);
 }

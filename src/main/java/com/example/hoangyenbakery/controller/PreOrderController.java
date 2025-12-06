@@ -110,4 +110,16 @@ public class PreOrderController {
                 .status(HttpStatus.OK)
                 .body(ApiResponse.success(result.getData(),result.getMessage()));
     }
+
+    @GetMapping("/search-by-delivery-date")
+    public ResponseEntity<ApiResponse<Page<PreOrder>>> getAllPreOrdersByDeliveryDate(
+            @RequestParam LocalDate deliveryDate,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        ServiceResult<Page<PreOrder>> result = preOrderService.searchByDeliverDate(deliveryDate,page, size);
+
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(ApiResponse.success(result.getData(),result.getMessage()));
+    }
 }
