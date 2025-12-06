@@ -17,6 +17,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import vn.payos.model.v2.paymentRequests.CreatePaymentLinkResponse;
+import vn.payos.model.webhooks.WebhookData;
 
 @RestController
 @RequestMapping("/cart")
@@ -87,6 +88,28 @@ public class OrderController {
             @RequestParam(value = "reason", required = false) String reason) {
 
         ServiceResult<PaymentTransaction> result = paymentTransactionService.failedPaymentTransaction(orderCode, reason);
+        if (result.isSuccess()) {
+            return ResponseEntity
+                    .status(HttpStatus.OK)
+                    .body(ApiResponse.success(result.getData(), result.getMessage()));
+        }else return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(ApiResponse.fail(HttpStatus.BAD_REQUEST, result.getMessage()));
+    }
+
+    @PostMapping("/payment/webhook")
+    public ResponseEntity<ApiResponse<?>> handleWebhook(@RequestBody WebhookData data) {
+
+        String code = data.getCode();
+        String desc = data.getDesc();
+        Long orderCode = data.getOrderCode();
+        ServiceResult<PaymentTransaction> result;
+        if (code.equals("00")) {
+            result = paymentTransactionService.successPaymentTransaction(String.valueOf(orderCode));
+        } else {
+            result = paymentTransactionService.failedPaymentTransaction(String.valueOf(orderCode), desc);
+        }
+
         if (result.isSuccess()) {
             return ResponseEntity
                     .status(HttpStatus.OK)
