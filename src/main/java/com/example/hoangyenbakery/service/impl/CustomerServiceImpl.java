@@ -95,7 +95,7 @@ public class CustomerServiceImpl implements CustomerService {
 
     @Override
     @Transactional
-    public void updateCustomerAfterPayment(Long customerId,boolean loyalty, Order order) {
+    public void updateCustomerAfterPayment(Long customerId, Order order) {
 
         if (customerId == null || order == null) {
             ServiceResult.fail("404", "CustomerId or Order is null");
@@ -108,10 +108,6 @@ public class CustomerServiceImpl implements CustomerService {
         if (customer == null) {
             ServiceResult.fail("404", "Customer not found");
             return;
-        }
-
-        if (loyalty) {
-            customer.setLoyaltyPoints(0);
         }
 
         BigDecimal totalAmount = order.getTotalAmount();
