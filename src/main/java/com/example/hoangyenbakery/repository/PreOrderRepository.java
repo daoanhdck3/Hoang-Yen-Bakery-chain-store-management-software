@@ -1,10 +1,12 @@
 package com.example.hoangyenbakery.repository;
 
 import com.example.hoangyenbakery.entity.PreOrder;
+import com.example.hoangyenbakery.entity.dto.response.order.PreorderDashboardResponse;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
@@ -27,6 +29,45 @@ public interface PreOrderRepository extends JpaRepository<PreOrder, Long> {
     List<PreOrder> findAllByPreorderIdIn(Collection<Long> preorderIds);
 
     Optional<PreOrder> findByPreorderIdAndBranchIdAndStatus(Long preorderId, Long branchId, String status);
+
+    @Query(value = """
+        SELECT
+            -- Count per day (1, 2, 3 days ago)
+            COALESCE(SUM(CASE WHEN DATE(p.created_at) = CURRENT_DATE - INTERVAL '1 day' THEN 1 ELSE 0 END), 0) AS preordersPerDay1,
+            COALESCE(SUM(CASE WHEN DATE(p.created_at) = CURRENT_DATE - INTERVAL '2 day' THEN 1 ELSE 0 END), 0) AS preordersPerDay2,
+            COALESCE(SUM(CASE WHEN DATE(p.created_at) = CURRENT_DATE - INTERVAL '3 day' THEN 1 ELSE 0 END), 0) AS preordersPerDay3,
+
+            -- Count per current week
+            COALESCE(SUM(CASE 
+                WHEN DATE_TRUNC('week', p.created_at) = DATE_TRUNC('week', CURRENT_DATE) 
+                THEN 1 ELSE 0 END), 0) AS preordersPerWeek,
+
+            -- Count per current month
+            COALESCE(SUM(CASE 
+                WHEN DATE_TRUNC('month', p.created_at) = DATE_TRUNC('month', CURRENT_DATE) 
+                THEN 1 ELSE 0 END), 0) AS preordersPerMonth,
+
+            -- Total amount per day
+            COALESCE(SUM(CASE WHEN DATE(p.created_at) = CURRENT_DATE - INTERVAL '1 day' THEN p.total_amount ELSE 0 END), 0) AS totalAmountPerDay1,
+            COALESCE(SUM(CASE WHEN DATE(p.created_at) = CURRENT_DATE - INTERVAL '2 day' THEN p.total_amount ELSE 0 END), 0) AS totalAmountPerDay2,
+            COALESCE(SUM(CASE WHEN DATE(p.created_at) = CURRENT_DATE - INTERVAL '3 day' THEN p.total_amount ELSE 0 END), 0) AS totalAmountPerDay3,
+
+            -- Total amount per week
+            COALESCE(SUM(CASE 
+                WHEN DATE_TRUNC('week', p.created_at) = DATE_TRUNC('week', CURRENT_DATE)
+                THEN p.total_amount ELSE 0 END), 0) AS totalAmountPerWeek,
+
+            -- Total amount per month
+            COALESCE(SUM(CASE 
+                WHEN DATE_TRUNC('month', p.created_at) = DATE_TRUNC('month', CURRENT_DATE)
+                THEN p.total_amount ELSE 0 END), 0) AS totalAmountPerMonth
+
+        FROM preorders p
+        WHERE p.branch_id = :branchId
+          AND p.is_deleted = FALSE
+        """, nativeQuery = true)
+    PreorderDashboardResponse getPreorderDashboardData(@Param("branchId") Long branchId);
+
 
     Page<PreOrder> findByDeliveryDate(LocalDate deliveryDate, Pageable pageable);
 }
