@@ -18,7 +18,7 @@ public interface CustomerService {
 
     ServiceResult<CustomerResponse> updateCustomer(Long id, CustomerRequest request);
 
-    void updateCustomerAfterPayment(Long customerId, Order order);
+    void updateCustomerAfterPayment(Long customerId, boolean loyalty, Order order);
 
     ServiceResult<Void> deleteCustomer(Long id);
     ServiceResult<Customer> addCustomer(Customer customer);

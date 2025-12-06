@@ -9,7 +9,9 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDate;
 import java.util.Collection;
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
@@ -66,4 +68,6 @@ public interface PreOrderRepository extends JpaRepository<PreOrder, Long> {
         """, nativeQuery = true)
     PreorderDashboardResponse getPreorderDashboardData(@Param("branchId") Long branchId);
 
+
+    Page<PreOrder> findByDeliveryDate(LocalDate deliveryDate, Pageable pageable);
 }
