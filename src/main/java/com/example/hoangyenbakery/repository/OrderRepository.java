@@ -11,6 +11,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -25,82 +26,13 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     Optional<Order> findByOrderIdAndStatus(Long orderId, String Status);
 
     @Query("""
-                SELECT new com.example.hoangyenbakery.entity.dto.response.order.OrderResponse(
-                    o.orderId,
-                    o.customerId,
-                    o.orderDate,
-                    o.status,
-                    o.promotionId,
-                    o.branchId,
-                    o.totalAmount,
-                    o.discountAmount,
-                    o.netAmount,
-                    o.paymentMethod,
-                    o.posSyncStatus,
-                    o.createdAt,
-                    o.updatedAt,
-                    o.isDeleted
-                )
-                FROM Order o
-                WHERE (:status IS NULL OR o.status = :status)
-                  AND o.isDeleted = false
-                ORDER BY o.createdAt DESC
-            """)
-    Page<OrderResponse> findOrdersByStatus(
-            @Param("status") String status,
-            Pageable pageable
-    );
-
-    @Query("""
-                SELECT new com.example.hoangyenbakery.entity.dto.response.order.OrderResponse(
-                    o.orderId,
-                    o.customerId,
-                    o.orderDate,
-                    o.status,
-                    o.promotionId,
-                    o.branchId,
-                    o.totalAmount,
-                    o.discountAmount,
-                    o.netAmount,
-                    o.paymentMethod,
-                    o.posSyncStatus,
-                    o.createdAt,
-                    o.updatedAt,
-                    o.isDeleted
-                )
-                FROM Order o
-                ORDER BY o.createdAt DESC
-            """)
-    Page<OrderResponse> getListOrder(Pageable pageable);
-
-    @Query("""
-                SELECT new com.example.hoangyenbakery.entity.dto.response.order.OrderResponse(
-                    o.orderId,
-                    o.customerId,
-                    o.orderDate,
-                    o.status,
-                    o.promotionId,
-                    o.branchId,
-                    o.totalAmount,
-                    o.discountAmount,
-                    o.netAmount,
-                    o.paymentMethod,
-                    o.posSyncStatus,
-                    o.createdAt,
-                    o.updatedAt,
-                    o.isDeleted
-                )
-                FROM Order o
-                JOIN Customer c ON o.customerId = c.customerId
-                WHERE (LOWER(c.phone) LIKE LOWER(CONCAT('%', :search, '%'))
-                       OR LOWER(c.email) LIKE LOWER(CONCAT('%', :search, '%')))
-                ORDER BY o.createdAt DESC
-            """)
-    Page<OrderResponse> searchListOrder(@Param("search") String search, Pageable pageable);
-    @Query("""
     SELECT new com.example.hoangyenbakery.entity.dto.response.order.OrderResponse(
         o.orderId,
         o.customerId,
+        c.fullName,
+        c.phone,
+        e.employeeId,
+        e.fullName,
         o.orderDate,
         o.status,
         o.promotionId,
@@ -115,6 +47,99 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
         o.isDeleted
     )
     FROM Order o
+    JOIN Customer c ON o.customerId = c.customerId
+    JOIN Employee e ON o.employeeId = e.employeeId
+    WHERE (:status IS NULL OR o.status = :status)
+      AND o.isDeleted = false
+    ORDER BY o.createdAt DESC
+""")
+    Page<OrderResponse> findOrdersByStatus(
+            @Param("status") String status,
+            Pageable pageable
+    );
+
+    @Query("""
+                SELECT new com.example.hoangyenbakery.entity.dto.response.order.OrderResponse(
+        o.orderId,
+        o.customerId,
+        c.fullName,
+        c.phone,
+        e.employeeId,
+        e.fullName,
+        o.orderDate,
+        o.status,
+        o.promotionId,
+        o.branchId,
+        o.totalAmount,
+        o.discountAmount,
+        o.netAmount,
+        o.paymentMethod,
+        o.posSyncStatus,
+        o.createdAt,
+        o.updatedAt,
+        o.isDeleted
+    )
+    FROM Order o
+    JOIN Customer c ON o.customerId = c.customerId
+    JOIN Employee e ON o.employeeId = e.employeeId
+                ORDER BY o.createdAt DESC
+            """)
+    Page<OrderResponse> getListOrder(Pageable pageable);
+
+    @Query("""
+                SELECT new com.example.hoangyenbakery.entity.dto.response.order.OrderResponse(
+        o.orderId,
+        o.customerId,
+        c.fullName,
+        c.phone,
+        e.employeeId,
+        e.fullName,
+        o.orderDate,
+        o.status,
+        o.promotionId,
+        o.branchId,
+        o.totalAmount,
+        o.discountAmount,
+        o.netAmount,
+        o.paymentMethod,
+        o.posSyncStatus,
+        o.createdAt,
+        o.updatedAt,
+        o.isDeleted
+    )
+    FROM Order o
+    JOIN Customer c ON o.customerId = c.customerId
+    JOIN Employee e ON o.employeeId = e.employeeId
+                WHERE (LOWER(c.phone) LIKE LOWER(CONCAT('%', :search, '%'))
+                       OR LOWER(c.email) LIKE LOWER(CONCAT('%', :search, '%')))
+                ORDER BY o.createdAt DESC
+            """)
+    Page<OrderResponse> searchListOrder(@Param("search") String search, Pageable pageable);
+
+    @Query("""
+    SELECT new com.example.hoangyenbakery.entity.dto.response.order.OrderResponse(
+        o.orderId,
+        o.customerId,
+        c.fullName,
+        c.phone,
+        e.employeeId,
+        e.fullName,
+        o.orderDate,
+        o.status,
+        o.promotionId,
+        o.branchId,
+        o.totalAmount,
+        o.discountAmount,
+        o.netAmount,
+        o.paymentMethod,
+        o.posSyncStatus,
+        o.createdAt,
+        o.updatedAt,
+        o.isDeleted
+    )
+    FROM Order o
+    JOIN Customer c ON o.customerId = c.customerId
+    JOIN Employee e ON o.employeeId = e.employeeId
     WHERE (:minPrice IS NULL OR o.totalAmount >= :minPrice)
       AND (:maxPrice IS NULL OR o.totalAmount <= :maxPrice)
     ORDER BY o.createdAt DESC
@@ -126,22 +151,28 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     );
     @Query("""
                 SELECT new com.example.hoangyenbakery.entity.dto.response.order.OrderResponse(
-                    o.orderId,
-                    o.customerId,
-                    o.orderDate,
-                    o.status,
-                    o.promotionId,
-                    o.branchId,
-                    o.totalAmount,
-                    o.discountAmount,
-                    o.netAmount,
-                    o.paymentMethod,
-                    o.posSyncStatus,
-                    o.createdAt,
-                    o.updatedAt,
-                    o.isDeleted
-                )
-                FROM Order o
+        o.orderId,
+        o.customerId,
+        c.fullName,
+        c.phone,
+        e.employeeId,
+        e.fullName,
+        o.orderDate,
+        o.status,
+        o.promotionId,
+        o.branchId,
+        o.totalAmount,
+        o.discountAmount,
+        o.netAmount,
+        o.paymentMethod,
+        o.posSyncStatus,
+        o.createdAt,
+        o.updatedAt,
+        o.isDeleted
+    )
+    FROM Order o
+    JOIN Customer c ON o.customerId = c.customerId
+    JOIN Employee e ON o.employeeId = e.employeeId
                 WHERE (:customerId IS NULL OR o.customerId = :customerId)
                   AND o.isDeleted = false
                 ORDER BY o.createdAt DESC
@@ -203,4 +234,42 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 
     List<Order> findByBranchIdAndOrderDateAfterAndIsDeletedFalse(Long branchId, LocalDateTime startDate);
 
+    @Query("""
+    SELECT new com.example.hoangyenbakery.entity.dto.response.order.OrderResponse(
+        o.orderId,
+        o.customerId,
+        c.fullName,
+        c.phone,
+        e.employeeId,
+        e.fullName,
+        o.orderDate,
+        o.status,
+        o.promotionId,
+        o.branchId,
+        o.totalAmount,
+        o.discountAmount,
+        o.netAmount,
+        o.paymentMethod,
+        o.posSyncStatus,
+        o.createdAt,
+        o.updatedAt,
+        o.isDeleted
+    )
+    FROM Order o
+    JOIN Customer c ON o.customerId = c.customerId
+    JOIN Employee e ON o.employeeId = e.employeeId
+    WHERE (:orderId IS NULL OR CAST(o.orderId AS string) LIKE %:orderId%)
+      AND (:phone IS NULL OR c.phone LIKE %:phone%)
+      AND (:status IS NULL OR :status = 'ALL' OR o.status = :status)
+      AND (:startDate IS NULL OR o.createdAt >= :startDate)
+      AND (:endDate IS NULL OR o.createdAt <= :endDate)
+    """)
+    Page<OrderResponse> searchOrders(
+            @Param("orderId") Long orderId,
+            @Param("phone") String phone,
+            @Param("status") String status,
+            @Param("startDate") LocalDate startDate,
+            @Param("endDate") LocalDate endDate,
+            Pageable pageable
+    );
 }

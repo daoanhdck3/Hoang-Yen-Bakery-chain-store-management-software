@@ -24,7 +24,21 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
     Page<Product> findByBranchIdAndIsDeletedFalse(Long branchId, Pageable pageable);
 
+    Boolean existsByProductCodeAndBranchIdAndIsDeletedFalse(String productCode, Long branchId);
+
     List<Product> findByProductIdIn(Collection<Long> productIds);
+
+    @Query("""
+    SELECT COALESCE(SUM(p.quantity), 0)
+    FROM Product p
+    WHERE p.productCode = :productCode
+      AND p.branchId = :branchId
+      AND p.isDeleted = false
+""")
+    Long getTotalQuantityByProductCodeAndBranch(
+            @Param("productCode") String productCode,
+            @Param("branchId") Long branchId
+    );
 
     @Query("""
     SELECT new com.example.hoangyenbakery.entity.dto.response.product.ProductResponse(
