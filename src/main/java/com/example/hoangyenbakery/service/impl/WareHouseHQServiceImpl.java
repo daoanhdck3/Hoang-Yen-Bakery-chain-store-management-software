@@ -102,6 +102,7 @@ public class WareHouseHQServiceImpl implements WareHouseHQService {
         return ServiceResult.success(applications,"import production from production plan");
     }
 
+    @Transactional
     @Override
     public ServiceResult<Applications> requestSendProduct(Long branchId, RequestSendProduct requestSendProduct) {
         List<Long> preDetailIds = requestSendProduct.getRealQuantitySend().keySet().stream().toList();
@@ -128,6 +129,8 @@ public class WareHouseHQServiceImpl implements WareHouseHQService {
         Map<String,Integer> productQuantityDeduce = new HashMap<>();
         List<Product> listSave = new ArrayList<>();
         for (PreOrderDetail preOrderDetail : preOrderDetailList) {
+            //cập nhật trạng thái đang vận chuyển cho preorderdetail vận chuyển
+            preOrderDetail.setStatus(PreOrderStatus.REQUEST_SEND.toString());
             ProductCode productCode = productCodeMap.get(preOrderDetail.getProductCode());
 
             //tạo các bản ghi ở chi nhánh con nhưng chưa active
@@ -146,6 +149,7 @@ public class WareHouseHQServiceImpl implements WareHouseHQService {
                     .status(ProductStatus.PENDING.toString())
                     .branchId(branchId)
                     .quantity(requestSendProduct.getRealQuantitySend().get(preOrderDetail.getPreorderDetailId()))
+                    .preOrderDetailId(preOrderDetail.getPreorderDetailId())
                     .build();
 
             //thêm vào map để xử lý trừ đi sản phẩm trong kho
@@ -154,6 +158,21 @@ public class WareHouseHQServiceImpl implements WareHouseHQService {
 
             listSave.add(productRepository.save(productSendToBranch));
         }
+
+        preOrderDetailRepository.saveAll(preOrderDetailList);
+
+        Set<Long> preorderIds = preOrderDetailList.stream()
+                .map(p -> p.getPreorderId())
+                .collect(Collectors.toSet());
+
+        List<PreOrder> preOrders = preOrderRepository.findAllById(preorderIds);
+
+        // Update status cho PreOrder
+        for (PreOrder preOrder : preOrders) {
+            preOrder.setStatus(PreOrderStatus.REQUEST_SEND.toString());
+        }
+
+        preOrderRepository.saveAll(preOrders);
 
         //trừ sản phẩm trong kho đi khi chuyển chi nhánh
         transactionDeduceProductInHQ(productQuantityDeduce);

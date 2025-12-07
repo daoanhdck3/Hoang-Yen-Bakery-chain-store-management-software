@@ -94,4 +94,7 @@ public class Product {
 
     @Column(name = "product_send")
     private Long productSend;
+
+    @Column(name = "pre_order_detail_id")
+    private Long preOrderDetailId;
 }
