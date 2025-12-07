@@ -22,6 +22,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -39,6 +40,7 @@ public class ProductionPlanHandler implements ApprovalActionHandler {
     private final PurchaseOrderItemRepository purchaseOrderItemRepository;
     private final ProductionPlanDetailRepository productionPlanDetailRepository;
     private final PreOrderDetailRepository preOrderDetailRepository;
+    private final PreOrderRepository preOrderRepository;
     /**
      * khi duyệt thì check tồn kho và tạo luôn yêu cầu mua đơn hàng
      * */
@@ -66,6 +68,19 @@ public class ProductionPlanHandler implements ApprovalActionHandler {
             listSave.add(preOrderDetail);
         }
         preOrderDetailRepository.saveAll(listSave);
+
+        Set<Long> preorderIds = preOrderDetailList.stream()
+                .map(p -> p.getPreorderId())
+                .collect(Collectors.toSet());
+
+        List<PreOrder> preOrders = preOrderRepository.findAllById(preorderIds);
+
+        // Update status cho PreOrder
+        for (PreOrder preOrder : preOrders) {
+            preOrder.setStatus(PreOrderStatus.WAIT_TO_PRODUCTION.toString());
+        }
+
+        preOrderRepository.saveAll(preOrders);
 
         //danh sách nguyên liệu cho sản xuất
         List<MaterialForProductionDto> materialForProductionList = materialForProductionRepository

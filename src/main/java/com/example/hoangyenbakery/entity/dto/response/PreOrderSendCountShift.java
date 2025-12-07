@@ -14,6 +14,7 @@ public class PreOrderSendCountShift {
     private String branchName;
     private LocalDate createdDate;
     private String shift;
+    private String status;
     private int totalOrders;
     private int totalQuantity;
     private BigDecimal totalAmount;

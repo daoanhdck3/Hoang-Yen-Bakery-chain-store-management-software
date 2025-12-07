@@ -1,23 +1,18 @@
 package com.example.hoangyenbakery.matrix.production;
 
-import com.example.hoangyenbakery.entity.Applications;
-import com.example.hoangyenbakery.entity.PreOrderDetail;
-import com.example.hoangyenbakery.entity.ProductionPlan;
-import com.example.hoangyenbakery.entity.ProductionPlanDetail;
+import com.example.hoangyenbakery.entity.*;
 import com.example.hoangyenbakery.entity.enums.PlanStatus;
 import com.example.hoangyenbakery.entity.enums.PreOrderStatus;
 import com.example.hoangyenbakery.exception.NotFound;
 import com.example.hoangyenbakery.matrix.ApprovalActionHandler;
 import com.example.hoangyenbakery.matrix.GeneralMatrixService;
-import com.example.hoangyenbakery.repository.ApplicationsRepository;
-import com.example.hoangyenbakery.repository.PreOrderDetailRepository;
-import com.example.hoangyenbakery.repository.ProductionPlanDetailRepository;
-import com.example.hoangyenbakery.repository.ProductionPlanRepository;
+import com.example.hoangyenbakery.repository.*;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Component("PRODUCTION_SUCCESS")
@@ -29,6 +24,7 @@ public class ProductionSuccess implements ApprovalActionHandler {
     private final ProductionPlanRepository productionPlanRepository;
     private final ProductionPlanDetailRepository productionPlanDetailRepository;
     private final PreOrderDetailRepository preOrderDetailRepository;
+    private final PreOrderRepository  preOrderRepository;
 
     @Override
     public void onApproved(Long recordId) {
@@ -52,6 +48,19 @@ public class ProductionSuccess implements ApprovalActionHandler {
             listSave.add(preOrderDetail);
         }
         preOrderDetailRepository.saveAll(listSave);
+
+        Set<Long> preorderIds = preOrderDetailList.stream()
+                .map(p -> p.getPreorderId())
+                .collect(Collectors.toSet());
+
+        List<PreOrder> preOrders = preOrderRepository.findAllById(preorderIds);
+
+        // Update status cho PreOrder
+        for (PreOrder preOrder : preOrders) {
+            preOrder.setStatus(PreOrderStatus.PRODUCTION_SUCCESS.toString());
+        }
+
+        preOrderRepository.saveAll(preOrders);
     }
 
     @Override
