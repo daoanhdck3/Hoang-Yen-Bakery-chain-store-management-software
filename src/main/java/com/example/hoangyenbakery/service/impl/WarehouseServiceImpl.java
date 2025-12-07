@@ -7,6 +7,7 @@ import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import com.example.hoangyenbakery.entity.dto.response.order.LowStockProductResponse;
 import com.example.hoangyenbakery.entity.enums.ApprovalBeanName;
 import com.example.hoangyenbakery.entity.enums.ModuleCode;
+import com.example.hoangyenbakery.entity.enums.PreOrderStatus;
 import com.example.hoangyenbakery.exception.RequestNullException;
 import com.example.hoangyenbakery.matrix.ApproveMatrixService;
 import com.example.hoangyenbakery.repository.*;
@@ -21,6 +22,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import static com.example.hoangyenbakery.entity.enums.OrderStatus.DONE;
@@ -35,6 +37,8 @@ public class WarehouseServiceImpl implements WarehouseService {
     private final GeneralService generalService;
     private final ApproveMatrixService approveMatrixService;
     private final EmployeeRepository employeeRepository;
+    private final PreOrderRepository preOrderRepository;
+    private final PreOrderDetailRepository preOrderDetailRepository;
 
     @Override
     @Transactional
@@ -152,10 +156,34 @@ public class WarehouseServiceImpl implements WarehouseService {
         return ServiceResult.success(warehouse, "Warehouse updated successfully");
     }
 
+    @Transactional
     @Override
     public ServiceResult<Applications> importProducts(ImportProductFromHQ importProductFromHQ) {
         List<Long> productIds = importProductFromHQ.getRealQuantityReciver().keySet().stream().collect(Collectors.toList());
         List<Product> listProductReciver = productRepository.findByProductIdIn(productIds);
+
+        List<Long> preOrderDetailId = listProductReciver.stream()
+                .map(Product::getPreOrderDetailId)
+                .collect(Collectors.toList());
+
+        List<PreOrderDetail> preOrderDetailList = preOrderDetailRepository.findAllById(preOrderDetailId);
+        for(PreOrderDetail preOrderDetail : preOrderDetailList){
+            preOrderDetail.setStatus(PreOrderStatus.REQUEST_IMPORT.toString());
+        }
+        preOrderDetailRepository.saveAll(preOrderDetailList);
+
+        Set<Long> preorderIds = preOrderDetailList.stream()
+                .map(p -> p.getPreorderId())
+                .collect(Collectors.toSet());
+
+        List<PreOrder> preOrders = preOrderRepository.findAllById(preorderIds);
+
+        // Update status cho PreOrder
+        for (PreOrder preOrder : preOrders) {
+            preOrder.setStatus(PreOrderStatus.REQUEST_IMPORT.toString());
+        }
+
+        preOrderRepository.saveAll(preOrders);
 
         List<Product> listSave = new ArrayList<>();
         for (Product product : listProductReciver) {
