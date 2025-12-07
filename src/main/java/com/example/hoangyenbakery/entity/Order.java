@@ -50,6 +50,9 @@ public class Order {
     @Column(name = "pos_sync_status", length = 50)
     private String posSyncStatus = "NOT_SENT";
 
+    @Column(name = "employee_id")
+    private Long employeeId;
+
     @Column(name = "created_at")
     private LocalDateTime createdAt = LocalDateTime.now();
 

@@ -12,12 +12,15 @@ import com.example.hoangyenbakery.service.PaymentTransactionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import vn.payos.model.v2.paymentRequests.CreatePaymentLinkResponse;
 import vn.payos.model.webhooks.WebhookData;
+
+import java.time.LocalDate;
 
 @RestController
 @RequestMapping("/cart")
@@ -132,24 +135,30 @@ public class OrderController {
                 .body(ApiResponse.fail(HttpStatus.BAD_REQUEST, result.getMessage()));
 
     }
-
     @GetMapping("/orders")
     public ResponseEntity<ApiResponse<Page<OrderResponse>>> getOrderList(
-            //@RequestParam("status") String status,
             @RequestParam(value = "status", required = false) String status,
-            @PageableDefault(page = 0, size = 10, sort = "createdAt", direction = org.springframework.data.domain.Sort.Direction.DESC)
+            @RequestParam(value = "orderId", required = false) Long orderId,
+            @RequestParam(value = "phone", required = false) String phone,
+            @RequestParam(required = false) LocalDate startDate,
+            @RequestParam(required = false) LocalDate endDate,
+            @PageableDefault(page = 0, size = 10, sort = "createdAt", direction = Sort.Direction.DESC)
             Pageable pageable) {
 
         ServiceResult<Page<OrderResponse>> result;
-       // if (status == null) {
-        if (status == null || status.isEmpty() || status.equalsIgnoreCase("ALL")) {
-            result = orderService.getOrderList(pageable);
-        } else {
-            result = orderService.getOrdersByStatus(status, pageable);
+
+        if (orderId != null || phone != null || startDate != null || endDate != null ||
+                (status != null && !status.equalsIgnoreCase("ALL"))) {
+
+            result = orderService.searchOrders(orderId, phone, status, startDate, endDate, pageable);
         }
-        return ResponseEntity
-                .status(HttpStatus.OK)
-                .body(ApiResponse.success(result.getData(), result.getMessage()));
+        else {
+            result = orderService.getOrderList(pageable);
+        }
+
+        return ResponseEntity.ok(
+                ApiResponse.success(result.getData(), result.getMessage())
+        );
     }
 
     @GetMapping("/order/{customerId}")

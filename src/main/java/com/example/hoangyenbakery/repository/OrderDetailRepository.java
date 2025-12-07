@@ -19,4 +19,16 @@ public interface OrderDetailRepository extends JpaRepository<OrderDetail, Long> 
     BigDecimal calculateTotalAmount(@Param("orderId") Long orderId);
 
     List<OrderDetail> findAllByOrderIdAndIsDeletedFalse(Long orderId);
+
+    @Query("""
+    SELECT COALESCE(SUM(d.quantity), 0)
+    FROM OrderDetail d
+    WHERE d.orderId = :orderId
+      AND d.productId = :productId
+      AND d.isDeleted = false
+""")
+    BigDecimal getCurrentQuantityInCart(
+            @Param("orderId") Long orderId,
+            @Param("productId") Long productId
+    );
 }

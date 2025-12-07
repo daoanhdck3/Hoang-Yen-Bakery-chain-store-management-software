@@ -79,6 +79,7 @@ public class OrderServiceImpl implements OrderService {
                 newOrder.setCustomerId(null);
             }
             newOrder.setBranchId(employee.getBranchId());
+            newOrder.setEmployeeId(employee.getEmployeeId());
             newOrder.setStatus(String.valueOf(PENDING));
             newOrder.setTotalAmount(BigDecimal.ZERO);
             newOrder.setNetAmount(BigDecimal.ZERO);
@@ -89,13 +90,32 @@ public class OrderServiceImpl implements OrderService {
         Long branchId = employee.getBranchId();
 
         for (ProductCartRequest item : request.getDetail()) {
+
             Product product = productRepository.findById(item.getProductId())
                     .orElseThrow(() -> new RuntimeException("Product not found: " + item.getProductId()));
 
-            boolean existsInBranch = warehouseRepository.existsByProductIdAndBranchIdAndIsDeletedFalse(product.getProductId(), branchId);
+            boolean existsInBranch = productRepository
+                    .existsByProductCodeAndBranchIdAndIsDeletedFalse(product.getProductCode(), branchId);
 
             if (!existsInBranch) {
                 throw new NotFound("Product " + product.getProductName() + " is not available in this branch");
+            }
+
+            Long stockAvailable = productRepository.getTotalQuantityByProductCodeAndBranch(
+                    product.getProductCode(), branchId
+            );
+
+            BigDecimal currentInCart = orderDetailRepository
+                    .getCurrentQuantityInCart(order.getOrderId(), product.getProductId());
+
+            BigDecimal required = currentInCart.add(item.getQuantity());
+
+            if (required.longValue() > stockAvailable) {
+                throw new RuntimeException(
+                        "Not enough stock for product: " + product.getProductName()
+                                + ". Available: " + stockAvailable
+                                + ", Required: " + required
+                );
             }
 
             Optional<OrderDetail> existingDetailOpt = orderDetailRepository
@@ -374,6 +394,27 @@ public class OrderServiceImpl implements OrderService {
         );
 
         return ServiceResult.success(orders, "Orders retrieved successfully");
+    }
+
+    @Override
+    public ServiceResult<Page<OrderResponse>> searchOrders(
+            Long orderId,
+            String phone,
+            String status,
+            LocalDate startDate,
+            LocalDate endDate,
+            Pageable pageable) {
+
+        Page<OrderResponse> orders = orderRepository.searchOrders(
+                orderId,
+                phone,
+                status,
+                startDate,
+                endDate,
+                pageable
+        );
+
+        return ServiceResult.success(orders, "Search orders successfully");
     }
 
 }

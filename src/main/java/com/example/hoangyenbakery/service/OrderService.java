@@ -9,6 +9,7 @@ import org.springframework.data.domain.Pageable;
 import vn.payos.model.v2.paymentRequests.CreatePaymentLinkResponse;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 
 public interface OrderService {
@@ -36,4 +37,13 @@ public interface OrderService {
     ServiceResult<Page<OrderResponse>> getOrdersByStatus(String status, Pageable pageable);
 
     ServiceResult<List<Order>> getOrdersByDoneToday();
+
+    ServiceResult<Page<OrderResponse>> searchOrders(
+            Long orderId,
+            String phone,
+            String status,
+            LocalDate startDate,
+            LocalDate endDate,
+            Pageable pageable
+    );
 }

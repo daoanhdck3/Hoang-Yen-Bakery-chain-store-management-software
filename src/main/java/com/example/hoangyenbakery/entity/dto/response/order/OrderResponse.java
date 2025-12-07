@@ -15,6 +15,10 @@ import java.time.LocalDateTime;
 public class OrderResponse {
     private Long orderId;
     private Long customerId;
+    private String customerName;
+    private String customerPhone;
+    private Long employeeId;
+    private String employeeName;
     private LocalDateTime orderDate;
     private String status;
     private Long promotionId;
