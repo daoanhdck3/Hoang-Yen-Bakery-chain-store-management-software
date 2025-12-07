@@ -16,7 +16,7 @@ public interface OrderService {
 
     ServiceResult<AddToCartResponse> addToCart(AddToCartRequest request);
 
-    ServiceResult<AddToCartResponse> payOfflineSuccess(Long orderId);
+    ServiceResult<AddToCartResponse> payOfflineSuccess(Long orderId, boolean loyalty);
 
     ServiceResult<CartResponse> showCart(Long orderId);
 

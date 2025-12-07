@@ -23,6 +23,7 @@ import vn.payos.model.v2.paymentRequests.CreatePaymentLinkResponse;
 import vn.payos.model.v2.paymentRequests.PaymentLinkItem;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
@@ -151,12 +152,40 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     @Transactional
-    public ServiceResult<AddToCartResponse> payOfflineSuccess(Long orderId){
+    public ServiceResult<AddToCartResponse> payOfflineSuccess(Long orderId, boolean loyalty){
         if(orderId == null)
             throw new RequestNullException("orderId is null");
         Order order = orderRepository.findByOrderIdAndStatus(orderId, String.valueOf(PENDING)).orElse(null);
         if(order == null)
             throw new NotFound("Order not found");
+
+        Customer customer = customerRepository.findById(order.getCustomerId())
+                .orElseThrow(() -> new NotFound("không tìm thấy customer theo id trong order"));
+        if (loyalty) {
+            int loyaltyPoints = Optional.ofNullable(customer.getLoyaltyPoints()).orElse(0);
+
+            BigDecimal loyaltyAmount = BigDecimal.valueOf(loyaltyPoints);
+
+            if (loyaltyAmount.compareTo(order.getTotalAmount()) > 0) {
+                loyaltyAmount = order.getTotalAmount();
+            }
+
+            order.setDiscountAmount(loyaltyAmount);
+            order.setNetAmount(order.getTotalAmount().subtract(loyaltyAmount));
+
+            customer.setLoyaltyPoints(0);
+
+        } else {
+            int newPoints = order.getTotalAmount()
+                    .divide(BigDecimal.valueOf(100), RoundingMode.DOWN)
+                    .intValue();
+
+            int currentPoints = Optional.ofNullable(customer.getLoyaltyPoints()).orElse(0);
+            customer.setLoyaltyPoints(currentPoints + newPoints);
+        }
+
+        customerRepository.save(customer);
+
         order.setStatus(String.valueOf(DONE));
         order.setPaymentMethod("Tiền mặt");
         order.setUpdatedAt(LocalDateTime.now());

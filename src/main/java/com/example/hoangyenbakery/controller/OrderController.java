@@ -41,9 +41,9 @@ public class OrderController {
     }
 
     @PostMapping("/pay-off/{orderId}")
-    public ResponseEntity<ApiResponse<AddToCartResponse>> payOffline(@PathVariable Long orderId) {
+    public ResponseEntity<ApiResponse<AddToCartResponse>> payOffline(@PathVariable Long orderId,@RequestBody boolean loyalty) {
 
-        ServiceResult<AddToCartResponse> result = orderService.payOfflineSuccess(orderId);
+        ServiceResult<AddToCartResponse> result = orderService.payOfflineSuccess(orderId,loyalty);
 
         return ResponseEntity
                 .status(HttpStatus.OK)
