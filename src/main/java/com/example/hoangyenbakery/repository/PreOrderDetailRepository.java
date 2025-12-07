@@ -53,6 +53,7 @@ public interface PreOrderDetailRepository extends JpaRepository<PreOrderDetail, 
                     THEN 'CA_2'
                 ELSE 'UNKNOWN'
             END AS shift,
+            p.status AS order_status,
             COUNT(*) AS total_orders,
             SUM(pod.quantity) AS total_quantity,
             SUM(pod.subtotal) AS total_amount,
@@ -64,13 +65,8 @@ public interface PreOrderDetailRepository extends JpaRepository<PreOrderDetail, 
         GROUP BY
             b.branch_name,
             DATE(p.created_at),
-            CASE
-                WHEN p.created_at::time >= '17:00:00' OR p.created_at::time < '11:00:00'
-                    THEN 'CA_1'
-                WHEN p.created_at::time >= '11:00:00' AND p.created_at::time < '17:00:00'
-                    THEN 'CA_2'
-                ELSE 'UNKNOWN'
-            END
+            shift,
+            p.status
         ORDER BY order_date DESC, b.branch_name
     """,
             nativeQuery = true

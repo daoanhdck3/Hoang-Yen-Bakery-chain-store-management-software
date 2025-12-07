@@ -177,24 +177,27 @@ public class PreOrderServiceImpl implements PreOrderService {
 
     @Override
     public ServiceResult<List<PreOrderSendCountShift>> getAllPreOrderDetailsByBranch() {
-        List<PreOrderSendCountShift> result = preOrderDetailRepository.getPreorderSendNative().stream()
-                .map(r -> {
-                    // r[6] là array Long[]
-                    List<Long> detailIds = r[6] != null
-                            ? Arrays.asList((Long[]) r[6])
-                            : Collections.emptyList();
+        List<PreOrderSendCountShift> result =
+                preOrderDetailRepository.getPreorderSendNative().stream()
+                        .map(r -> {
 
-                    return new PreOrderSendCountShift(
-                            (String) r[0],                                  // branchName
-                            ((java.sql.Date) r[1]).toLocalDate(),           // createdDate
-                            (String) r[2],                                  // shift
-                            ((Number) r[3]).intValue(),                     // totalOrders
-                            ((Number) r[4]).intValue(),                     // totalQuantity
-                            (BigDecimal) r[5],                              // totalAmount
-                            detailIds                                       // preorderDetailIds
-                    );
-                })
-                .collect(Collectors.toList());
+                            // r[7] mới là array detail_ids
+                            List<Long> detailIds = r[7] != null
+                                    ? Arrays.asList((Long[]) r[7])
+                                    : Collections.emptyList();
+
+                            return new PreOrderSendCountShift(
+                                    (String) r[0],                                  // branchName
+                                    ((java.sql.Date) r[1]).toLocalDate(),           // createdDate
+                                    (String) r[2],                                  // shift
+                                    (String) r[3],                                  // orderStatus
+                                    ((Number) r[4]).intValue(),                     // totalOrders
+                                    ((Number) r[5]).intValue(),                     // totalQuantity
+                                    (BigDecimal) r[6],                              // totalAmount
+                                    detailIds                                       // preorderDetailIds
+                            );
+                        })
+                        .collect(Collectors.toList());
 
         return ServiceResult.success(result, "Get All Pre Order Details");
     }
