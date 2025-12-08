@@ -68,6 +68,9 @@ public class ProductCodeServiceImpl implements ProductCodeService {
                 .price(productCode.getPrice())
                 .createdAt(LocalDateTime.now())
                 .createdBy(generalService.getCurrentUser().getUsername())
+                .minValue(productCode.getMinValue())
+                .imageSource(productCode.getImageSource())
+                .categoryId(productCode.getCategoryId())
                 .isDeleted(false)
                 .build();
 

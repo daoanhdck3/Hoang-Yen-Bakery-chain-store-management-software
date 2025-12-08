@@ -9,4 +9,7 @@ public class CreateProductCodeReq {
     private String productName;
     private BigDecimal price;
     private BigDecimal minValue;
+
+    private String imageSource;
+    private Long categoryId;
 }
