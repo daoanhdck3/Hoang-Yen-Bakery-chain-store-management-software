@@ -17,7 +17,6 @@ import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -42,45 +41,73 @@ public class WarehouseServiceImpl implements WarehouseService {
 
     @Override
     @Transactional
-    public Boolean updateWarehouseByOrderId(Long orderId){
-        if(orderId == null)
+    public Boolean updateWarehouseByOrderId(Long orderId) {
+
+        if (orderId == null)
             throw new RequestNullException("orderId is null");
-        Order order = orderRepository.findByOrderIdAndStatus(orderId, String.valueOf(DONE)).orElse(null);
-        if(order == null)
+
+        Order order = orderRepository.findByOrderIdAndStatus(orderId, String.valueOf(DONE))
+                .orElse(null);
+        if (order == null)
             throw new RequestNullException("order is null");
-        List<OrderDetail> orderDetails = orderDetailRepository.findAllByOrderIdAndIsDeletedFalse(orderId);
-        if(orderDetails.isEmpty())
+
+        List<OrderDetail> orderDetails =
+                orderDetailRepository.findAllByOrderIdAndIsDeletedFalse(orderId);
+
+        if (orderDetails.isEmpty())
             throw new RequestNullException("orderDetail is empty");
 
+        Long branchId = order.getBranchId();
+
         for (OrderDetail detail : orderDetails) {
-            Warehouse warehouse = warehouseRepository
-                    .findByBranchIdAndProductIdAndIsDeletedFalse(order.getBranchId(), detail.getProductId())
+
+            Product productItem = productRepository.findById(detail.getProductId())
                     .orElseThrow(() -> new RequestNullException(
-                            "No warehouse record found for productId " + detail.getProductId() +
-                                    " in branchId " + order.getBranchId()));
+                            "Product not found: " + detail.getProductId()));
 
-            // You should have a quantity field in warehouse (e.g. stockQuantity)
-            BigDecimal currentStock = warehouse.getQuantity();
-            if (currentStock == null) currentStock = BigDecimal.ZERO;
+            String productCode = productItem.getProductCode();
 
-            // Ensure warehouse has enough stock
-            if (currentStock.compareTo(detail.getQuantity()) < 0) {
-                throw new RequestNullException("Not enough stock for productId " + detail.getProductId());
+            List<Product> productList = productRepository
+                    .findByBranchIdAndProductCodeAndIsDeletedFalseOrderByCreatedDateAsc(
+                            branchId, productCode
+                    );
+
+            if (productList.isEmpty())
+                throw new RequestNullException("No product records for code " + productCode);
+
+            int needed = detail.getQuantity().intValue();
+
+            for (Product p : productList) {
+
+                if (needed <= 0) break;
+
+                int available = p.getQuantity() == null ? 0 : p.getQuantity(); // nếu Integer
+                // int available = p.getQuantity() == null ? 0 : p.getQuantity().intValue(); // nếu BigDecimal
+
+                if (available <= 0) continue;
+
+                if (available >= needed) {
+                    p.setQuantity(available - needed);
+                    needed = 0;
+                } else {
+                    p.setQuantity(0);
+                    needed -= available;
+                }
+
+                p.setModifiedDate(LocalDateTime.now());
+                p.setModifiedBy("SYSTEM");
+                productRepository.save(p);
             }
 
-            // 4️⃣ Subtract quantity
-            warehouse.setQuantity(currentStock.subtract(detail.getQuantity()));
-            warehouse.setModifiedDate(LocalDateTime.now());
-            warehouse.setModifiedBy("SYSTEM"); // or order.getCustomerId()
-
-            warehouseRepository.save(warehouse);
+            if (needed > 0) {
+                throw new RequestNullException("Not enough stock for productCode " + productCode);
+            }
         }
 
         return true;
     }
 
     @Transactional
-    @Override
     public ServiceResult<?> addProductsToWarehouse(List<WarehouseRequest> requests) {
         if (requests == null || requests.isEmpty()) {
             throw new RequestNullException("No warehouse data provided");
@@ -131,7 +158,6 @@ public class WarehouseServiceImpl implements WarehouseService {
     }
 
     @Transactional
-    @Override
     public ServiceResult<?> updateWarehouse(WarehouseRequest req) {
         if (req.getWarehouseId() == null)
             throw new RequestNullException("Warehouse Id is null");

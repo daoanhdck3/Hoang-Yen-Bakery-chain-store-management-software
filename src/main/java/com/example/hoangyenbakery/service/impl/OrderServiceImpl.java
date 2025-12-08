@@ -50,8 +50,8 @@ public class OrderServiceImpl implements OrderService {
 
     private final WarehouseService warehouseService;
 
-    private final String returnUrl = "http://localhost:8080/pos/cart/success";
-    private final String cancelUrl = "http://localhost:8080/pos/cart/failed";
+    private final String returnUrl = "http://localhost:8080/cart/success";
+    private final String cancelUrl = "http://localhost:8080/cart/failed";
 
     @Override
     @Transactional

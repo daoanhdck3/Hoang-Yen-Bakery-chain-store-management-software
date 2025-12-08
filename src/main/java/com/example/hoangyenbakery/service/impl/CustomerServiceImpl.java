@@ -17,6 +17,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
 
 import static com.example.hoangyenbakery.entity.enums.MemberLevel.*;
@@ -111,7 +112,9 @@ public class CustomerServiceImpl implements CustomerService {
         }
 
         BigDecimal totalAmount = order.getTotalAmount();
-        int earnedPoints = totalAmount.divide(new BigDecimal("10000")).intValue();
+        int earnedPoints = totalAmount
+                .divide(new BigDecimal("100"), RoundingMode.DOWN)
+                .intValue();
         if(customer.getLoyaltyPoints() == null) {
             customer.setLoyaltyPoints(customer.getLoyaltyPoints() + earnedPoints);
         }
