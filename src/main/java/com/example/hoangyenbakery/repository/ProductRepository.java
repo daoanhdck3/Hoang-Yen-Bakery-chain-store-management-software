@@ -24,6 +24,9 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
     Page<Product> findByBranchIdAndIsDeletedFalse(Long branchId, Pageable pageable);
 
+    List<Product> findByBranchIdAndProductCodeAndIsDeletedFalseOrderByCreatedDateAsc(
+            Long branchId, String productCode);
+
     Boolean existsByProductCodeAndBranchIdAndIsDeletedFalse(String productCode, Long branchId);
 
     List<Product> findByProductIdIn(Collection<Long> productIds);
@@ -41,28 +44,39 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     );
 
     @Query("""
-    SELECT new com.example.hoangyenbakery.entity.dto.response.product.ProductResponse(
-        p.productId,
-        p.productCode,
-        p.productName,
-        p.productType,
-        p.uomDefault,
-        p.price,
-        p.brand,
-        p.imageSource,
-        p.specification,
-        p.startDate,
-        p.endDate,
-        p.isCurrent,
-        p.categoryId,
-        w.quantity
-    )
-    FROM Product p
-    JOIN Warehouse w ON p.productId = w.productId
-    WHERE w.branchId = :branchId
-      AND w.isDeleted = false
-      AND p.isDeleted = false
-      AND p.status = 'APPROVED'
+  SELECT new com.example.hoangyenbakery.entity.dto.response.product.ProductResponse(
+      MIN(p.productId),
+      p.productCode,
+      p.productName,
+      p.productType,
+      p.uomDefault,
+      p.price,
+      p.brand,
+      p.imageSource,
+      p.specification,
+      p.startDate,
+      p.endDate,
+      p.isCurrent,
+      p.categoryId,
+      SUM(COALESCE(p.quantity, 0))
+  )
+  FROM Product p
+  WHERE p.branchId = :branchId
+    AND p.isDeleted = false
+    AND p.status = 'APPROVED'
+  GROUP BY
+    p.productCode,
+    p.productName,
+    p.productType,
+    p.uomDefault,
+    p.price,
+    p.brand,
+    p.imageSource,
+    p.specification,
+    p.startDate,
+    p.endDate,
+    p.isCurrent,
+    p.categoryId
 """)
     Page<ProductResponse> findProductsInWarehouseByBranch(@Param("branchId") Long branchId, Pageable pageable);
     Page<Product> findByIsDeletedFalse(Pageable pageable);

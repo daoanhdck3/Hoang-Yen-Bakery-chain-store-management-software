@@ -24,5 +24,5 @@ public class ProductResponse {
     private LocalDate endDate ;
     private Boolean isCurrent;
     private Long categoryId;
-    private BigDecimal quantity;
+    private Long quantity;
 }
