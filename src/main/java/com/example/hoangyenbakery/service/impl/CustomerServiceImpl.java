@@ -2,6 +2,7 @@ package com.example.hoangyenbakery.service.impl;
 
 import com.example.hoangyenbakery.entity.Customer;
 import com.example.hoangyenbakery.entity.Order;
+import com.example.hoangyenbakery.entity.PreOrder;
 import com.example.hoangyenbakery.entity.dto.request.customer.CustomerRequest;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import com.example.hoangyenbakery.entity.dto.response.customer.CustomerResponse;
@@ -19,6 +20,7 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDateTime;
+import java.util.List;
 
 import static com.example.hoangyenbakery.entity.enums.MemberLevel.*;
 
@@ -96,37 +98,57 @@ public class CustomerServiceImpl implements CustomerService {
 
     @Override
     @Transactional
-    public void updateCustomerAfterPayment(Long customerId, Order order) {
+    public void updateCustomerAfterPayment(Long customerId, BigDecimal discountAmount,
+                                           Order order, PreOrder preOrder) {
 
-        if (customerId == null || order == null) {
-            ServiceResult.fail("404", "CustomerId or Order is null");
+        if (customerId == null) {
+            ServiceResult.fail("404", "CustomerId is null");
             return;
         }
 
-        Customer customer = customerRepository.findById(customerId)
-                .orElse(null);
-
+        Customer customer = customerRepository.findById(customerId).orElse(null);
         if (customer == null) {
             ServiceResult.fail("404", "Customer not found");
             return;
         }
 
-        BigDecimal totalAmount = order.getTotalAmount();
+        // Chuẩn hóa điểm hiện tại (tránh null)
+        int currentPoints = customer.getLoyaltyPoints() == null
+                ? 0
+                : customer.getLoyaltyPoints();
+
+        // Lấy tổng tiền
+        BigDecimal totalAmount = (order != null)
+                ? order.getTotalAmount()
+                : preOrder.getTotalAmount();
+
+        // Điểm earned sau đơn hàng (100đ = 1 điểm)
         int earnedPoints = totalAmount
                 .divide(new BigDecimal("100"), RoundingMode.DOWN)
                 .intValue();
-        if(customer.getLoyaltyPoints() == null) {
-            customer.setLoyaltyPoints(customer.getLoyaltyPoints() + earnedPoints);
+
+        // Điểm bị trừ (nếu có discount)
+        int spentPoints = 0;
+        if (discountAmount != null) {
+            spentPoints = discountAmount
+                    .divide(new BigDecimal("100"), RoundingMode.DOWN)
+                    .intValue();
         }
-        int newTotalPoints = customer.getLoyaltyPoints() + earnedPoints;
+
+        // Tổng điểm mới = điểm cũ + điểm mới - điểm trừ
+        int newTotalPoints = currentPoints + earnedPoints - spentPoints;
+        if (newTotalPoints < 0) newTotalPoints = 0;
+
+        // Cập nhật điểm
         customer.setLoyaltyPoints(newTotalPoints);
         customer.setUpdatedAt(LocalDateTime.now());
 
-        if (newTotalPoints >= 1000) {
+        // Cập nhật hạng
+        if (newTotalPoints >= 100000) {
             customer.setMemberLevel(String.valueOf(DIAMOND));
-        } else if (newTotalPoints >= 500) {
+        } else if (newTotalPoints >= 50000) {
             customer.setMemberLevel(String.valueOf(GOLD));
-        } else if (newTotalPoints >= 200) {
+        } else if (newTotalPoints >= 20000) {
             customer.setMemberLevel(String.valueOf(SILVER));
         } else {
             customer.setMemberLevel(String.valueOf(STANDARD));
@@ -134,8 +156,12 @@ public class CustomerServiceImpl implements CustomerService {
 
         customerRepository.save(customer);
 
-        ServiceResult.success(customer,
-                "Payment completed. Earned " + earnedPoints + " points. Total = " + newTotalPoints);
+        ServiceResult.success(
+                customer,
+                "Payment completed. Earned " + earnedPoints +
+                        ", Used " + spentPoints +
+                        " points. Total = " + newTotalPoints
+        );
     }
 
     @Transactional
@@ -186,6 +212,11 @@ public class CustomerServiceImpl implements CustomerService {
     @Override
     public ServiceResult<Customer> getCustomerByPhone(String phone) {
         Customer customer = customerRepository.findByPhone(phone).orElse(null);
+        return ServiceResult.success(customer, "Get Customer Success");
+    }
+    @Override
+    public ServiceResult<List<Customer>> searchCustomerByPhone(String phone) {
+        List<Customer> customer = customerRepository.searchByPhone(phone);
         return ServiceResult.success(customer, "Get Customer Success");
     }
 

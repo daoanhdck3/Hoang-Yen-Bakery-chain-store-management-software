@@ -25,6 +25,8 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 
     Optional<Order> findByOrderIdAndStatus(Long orderId, String Status);
 
+    Optional<Order> findByOrderIdAndBranchIdAndStatusAndIsDeletedFalse(Long orderId, Long branchId, String status);
+
     @Query("""
     SELECT new com.example.hoangyenbakery.entity.dto.response.order.OrderResponse(
         o.orderId,

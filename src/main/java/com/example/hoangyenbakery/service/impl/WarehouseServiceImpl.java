@@ -45,8 +45,9 @@ public class WarehouseServiceImpl implements WarehouseService {
 
         if (orderId == null)
             throw new RequestNullException("orderId is null");
-
-        Order order = orderRepository.findByOrderIdAndStatus(orderId, String.valueOf(DONE))
+        User currentUser = generalService.getCurrentUser();
+        Employee employee = employeeRepository.findByUserId(currentUser.getId());
+        Order order = orderRepository.findByOrderIdAndBranchIdAndStatusAndIsDeletedFalse(orderId, employee.getBranchId(), String.valueOf(DONE))
                 .orElse(null);
         if (order == null)
             throw new RequestNullException("order is null");
@@ -76,6 +77,75 @@ public class WarehouseServiceImpl implements WarehouseService {
                 throw new RequestNullException("No product records for code " + productCode);
 
             int needed = detail.getQuantity().intValue();
+
+            for (Product p : productList) {
+
+                if (needed <= 0) break;
+
+                int available = p.getQuantity() == null ? 0 : p.getQuantity(); // nếu Integer
+                // int available = p.getQuantity() == null ? 0 : p.getQuantity().intValue(); // nếu BigDecimal
+
+                if (available <= 0) continue;
+
+                if (available >= needed) {
+                    p.setQuantity(available - needed);
+                    needed = 0;
+                } else {
+                    p.setQuantity(0);
+                    needed -= available;
+                }
+
+                p.setModifiedDate(LocalDateTime.now());
+                p.setModifiedBy("SYSTEM");
+                productRepository.save(p);
+            }
+
+            if (needed > 0) {
+                throw new RequestNullException("Not enough stock for productCode " + productCode);
+            }
+        }
+
+        return true;
+    }
+
+    @Override
+    @Transactional
+    public Boolean updateWarehouseByPreOrderId(Long preorderId) {
+
+        if (preorderId == null)
+            throw new RequestNullException("orderId is null");
+        User currentUser = generalService.getCurrentUser();
+        Employee employee = employeeRepository.findByUserId(currentUser.getId());
+        PreOrder preOrder = preOrderRepository.findByPreorderIdAndBranchIdAndStatusAndIsDeletedIsFalse(preorderId, employee.getBranchId(), String.valueOf(DONE))
+                .orElse(null);
+        if (preOrder == null)
+            throw new RequestNullException("preOrder is null");
+
+        List<PreOrderDetail> preOrderDetails =
+                preOrderDetailRepository.findAllByPreorderId(preOrder.getPreorderId());
+
+        if (preOrderDetails.isEmpty())
+            throw new RequestNullException("orderDetail is empty");
+
+        Long branchId = preOrder.getBranchId();
+
+        for (PreOrderDetail detail : preOrderDetails) {
+
+            Product productItem = productRepository.findById(detail.getProductId())
+                    .orElseThrow(() -> new RequestNullException(
+                            "Product not found: " + detail.getProductId()));
+
+            String productCode = productItem.getProductCode();
+
+            List<Product> productList = productRepository
+                    .findByBranchIdAndProductCodeAndIsDeletedFalseOrderByCreatedDateAsc(
+                            branchId, productCode
+                    );
+
+            if (productList.isEmpty())
+                throw new RequestNullException("No product records for code " + productCode);
+
+            int needed = detail.getQuantity();
 
             for (Product p : productList) {
 

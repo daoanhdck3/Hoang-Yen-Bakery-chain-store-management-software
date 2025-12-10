@@ -22,6 +22,8 @@ public interface OrderService {
 
     ServiceResult<CreatePaymentLinkResponse> createPaymentLink(Long orderId);
 
+    ServiceResult<CreatePaymentLinkResponse> createPaymentLink(Long orderId, boolean loyalty, boolean orderPreorder);
+
     ServiceResult<Page<OrderResponse>> getOrderList(Pageable pageable);
 
     ServiceResult<Order> verifyPayment(Long orderId);

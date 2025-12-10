@@ -64,6 +64,9 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
   WHERE p.branchId = :branchId
     AND p.isDeleted = false
     AND p.status = 'APPROVED'
+    AND (:productCode IS NULL OR p.productCode LIKE %:productCode%)
+    AND (:productName IS NULL OR p.productName LIKE %:productName%)
+    AND (:categoryId IS NULL OR p.categoryId = :categoryId)
   GROUP BY
     p.productCode,
     p.productName,
@@ -78,7 +81,13 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     p.isCurrent,
     p.categoryId
 """)
-    Page<ProductResponse> findProductsInWarehouseByBranch(@Param("branchId") Long branchId, Pageable pageable);
+    Page<ProductResponse> findProductsInWarehouseByBranch(
+            @Param("branchId") Long branchId,
+            @Param("productCode") String productCode,
+            @Param("productName") String productName,
+            @Param("categoryId") Long categoryId,
+            Pageable pageable);
+
     Page<Product> findByIsDeletedFalse(Pageable pageable);
 
     List<Product> findByIsDeletedIsFalseAndBranchIdAndStatusAndProductionBatch(Long branchId, String status, Long productionBatch);

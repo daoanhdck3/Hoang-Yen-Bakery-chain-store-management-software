@@ -51,9 +51,13 @@ public class OrderController {
     }
 
     @PostMapping("/payment/{orderId}")
-    public ResponseEntity<ApiResponse<CreatePaymentLinkResponse>> addToCart(@PathVariable Long orderId) {
+    public ResponseEntity<ApiResponse<CreatePaymentLinkResponse>> addToCart(@PathVariable Long orderId,
+                                                                            @RequestParam(defaultValue = "false", required = false) boolean orderPreorder,
+                                                                            @RequestParam(defaultValue = "false", required = false) boolean loyalty) {
 
-        ServiceResult<CreatePaymentLinkResponse> result = orderService.createPaymentLink(orderId);
+//        ServiceResult<CreatePaymentLinkResponse> result = orderService.createPaymentLink(orderId);
+        ServiceResult<CreatePaymentLinkResponse> result = orderService.createPaymentLink(orderId, orderPreorder, loyalty);
+
 
         return ResponseEntity
                 .status(HttpStatus.OK)
