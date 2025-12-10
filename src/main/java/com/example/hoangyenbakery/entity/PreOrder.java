@@ -47,8 +47,14 @@ public class PreOrder {
     @Column(name = "total_amount", precision = 15, scale = 2)
     private BigDecimal totalAmount = BigDecimal.ZERO;
 
+    @Column(name = "discount_amount", precision = 18, scale = 2)
+    private BigDecimal discountAmount = BigDecimal.ZERO;
+
     @Column(name = "deposit_amount", precision = 15, scale = 2)
     private BigDecimal depositAmount = BigDecimal.ZERO;
+
+    @Column(name = "net_amount", precision = 18, scale = 2)
+    private BigDecimal netAmount;
 
     @Column(name = "deposit_status", length = 50)
     private String depositStatus = "UNPAID";

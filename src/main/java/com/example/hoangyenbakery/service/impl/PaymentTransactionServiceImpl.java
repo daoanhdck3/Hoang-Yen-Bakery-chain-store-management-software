@@ -1,15 +1,18 @@
 package com.example.hoangyenbakery.service.impl;
 
-import com.example.hoangyenbakery.entity.Order;
-import com.example.hoangyenbakery.entity.PaymentTransaction;
+import com.example.hoangyenbakery.entity.*;
 import com.example.hoangyenbakery.entity.dto.request.paymenttransaction.PaymentTransactionRequest;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import com.example.hoangyenbakery.exception.RequestNullException;
+import com.example.hoangyenbakery.repository.EmployeeRepository;
 import com.example.hoangyenbakery.repository.OrderRepository;
 import com.example.hoangyenbakery.repository.PaymentTransactionRepository;
+import com.example.hoangyenbakery.repository.PreOrderRepository;
 import com.example.hoangyenbakery.service.CustomerService;
 import com.example.hoangyenbakery.service.PaymentTransactionService;
 import com.example.hoangyenbakery.service.WarehouseService;
+import com.example.hoangyenbakery.utils.GeneralService;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -26,8 +29,11 @@ public class PaymentTransactionServiceImpl implements PaymentTransactionService 
 
     private final PaymentTransactionRepository paymentTransactionRepository;
     private final OrderRepository orderRepository;
+    private final PreOrderRepository preOrderRepository;
+    private final EmployeeRepository employeeRepository;
 
     private final WarehouseService warehouseService;
+    private final GeneralService generalService;
     private final CustomerService customerService;
 
     @Override
@@ -47,7 +53,33 @@ public class PaymentTransactionServiceImpl implements PaymentTransactionService 
         return ServiceResult.success(response, "Create payment transaction successfully");
     }
 
-    @Override
+//    @Override
+//    @Transactional
+//    public ServiceResult<PaymentTransaction> successPaymentTransaction(String orderCode){
+//        if(orderCode == null)
+//            throw new RequestNullException("Payment transaction data cannot be null");
+//        PaymentTransaction transaction = paymentTransactionRepository.findByReferenceNoAndIsDeletedFalse(orderCode);
+//        if(transaction == null)
+//            throw new RequestNullException("Payment transaction not found");
+//        transaction.setStatus(String.valueOf(SUCCESS));
+//        PaymentTransaction response = paymentTransactionRepository.save(transaction);
+//        Order order = orderRepository.findByOrderIdAndStatus(transaction.getOrderId(), String.valueOf(WAITING_PAYMENT)).orElse(null);
+//        if(order == null)
+//            throw new RequestNullException("Order not found");
+//        order.setStatus(String.valueOf(DONE));
+//        order.setUpdatedAt(LocalDateTime.now());
+//        orderRepository.save(order);
+//        if(order.getCustomerId() != null){
+//            customerService.updateCustomerAfterPayment(order.getCustomerId(), order);
+//        }
+//        Boolean updateWarehouse = warehouseService.updateWarehouseByOrderId(order.getOrderId());
+//        if(!updateWarehouse)
+//            throw new RequestNullException("Warehouse not found");
+//        return ServiceResult.success(response, "Update payment transaction successfully");
+//
+//    }
+
+    @Transactional
     public ServiceResult<PaymentTransaction> successPaymentTransaction(String orderCode){
         if(orderCode == null)
             throw new RequestNullException("Payment transaction data cannot be null");
@@ -56,22 +88,47 @@ public class PaymentTransactionServiceImpl implements PaymentTransactionService 
             throw new RequestNullException("Payment transaction not found");
         transaction.setStatus(String.valueOf(SUCCESS));
         PaymentTransaction response = paymentTransactionRepository.save(transaction);
-        Order order = orderRepository.findByOrderIdAndStatus(transaction.getOrderId(), String.valueOf(WAITING_PAYMENT)).orElse(null);
-        if(order == null)
-            throw new RequestNullException("Order not found");
-        order.setStatus(String.valueOf(DONE));
-        order.setUpdatedAt(LocalDateTime.now());
-        orderRepository.save(order);
-        if(order.getCustomerId() != null){
-            customerService.updateCustomerAfterPayment(order.getCustomerId(), order);
+        User currentUser = generalService.getCurrentUser();
+        // For Order
+        Employee employee = employeeRepository.findByUserId(currentUser.getId());
+        if(transaction.getOrderId() != null){
+            Order order = orderRepository.findByOrderIdAndStatus(transaction.getOrderId(), String.valueOf(WAITING_PAYMENT)).orElse(null);
+            if(order == null)
+                throw new RequestNullException("Order not found");
+            order.setStatus(String.valueOf(DONE));
+            order.setUpdatedAt(LocalDateTime.now());
+            orderRepository.save(order);
+            if(order.getCustomerId() != null){
+                customerService.updateCustomerAfterPayment(order.getCustomerId(), order.getDiscountAmount(), order, null);
+            }
+            Boolean updateWarehouse = warehouseService.updateWarehouseByOrderId(order.getOrderId());
+            if(!updateWarehouse)
+                throw new RequestNullException("Warehouse not found");
         }
-        Boolean updateWarehouse = warehouseService.updateWarehouseByOrderId(order.getOrderId());
-        if(!updateWarehouse)
-            throw new RequestNullException("Warehouse not found");
+        // For Preorder
+        if(transaction.getPreorderId() != null){
+            PreOrder preOrder = preOrderRepository.findByPreorderIdAndBranchIdAndStatusAndIsDeletedIsFalse(
+                    transaction.getPreorderId(),
+                    employee.getBranchId(),
+                    String.valueOf(WAITING_PAYMENT)
+            ).orElse(null);
+            if(preOrder == null)
+                throw new RequestNullException("PreOrder not found");
+            preOrder.setStatus(String.valueOf(DONE));
+            preOrder.setUpdatedAt(LocalDateTime.now());
+            preOrderRepository.save(preOrder);
+            if(preOrder.getCustomerId() != null){
+                customerService.updateCustomerAfterPayment(preOrder.getCustomerId(), preOrder.getDiscountAmount(), null, preOrder);
+            }
+            Boolean updateWarehouse = warehouseService.updateWarehouseByPreOrderId(preOrder.getPreorderId());
+            if(!updateWarehouse)
+                throw new RequestNullException("Warehouse not found");
+        }
         return ServiceResult.success(response, "Update payment transaction successfully");
-
     }
+
     @Override
+    @Transactional
     public ServiceResult<PaymentTransaction> failedPaymentTransaction(String orderCode, String reason){
         if(orderCode == null)
             throw new RequestNullException("Payment transaction data cannot be null");

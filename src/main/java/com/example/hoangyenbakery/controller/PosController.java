@@ -26,9 +26,17 @@ public class PosController {
 
     @GetMapping("/products")
     public ResponseEntity<ApiResponse<Page<ProductResponse>>> getProductsByBranch(
+            @RequestParam(value = "productCode", required = false) String productCode,
+            @RequestParam(value = "productName", required = false) String productName,
+            @RequestParam(value = "categoryId", required = false) Long categoryId,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
-        ServiceResult<Page<ProductResponse>> result = productService.getProductByBrand(page,size);
+        ServiceResult<Page<ProductResponse>> result = productService.getProductByBrand(
+                productCode,
+                productName,
+                categoryId,
+                page,
+                size);
         if (result.isSuccess()) {
             return ResponseEntity
                     .status(HttpStatus.OK)

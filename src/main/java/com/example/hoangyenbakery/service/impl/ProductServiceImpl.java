@@ -58,12 +58,17 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public ServiceResult<Page<ProductResponse>> getProductByBrand(int page, int size) {
+    public ServiceResult<Page<ProductResponse>> getProductByBrand(String productCode, String productName, Long categoryId, int page, int size) {
         User currentUser = generalService.getCurrentUser();
         Employee employee = employeeRepository.findByUserId(currentUser.getId());
 
         Pageable pageable = PageRequest.of(page, size);
-        Page<ProductResponse> result = productRepository.findProductsInWarehouseByBranch(employee.getBranchId(), pageable);
+        Page<ProductResponse> result = productRepository.findProductsInWarehouseByBranch(
+                employee.getBranchId(),
+                productCode,
+                productName,
+                categoryId,
+                pageable);
 
         return ServiceResult.success(result, "Get products by branch successfully");
     }

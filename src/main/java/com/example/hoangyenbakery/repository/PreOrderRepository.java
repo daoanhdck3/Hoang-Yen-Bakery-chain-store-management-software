@@ -11,13 +11,14 @@ import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
 import java.util.Collection;
-import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
 @Repository
 public interface PreOrderRepository extends JpaRepository<PreOrder, Long> {
     Page<PreOrder> findAllByIsDeletedIsFalseAndBranchId(Pageable pageable, Long branchId);
+
+    Optional<PreOrder> findByPreorderIdAndBranchIdAndStatusAndIsDeletedIsFalse(Long preOrderId, Long branchId, String status);
 
     Page<PreOrder> findAllByIsDeletedIsFalse(Pageable pageable);
 

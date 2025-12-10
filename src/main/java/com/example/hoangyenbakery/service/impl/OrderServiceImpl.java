@@ -152,11 +152,11 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     @Transactional
-    public ServiceResult<AddToCartResponse> payOfflineSuccess(Long orderId, boolean loyalty){
-        if(orderId == null)
+    public ServiceResult<AddToCartResponse> payOfflineSuccess(Long orderId, boolean loyalty) {
+        if (orderId == null)
             throw new RequestNullException("orderId is null");
         Order order = orderRepository.findByOrderIdAndStatus(orderId, String.valueOf(PENDING)).orElse(null);
-        if(order == null)
+        if (order == null)
             throw new NotFound("Order not found");
 
         Customer customer = customerRepository.findById(order.getCustomerId())
@@ -192,7 +192,7 @@ public class OrderServiceImpl implements OrderService {
         orderRepository.save(order);
         AddToCartResponse response = convertToAddToCartResponse(order);
         Boolean updateWarehouse = warehouseService.updateWarehouseByOrderId(orderId);
-        if(!updateWarehouse){
+        if (!updateWarehouse) {
             throw new NotFound("Update Warehouse failed");
         }
         return ServiceResult.success(response, "AddToCartResponse successfully");
@@ -246,8 +246,178 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     @Transactional
+    public ServiceResult<CreatePaymentLinkResponse> createPaymentLink(Long orderId, boolean loyalty, boolean orderPreorder) {
+        try {
+            User currentUser = generalService.getCurrentUser();
+            Employee employee = employeeRepository.findByUserId(currentUser.getId());
+            if (!orderPreorder) {
+                Order order = orderRepository.findByOrderIdAndBranchIdAndStatusAndIsDeletedFalse(
+                        orderId,
+                        employee.getBranchId(),
+                        String.valueOf(PENDING)
+                ).orElse(null);
+
+                assert order != null;
+
+                long amount = order.getTotalAmount().longValue();
+                long orderCode = System.currentTimeMillis() / 1000;
+                String productName = "Thanh toán đơn hàng #" + order.getOrderId();
+
+                if (loyalty && order.getCustomerId() != null) {
+
+                    Customer customer = customerRepository.findById(order.getCustomerId()).orElse(null);
+
+                    if (customer != null) {
+
+                        int points = customer.getLoyaltyPoints() == null ? 0 : customer.getLoyaltyPoints();
+
+                        // 1000 points = 1000 VND
+                        long maxDiscount = (points / 1000) * 1000;
+
+                        BigDecimal total = order.getTotalAmount();
+                        BigDecimal discount = BigDecimal.valueOf(maxDiscount);
+
+                        // không cho vượt tổng
+                        if (discount.compareTo(total) > 0) {
+                            discount = total;
+                        }
+
+                        order.setDiscountAmount(discount);
+
+                        BigDecimal net = total.subtract(discount);
+                        order.setNetAmount(net);
+
+                        amount = net.longValue();
+
+                        orderRepository.save(order);
+                    }
+                }
+
+                PaymentLinkItem item = PaymentLinkItem.builder()
+                        .name(productName)
+                        .quantity(1)
+                        .price(amount)
+                        .build();
+
+                CreatePaymentLinkRequest paymentData = CreatePaymentLinkRequest.builder()
+                        .orderCode(orderCode)
+                        .description("Order " + order.getOrderId() + " - KH " + order.getCustomerId())
+                        .amount(amount)
+                        .item(item)
+                        .returnUrl(returnUrl)
+                        .cancelUrl(cancelUrl)
+                        .build();
+
+                CreatePaymentLinkResponse data = payOS.paymentRequests().create(paymentData);
+
+                order.setStatus(String.valueOf(WAITING_PAYMENT));
+                orderRepository.save(order);
+
+                PaymentTransaction paymentTransaction = new PaymentTransaction();
+                paymentTransaction.setOrderId(order.getOrderId());
+                paymentTransaction.setAmount(BigDecimal.valueOf(amount));
+                paymentTransaction.setTransactionType(String.valueOf(PAYMENT));
+                paymentTransaction.setPaymentMethod(String.valueOf(BANK_TRANSFER));
+                paymentTransaction.setTransactionDate(LocalDateTime.now());
+                paymentTransaction.setStatus(String.valueOf(PENDING));
+                paymentTransaction.setReferenceNo(String.valueOf(orderCode));
+
+                paymentTransactionRepository.save(paymentTransaction);
+
+                return ServiceResult.success(data, "Payment link has been created successfully");
+            }else {
+                PreOrder preOrder = preOrderRepository.findByPreorderIdAndBranchIdAndStatusAndIsDeletedIsFalse(
+                        orderId,
+                        employee.getBranchId(),
+                        String.valueOf(PENDING)
+                ).orElse(null);
+
+                assert preOrder != null;
+                long amount = preOrder.getTotalAmount().longValue();
+                long orderCode = System.currentTimeMillis() / 1000;
+                String productName = "Thanh toán đơn hàng #" + preOrder.getPreorderId();
+
+                if (loyalty && preOrder.getCustomerId() != null) {
+
+                    Customer customer = customerRepository.findById(preOrder.getCustomerId()).orElse(null);
+
+                    if (customer != null) {
+
+                        int points = customer.getLoyaltyPoints() == null ? 0 : customer.getLoyaltyPoints();
+
+                        BigDecimal total = preOrder.getTotalAmount();               // tổng gốc
+                        BigDecimal promoDiscount = preOrder.getDiscountAmount();    // giảm giá KM gốc
+                        BigDecimal deposit = preOrder.getDepositAmount();           // tiền cọc
+
+                        // netAmount gốc (khi chưa dùng loyalty)
+                        BigDecimal netOriginal = total.subtract(promoDiscount);
+
+                        // loyalty discount
+                        long maxDiscount = (points / 1000) * 1000;
+                        BigDecimal loyaltyDiscount = BigDecimal.valueOf(maxDiscount);
+
+                        // không vượt số còn lại phải trả
+                        if (loyaltyDiscount.compareTo(netOriginal.subtract(deposit)) > 0) {
+                            loyaltyDiscount = netOriginal.subtract(deposit);
+                        }
+
+                        // số cuối cùng phải thanh toán
+                        BigDecimal finalPayment = netOriginal
+                                .subtract(deposit)
+                                .subtract(loyaltyDiscount);
+
+                        preOrder.setNetAmount(netOriginal);                 // giữ lại giá trị chuẩn
+                        preOrder.setDiscountAmount(promoDiscount.add(loyaltyDiscount));   // tổng giảm giá
+
+                        amount = finalPayment.longValueExact();
+
+                        preOrderRepository.save(preOrder);
+                    }
+                }
+                PaymentLinkItem item = PaymentLinkItem.builder()
+                        .name(productName)
+                        .quantity(1)
+                        .price(amount)
+                        .build();
+
+                CreatePaymentLinkRequest paymentData = CreatePaymentLinkRequest.builder()
+                        .orderCode(orderCode)
+                        .description("PreOrder " + preOrder.getPreorderId() + " - KH " + preOrder.getCustomerId())
+                        .amount(amount)
+                        .item(item)
+                        .returnUrl(returnUrl)
+                        .cancelUrl(cancelUrl)
+                        .build();
+
+                CreatePaymentLinkResponse data = payOS.paymentRequests().create(paymentData);
+
+                preOrder.setStatus(String.valueOf(WAITING_PAYMENT));
+                preOrderRepository.save(preOrder);
+
+                PaymentTransaction paymentTransaction = new PaymentTransaction();
+                paymentTransaction.setPreorderId(preOrder.getPreorderId());
+                paymentTransaction.setAmount(BigDecimal.valueOf(amount));
+                paymentTransaction.setTransactionType(String.valueOf(PAYMENT));
+                paymentTransaction.setPaymentMethod(String.valueOf(BANK_TRANSFER));
+                paymentTransaction.setTransactionDate(LocalDateTime.now());
+                paymentTransaction.setStatus(String.valueOf(PENDING));
+                paymentTransaction.setReferenceNo(String.valueOf(orderCode));
+
+                paymentTransactionRepository.save(paymentTransaction);
+
+                return ServiceResult.success(data, "Payment link has been created successfully");
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw new InternalServerError("Internal Server Error");
+        }
+    }
+
+    @Override
+    @Transactional
     public ServiceResult<CartResponse> showCart(Long orderId) {
-      //  Order order = orderRepository.findByOrderIdAndStatus(orderId, "PENDING").orElse(null);
+        //  Order order = orderRepository.findByOrderIdAndStatus(orderId, "PENDING").orElse(null);
         Order order = orderRepository.findById(orderId).orElse(null);
 
         if (order == null) {
@@ -303,7 +473,7 @@ public class OrderServiceImpl implements OrderService {
         if (order == null) {
             return ServiceResult.fail("404", "Not found order");
         }
-        if(!order.getStatus().equals(String.valueOf(DONE))){
+        if (!order.getStatus().equals(String.valueOf(DONE))) {
 
             return ServiceResult.fail("404", "Order not yet done");
         }
@@ -383,8 +553,8 @@ public class OrderServiceImpl implements OrderService {
         return ServiceResult.success(response, "Orders successfully");
     }
 
-    AddToCartResponse convertToAddToCartResponse(Order order){
-        if(order == null)
+    AddToCartResponse convertToAddToCartResponse(Order order) {
+        if (order == null)
             throw new RequestNullException("order is null");
         AddToCartResponse response = new AddToCartResponse();
         response.setOrderId(order.getOrderId());
@@ -392,6 +562,8 @@ public class OrderServiceImpl implements OrderService {
         response.setOrderDate(order.getOrderDate());
         response.setStatus(order.getStatus());
         response.setTotalAmount(order.getTotalAmount());
+        response.setNetAmount(order.getNetAmount());
+        response.setDiscountAmount(order.getDiscountAmount());
         response.setBranchId(order.getBranchId());
         response.setCustomerId(order.getCustomerId());
         response.setPaymentMethod(order.getPaymentMethod());

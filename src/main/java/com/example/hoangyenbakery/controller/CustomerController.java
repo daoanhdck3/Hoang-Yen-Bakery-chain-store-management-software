@@ -14,6 +14,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/customer")
 @RequiredArgsConstructor
@@ -66,8 +68,8 @@ public class CustomerController {
     }
 
     @GetMapping("/phone")
-    public ResponseEntity<ApiResponse<Customer>> getCustomerByPhone(@RequestParam String phone) {
-        ServiceResult<Customer> result = customerService.getCustomerByPhone(phone);
+    public ResponseEntity<ApiResponse<List<Customer>>> getCustomerByPhone(@RequestParam String phone) {
+        ServiceResult<List<Customer>> result = customerService.searchCustomerByPhone(phone);
 
         return ResponseEntity
                 .status(HttpStatus.OK)

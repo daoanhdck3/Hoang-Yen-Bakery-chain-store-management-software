@@ -17,9 +17,9 @@ public class AddToCartResponse {
     private Long customerId;
     private LocalDateTime orderDate;
     private String status;
-    private Long promotionId;
     private Long branchId;
     private BigDecimal totalAmount;
+    private BigDecimal netAmount;
     private BigDecimal discountAmount;
     private String paymentMethod;
     private List<CartItemResponse> items;
