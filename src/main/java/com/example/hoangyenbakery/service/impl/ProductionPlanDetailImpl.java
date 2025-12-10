@@ -4,6 +4,7 @@ import com.example.hoangyenbakery.entity.*;
 import com.example.hoangyenbakery.entity.dto.request.ProcessPlanSuccessReq;
 import com.example.hoangyenbakery.entity.dto.request.productionplan.PlanDetailReq;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
+import com.example.hoangyenbakery.entity.enums.PreOrderDetailStatus;
 import com.example.hoangyenbakery.exception.NotFound;
 import com.example.hoangyenbakery.repository.*;
 import com.example.hoangyenbakery.service.ProductCodeService;
@@ -41,6 +42,7 @@ public class ProductionPlanDetailImpl implements ProductionPlanDetailService {
     private final RecipeService recipeService;
     private final ProductCodeService productCodeService;
     private final MaterialCodeRepository materialCodeRepository;
+    private final PreOrderDetailRepository preOrderDetailRepository;
 
     @Transactional
     @Override
@@ -63,10 +65,26 @@ public class ProductionPlanDetailImpl implements ProductionPlanDetailService {
         Map<Long, List<RecipeDetail>> recipeDetailMap = allRecipeDetails.stream()
                 .collect(Collectors.groupingBy(RecipeDetail::getRecipeId));
 
+        //cập nhật status của preorder details
+        Set<Long> preOrderIds = planDetailReqs.stream()
+                .map(PlanDetailReq::getPreorderId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+
+        List<PreOrderDetail> preOrderDetailList = preOrderIds.isEmpty()
+                ? Collections.emptyList()
+                : preOrderDetailRepository.findAllByPreorderIdIn(preOrderIds);
+
+        for(PreOrderDetail preOrderDetail : preOrderDetailList){
+            preOrderDetail.setStatus(PreOrderDetailStatus.PRODUCTION.toString());
+        }
+        preOrderDetailRepository.saveAll(preOrderDetailList);
+
         for (PlanDetailReq planDetailReq : planDetailReqs) {
             ServiceResult<ProductCode> productCode = productCodeService.findByProductCode(planDetailReq.getProductCode());
             ServiceResult<Recipe> recipeServiceResult = recipeService.findByProductCode(planDetailReq.getProductCode());
             Recipe recipe = recipeServiceResult.getData();
+
 
             //số_làm_tròn = ((số_yêu_cầu + min - 1) / min) * min
             int numberOfCakeProduction = ((planDetailReq.getQuantity() + recipe.getBatchSize() - 1) / recipe.getBatchSize()) * recipe.getBatchSize();

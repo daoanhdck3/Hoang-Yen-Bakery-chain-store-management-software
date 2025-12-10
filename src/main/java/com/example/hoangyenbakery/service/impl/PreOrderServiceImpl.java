@@ -110,10 +110,6 @@ public class PreOrderServiceImpl implements PreOrderService {
                 .findByIsDeletedIsFalseAndProductCodeIn(productCodes)
                 .stream()
                 .collect(Collectors.toMap(ProductCode::getProductCode, p -> p));
-        Map<String, Recipe> recipeMap = recipeRepository
-                .findByIsDeletedFalseAndStatusAndProductCodeIn( RecipeStatus.ACTIVE.toString(),productCodes)
-                .stream()
-                .collect(Collectors.toMap(Recipe::getProductCode, p -> p));
 
         //tạo pre-order chi tiết và plan chi tiết
         List<PreOrderDetail> preOrderDetails = new ArrayList<>();

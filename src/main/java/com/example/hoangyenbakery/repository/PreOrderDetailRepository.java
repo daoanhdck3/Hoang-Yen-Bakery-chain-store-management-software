@@ -12,6 +12,7 @@ import org.springframework.stereotype.Repository;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.Set;
 
 @Repository
 public interface PreOrderDetailRepository extends JpaRepository<PreOrderDetail, Long> {
@@ -76,4 +77,6 @@ public interface PreOrderDetailRepository extends JpaRepository<PreOrderDetail, 
     List<PreOrderDetail> findAllByPreorderDetailIdIn(List<Long> ids);
 
     List<PreOrderDetail> findAllByPreorderId(Long preorderId);
+
+    List<PreOrderDetail> findAllByPreorderIdIn(Set<Long> ids);
 }
