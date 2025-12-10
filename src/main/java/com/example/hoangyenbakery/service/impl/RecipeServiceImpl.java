@@ -136,11 +136,11 @@ public class RecipeServiceImpl implements RecipeService {
 
     @Override
     public ServiceResult<Recipe> updateRecipe(Long recipeId, UpdateRecipeReq recipe) {
-        ServiceResult<Recipe> serviceResult = findByRecipeId(recipeId);
 
+        ServiceResult<Recipe> serviceResult = findByRecipeId(recipeId);
         Recipe recipeExist = serviceResult.getData();
 
-
+        // copy recipe
         Recipe recipeCopy = new Recipe();
         BeanUtils.copyProperties(recipeExist, recipeCopy,"recipeId");
         recipeCopy.setName(recipe.getName());
@@ -149,35 +149,64 @@ public class RecipeServiceImpl implements RecipeService {
         recipeCopy.setStatus(RecipeStatus.PENDING.toString());
         recipeCopy.setRefCode(recipeId);
         recipeCopy.setRecipeCode(generalService.generateRecipeCode());
-
         recipeRepository.save(recipeCopy);
 
-        List<Long> recipedetailIds = recipe.getSubReqs().stream()
+        List<UpdateRecipeSubReq> existingReqs = recipe.getSubReqs().stream()
+                .filter(r -> r.getRecipeDetailId() != null)
+                .toList();
+
+        List<UpdateRecipeSubReq> newReqs = recipe.getSubReqs().stream()
+                .filter(r -> r.getRecipeDetailId() == null)
+                .toList();
+
+        List<Long> detailIds = existingReqs.stream()
                 .map(UpdateRecipeSubReq::getRecipeDetailId)
                 .toList();
 
-        List<RecipeDetail> recipeDetails = recipeDetailRepository.findByIsDeletedIsFalseAndRecipeDetailIdIn(recipedetailIds);
+        List<RecipeDetail> existingDetails =
+                recipeDetailRepository.findByIsDeletedIsFalseAndRecipeDetailIdIn(detailIds);
 
-        Map<Long, UpdateRecipeSubReq> reqMap = recipe.getSubReqs().stream()
+        // Map cho update
+        Map<Long, UpdateRecipeSubReq> reqMap = existingReqs.stream()
                 .collect(Collectors.toMap(UpdateRecipeSubReq::getRecipeDetailId, r -> r));
 
         List<RecipeDetail> listSave = new ArrayList<>();
-        for (RecipeDetail recipeDetail : recipeDetails) {
-            UpdateRecipeSubReq recipeDetailReq = reqMap.get(recipeDetail.getRecipeDetailId());
-            MaterialCode materialCode = materialCodeService.findByMaterialCode(recipeDetailReq.getMaterialCode()).getData();
 
-            RecipeDetail recipeDetailCopy = new RecipeDetail();
-            BeanUtils.copyProperties(recipeDetail, recipeDetailCopy,"recipeDetailId");
-            recipeDetailCopy.setMaterialCode(materialCode.getMaterialCode());
-            recipeDetailCopy.setQuantityRequired(recipeDetailReq.getQuantityRequired());
-            recipeDetailCopy.setUnit(recipeDetailReq.getUnit());
-            recipeDetailCopy.setRecipeId(recipeCopy.getRecipeId());
+        for (RecipeDetail old : existingDetails) {
+            UpdateRecipeSubReq reqItem = reqMap.get(old.getRecipeDetailId());
+            MaterialCode materialCode = materialCodeService
+                    .findByMaterialCode(reqItem.getMaterialCode())
+                    .getData();
 
-            listSave.add(recipeDetailCopy);
+            RecipeDetail copy = new RecipeDetail();
+            BeanUtils.copyProperties(old, copy, "recipeDetailId");
+
+            copy.setMaterialCode(materialCode.getMaterialCode());
+            copy.setQuantityRequired(reqItem.getQuantityRequired());
+            copy.setUnit(reqItem.getUnit());
+            copy.setRecipeId(recipeCopy.getRecipeId());
+
+            listSave.add(copy);
+        }
+
+        for (UpdateRecipeSubReq reqItem : newReqs) {
+            MaterialCode materialCode = materialCodeService
+                    .findByMaterialCode(reqItem.getMaterialCode())
+                    .getData();
+
+            RecipeDetail newDetail = new RecipeDetail();
+            newDetail.setRecipeId(recipeCopy.getRecipeId());
+            newDetail.setMaterialCode(materialCode.getMaterialCode());
+            newDetail.setQuantityRequired(reqItem.getQuantityRequired());
+            newDetail.setUnit(reqItem.getUnit());
+            newDetail.setIsDeleted(false);
+
+            listSave.add(newDetail);
         }
 
         recipeDetailRepository.saveAll(listSave);
 
+        // Tạo request phê duyệt
         Applications application = Applications.builder()
                 .applicationCode(generalService.generateApplicationCode())
                 .applicationName("Cập nhật công thức sản xuất")
