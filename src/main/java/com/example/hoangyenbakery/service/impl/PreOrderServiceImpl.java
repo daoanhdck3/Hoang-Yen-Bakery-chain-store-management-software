@@ -159,13 +159,11 @@ public class PreOrderServiceImpl implements PreOrderService {
         LocalTime shipTimeAt;
         LocalTime shipTimeEnd;
         if (ProductionShift.AM.equals(shift)) {
-            shipTimeAt = LocalTime.of(11,30); //11h30 trưa
-            shipTimeEnd = LocalTime.of(17,30);//5h chiều
-        }else {
             shipTimeAt = LocalTime.of(7,30);
             shipTimeEnd = LocalTime.of(11,30);
-
-            shipDate = shipDate.plusDays(1);
+        }else {
+            shipTimeAt = LocalTime.of(11,30); //11h30 trưa
+            shipTimeEnd = LocalTime.of(17,30);//5h chiều
         }
 
         Page<PlanDetailRes> result = preOrderDetailRepository.findPlanDetailsByStatusAndCreatedAtBetween(PreOrderDetailStatus.APPROVED.toString(),shipTimeAt,shipTimeEnd,shipDate,pageable);

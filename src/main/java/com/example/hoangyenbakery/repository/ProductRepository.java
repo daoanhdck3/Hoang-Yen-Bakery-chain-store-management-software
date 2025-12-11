@@ -50,17 +50,11 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
       MIN(p.productId),
       p.productCode,
       p.productName,
-      p.productType,
-      p.uomDefault,
       p.price,
       p.brand,
       p.imageSource,
-      p.specification,
-      p.startDate,
-      p.endDate,
-      p.isCurrent,
       p.categoryId,
-      SUM(COALESCE(p.quantity, 0))
+      SUM(p.quantity)
   )
   FROM Product p
   WHERE p.branchId = :branchId
@@ -69,14 +63,13 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     AND (:productCode IS NULL OR p.productCode LIKE %:productCode%)
     AND (:productName IS NULL OR p.productName LIKE %:productName%)
     AND (:categoryId IS NULL OR p.categoryId = :categoryId)
-  GROUP BY
-    p.productCode,
-    p.productName,
-    p.price,
-    p.brand,
-    p.imageSource,
-    p.isCurrent,
-    p.categoryId
+  GROUP BY 
+      p.productCode,
+      p.productName,
+      p.price,
+      p.brand,
+      p.imageSource,
+      p.categoryId
 """)
     Page<ProductResponse> findProductsInWarehouseByBranch(
             @Param("branchId") Long branchId,
