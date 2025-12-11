@@ -1,17 +1,16 @@
 package com.example.hoangyenbakery.service.impl;
 
 import com.example.hoangyenbakery.entity.*;
+import com.example.hoangyenbakery.entity.dto.request.product.CreateProductBranchRequest;
 import com.example.hoangyenbakery.entity.dto.request.product.ProductRequest;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import com.example.hoangyenbakery.entity.dto.response.product.ProductResponse;
 import com.example.hoangyenbakery.exception.NotFound;
-import com.example.hoangyenbakery.repository.BranchRepository;
-import com.example.hoangyenbakery.repository.EmployeeRepository;
-import com.example.hoangyenbakery.repository.ProductCategoryRepository;
-import com.example.hoangyenbakery.repository.ProductRepository;
+import com.example.hoangyenbakery.repository.*;
 import com.example.hoangyenbakery.service.CloudinaryService;
 import com.example.hoangyenbakery.service.ProductService;
 import com.example.hoangyenbakery.utils.GeneralService;
+import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -20,6 +19,9 @@ import org.springframework.stereotype.Service;
 
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -27,6 +29,7 @@ import java.util.Optional;
 public class ProductServiceImpl implements ProductService {
 
     private final ProductRepository productRepository;
+    private final ProductCodeRepository productCodeRepository;
     private final ProductCategoryRepository productCategoryRepository;
     private final BranchRepository branchRepository;
     private final EmployeeRepository employeeRepository;
@@ -58,13 +61,55 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public ServiceResult<Page<ProductResponse>> getProductByBrand(String productCode, String productName, Long categoryId, int page, int size) {
+    @Transactional
+    public ServiceResult<List<Product>> addProductToBranch(CreateProductBranchRequest request) {
+
         User currentUser = generalService.getCurrentUser();
-        Employee employee = employeeRepository.findByUserId(currentUser.getId());
+        if (request.getBranchId() == null || request.getBranchId() <= 0) {
+            throw new NotFound("Branch not found");
+        }
+
+        Branch branch = branchRepository.findByBranchId(request.getBranchId())
+                .orElseThrow(() -> new NotFound("Branch not found"));
+
+        List<String> productCodeList = request.getProductCode();
+        List<Product> productList = new ArrayList<>();
+        for (String productCode : productCodeList) {
+
+            ProductCode productCodeResult = productCodeRepository.findByProductCode(productCode)
+                    .orElseThrow(() -> new NotFound("Product code not found: " + productCode));
+
+            if (productRepository.existsByProductCodeAndBranchId(productCode, branch.getBranchId())) {
+                continue;
+            }
+            Product product = new Product();
+            product.setProductCode(productCode);
+            product.setProductName(productCodeResult.getProductName());
+            product.setPrice(productCodeResult.getPrice());
+            product.setImageSource(productCodeResult.getImageSource());
+            product.setCategoryId(productCodeResult.getCategoryId());
+            product.setBranchId(branch.getBranchId());
+            product.setCreatedBy(currentUser.getUsername());
+            product.setCreatedDate(LocalDateTime.now());
+            productList.add(product);
+        }
+        productRepository.saveAll(productList);
+        return ServiceResult.success(productList, "Add product successfully");
+    }
+
+    @Override
+    public ServiceResult<Page<ProductResponse>> getProductByBranch(String productCode, String productName,
+                                                                   Long categoryId, Long branchId,
+                                                                   int page, int size) {
+        if(branchId == null) {
+            User currentUser = generalService.getCurrentUser();
+            Employee employee = employeeRepository.findByUserId(currentUser.getId());
+            branchId = employee.getBranchId();
+        }
 
         Pageable pageable = PageRequest.of(page, size);
         Page<ProductResponse> result = productRepository.findProductsInWarehouseByBranch(
-                employee.getBranchId(),
+                branchId,
                 productCode,
                 productName,
                 categoryId,

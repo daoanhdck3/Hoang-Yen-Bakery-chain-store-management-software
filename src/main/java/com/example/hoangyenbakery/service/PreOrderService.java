@@ -7,23 +7,22 @@ import com.example.hoangyenbakery.entity.dto.request.preorder.PreOrderReq;
 import com.example.hoangyenbakery.entity.dto.response.PlanDetailRes;
 import com.example.hoangyenbakery.entity.dto.response.PreOrderSendCountShift;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
-import com.example.hoangyenbakery.entity.enums.PaymenMethod;
+import com.example.hoangyenbakery.entity.dto.response.preorder.PreOrderResponse;
 import com.example.hoangyenbakery.entity.enums.ProductionShift;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
-import java.util.Date;
 import java.util.List;
 
 @Service
 public interface PreOrderService {
-    ServiceResult<Page<PreOrder>> getAllPreOrders(int page, int size);
+    ServiceResult<Page<PreOrderResponse>> getAllPreOrders(int page, int size);
     ServiceResult<PreOrder> getPreOrderById(Long preOrderId);
     ServiceResult<PreOrder> createNewPreOrder(PreOrderReq preOrderReq);
     ServiceResult<PreOrder> updatePreOrder(Long preOrderId, PreOrder preOrder);
     ServiceResult<PreOrder> deletePreOrder(Long preOrderId);
-    ServiceResult<Page<PreOrder>> getAllPreOrdersByBranchId( int page, int size);
+    ServiceResult<Page<PreOrderResponse>> getAllPreOrdersByBranchId( int page, int size);
     ServiceResult<Page<PlanDetailRes>> getAllPreOrderDetails(LocalDate shipDate, ProductionShift shift, int page, int size);
     ServiceResult<List<PreOrderSendCountShift>> getAllPreOrderDetailsByBranch();
     ServiceResult<List<PreOrderDetail>> getPreorderDetailByIds(List<Long> ids);

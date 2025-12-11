@@ -2,6 +2,7 @@ package com.example.hoangyenbakery.repository;
 
 import com.example.hoangyenbakery.entity.PreOrder;
 import com.example.hoangyenbakery.entity.dto.response.order.PreorderDashboardResponse;
+import com.example.hoangyenbakery.entity.dto.response.preorder.PreOrderResponse;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -16,11 +17,74 @@ import java.util.Optional;
 
 @Repository
 public interface PreOrderRepository extends JpaRepository<PreOrder, Long> {
-    Page<PreOrder> findAllByIsDeletedIsFalseAndBranchId(Pageable pageable, Long branchId);
+
+    @Query("""
+    SELECT new com.example.hoangyenbakery.entity.dto.response.preorder.PreOrderResponse(
+        o.preorderId,
+        o.preorderNumber,
+        o.customerId,
+        c.fullName,
+        o.branchId,
+        b.branchName,
+        o.deliveryDate,
+        o.deliveryTime,
+        o.note,
+        o.promotionId,
+        o.totalAmount,
+        o.discountAmount,
+        o.depositAmount,
+        o.netAmount,
+        o.depositStatus,
+        o.status,
+        o.shipAddress,
+        o.shipPhone,
+        o.paymentMethod,
+        o.createdAt,
+        o.updatedAt,
+        o.isDeleted
+    )
+    FROM PreOrder o
+    JOIN Customer c ON o.customerId = c.customerId
+    JOIN Branch b ON o.branchId = b.branchId
+    WHERE (:branchId IS NULL OR o.branchId = :branchId)
+      AND o.isDeleted = false
+    ORDER BY o.createdAt DESC
+""")
+    Page<PreOrderResponse> findAllByIsDeletedIsFalseAndBranchId(Pageable pageable, Long branchId);
 
     Optional<PreOrder> findByPreorderIdAndBranchIdAndStatusAndIsDeletedIsFalse(Long preOrderId, Long branchId, String status);
 
-    Page<PreOrder> findAllByIsDeletedIsFalse(Pageable pageable);
+    @Query("""
+    SELECT new com.example.hoangyenbakery.entity.dto.response.preorder.PreOrderResponse(
+        o.preorderId,
+        o.preorderNumber,
+        o.customerId,
+        c.fullName,
+        o.branchId,
+        b.branchName,
+        o.deliveryDate,
+        o.deliveryTime,
+        o.note,
+        o.promotionId,
+        o.totalAmount,
+        o.discountAmount,
+        o.depositAmount,
+        o.netAmount,
+        o.depositStatus,
+        o.status,
+        o.shipAddress,
+        o.shipPhone,
+        o.paymentMethod,
+        o.createdAt,
+        o.updatedAt,
+        o.isDeleted
+    )
+    FROM PreOrder o
+    JOIN Customer c ON o.customerId = c.customerId
+    JOIN Branch b ON o.branchId = b.branchId
+    ORDER BY o.createdAt DESC
+""")
+    Page<PreOrderResponse> findAllByIsDeletedIsFalse(Pageable pageable);
 
     Optional<PreOrder> findByPreorderIdAndBranchIdAndIsDeletedIsFalse(Long preorderId, Long branchId);
 

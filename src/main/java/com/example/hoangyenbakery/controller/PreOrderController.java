@@ -8,6 +8,7 @@ import com.example.hoangyenbakery.entity.dto.response.ApiResponse;
 import com.example.hoangyenbakery.entity.dto.response.PlanDetailRes;
 import com.example.hoangyenbakery.entity.dto.response.PreOrderSendCountShift;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
+import com.example.hoangyenbakery.entity.dto.response.preorder.PreOrderResponse;
 import com.example.hoangyenbakery.entity.enums.ProductionShift;
 import com.example.hoangyenbakery.service.PreOrderService;
 import lombok.AllArgsConstructor;
@@ -27,11 +28,11 @@ public class PreOrderController {
     private final PreOrderService preOrderService;
 
     @GetMapping()
-    public ResponseEntity<ApiResponse<Page<PreOrder>>> getAllPreOrder(
+    public ResponseEntity<ApiResponse<Page<PreOrderResponse>>> getAllPreOrder(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
     ) {
-        ServiceResult<Page<PreOrder>> result = preOrderService.getAllPreOrders(page, size);
+        ServiceResult<Page<PreOrderResponse>> result = preOrderService.getAllPreOrders(page, size);
 
         return ResponseEntity
                 .status(HttpStatus.OK)
@@ -39,11 +40,11 @@ public class PreOrderController {
     }
 
     @GetMapping("/branch")
-    public ResponseEntity<ApiResponse<Page<PreOrder>>> getAllPreOrderByBranch(
+    public ResponseEntity<ApiResponse<Page<PreOrderResponse>>> getAllPreOrderByBranch(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
     ) {
-        ServiceResult<Page<PreOrder>> result = preOrderService.getAllPreOrdersByBranchId(page, size);
+        ServiceResult<Page<PreOrderResponse>> result = preOrderService.getAllPreOrdersByBranchId(page, size);
 
         return ResponseEntity
                 .status(HttpStatus.OK)

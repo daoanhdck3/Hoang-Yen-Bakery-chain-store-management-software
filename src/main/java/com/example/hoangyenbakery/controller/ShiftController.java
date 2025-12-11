@@ -32,6 +32,14 @@ public class ShiftController {
                 .body(ApiResponse.success(result.getData(), result.getMessage()));
     }
 
+//    @PostMapping("/update-multiple")
+//    public ResponseEntity<?> updateMultipleShifts(@RequestBody List<UpdateShiftRequest> requests) {
+//        ServiceResult<?> result = shiftService.;
+//        return ResponseEntity
+//                .status(HttpStatus.OK)
+//                .body(ApiResponse.success(result.getData(), result.getMessage()));
+//    }
+
     @GetMapping
     public ResponseEntity<?> getAllShifts(@PageableDefault(page = 0, size = 10, sort = "createdAt", direction = Sort.Direction.DESC)
                                               Pageable pageable) {

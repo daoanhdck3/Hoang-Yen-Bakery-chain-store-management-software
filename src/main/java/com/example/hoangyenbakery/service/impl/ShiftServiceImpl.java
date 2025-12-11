@@ -20,6 +20,8 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+import static com.example.hoangyenbakery.entity.enums.ShiftStatus.*;
+
 @Service
 @RequiredArgsConstructor
 public class ShiftServiceImpl implements ShiftService {
@@ -51,6 +53,7 @@ public class ShiftServiceImpl implements ShiftService {
             shift.setStartTime(req.getStartTime());
             shift.setEndTime(req.getEndTime());
             shift.setNote(req.getNote());
+            shift.setStatus(String.valueOf(NOT_STARTED));
             shift.setIsDeleted(false);
             shift.setCreatedAt(LocalDateTime.now());
 
@@ -62,6 +65,16 @@ public class ShiftServiceImpl implements ShiftService {
         return ServiceResult.success(true, "Tạo " + shifts.size() + " ca làm thành công");
     }
 
+//    @Override
+//    @Transactional
+//    public ServiceResult<?> updateMultipleShifts(List<UpdateShiftRequest> requests) {
+//        if (requests == null || requests.isEmpty()) {
+//            throw new ResourceNotFoundException("Requests is null or empty");
+//        }
+//        List<Shift> shifts = new ArrayList<>();
+//
+//
+//    }
 
     /**
      * Get all shifts (paged)

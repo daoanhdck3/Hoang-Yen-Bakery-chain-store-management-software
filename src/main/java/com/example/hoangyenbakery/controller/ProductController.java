@@ -1,6 +1,7 @@
 package com.example.hoangyenbakery.controller;
 
 import com.example.hoangyenbakery.entity.Product;
+import com.example.hoangyenbakery.entity.dto.request.product.CreateProductBranchRequest;
 import com.example.hoangyenbakery.entity.dto.request.product.ProductRequest;
 import com.example.hoangyenbakery.entity.dto.response.ApiResponse;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.util.List;
 
 @RestController
 @RequestMapping("/product")
@@ -36,6 +38,20 @@ public class ProductController {
             @RequestBody ProductRequest productRequest) throws IOException {
 
         ServiceResult<Product> result = productService.addProduct(productRequest);
+
+        if (result.isSuccess()) {
+            return ResponseEntity
+                    .status(HttpStatus.CREATED)
+                    .body(ApiResponse.success(result.getData(), result.getMessage()));
+        }else return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(ApiResponse.fail(HttpStatus.BAD_REQUEST, result.getMessage()));
+    }
+    @PostMapping("/add-to-branch")
+    public ResponseEntity<ApiResponse<?>> addProduct(
+            @RequestBody CreateProductBranchRequest request) throws IOException {
+
+        ServiceResult<List<Product>> result = productService.addProductToBranch(request);
 
         if (result.isSuccess()) {
             return ResponseEntity
@@ -87,6 +103,7 @@ public class ProductController {
                     .body(ApiResponse.fail(HttpStatus.BAD_REQUEST, result.getMessage()));
         }
     }
+
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<?>> getProductById(@PathVariable Long id) {
         ServiceResult<Product> result = productService.getProductById(id);
