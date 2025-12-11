@@ -18,6 +18,8 @@ import java.util.List;
 public interface ProductRepository extends JpaRepository<Product, Long> {
     Optional<Product> findByProductId(Long id);
 
+    boolean existsByProductCodeAndBranchId(String productCode, Long branchId);
+
     Optional<Product> findByProductIdAndIsDeletedFalse(Long id);
 
     Optional<Product> findByProductCode(String productCode);
@@ -70,14 +72,9 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
   GROUP BY
     p.productCode,
     p.productName,
-    p.productType,
-    p.uomDefault,
     p.price,
     p.brand,
     p.imageSource,
-    p.specification,
-    p.startDate,
-    p.endDate,
     p.isCurrent,
     p.categoryId
 """)

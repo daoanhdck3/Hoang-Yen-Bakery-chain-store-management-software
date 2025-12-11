@@ -38,6 +38,12 @@ public class Shift {
     @Column(name = "end_time")
     private LocalDateTime endTime;
 
+    @Column(name = "start_time_real")
+    private LocalDateTime startTimeReal;
+
+    @Column(name = "end_time_real")
+    private LocalDateTime endTimeReal;
+
     @Column(name = "total_cash", precision = 15, scale = 2)
     private BigDecimal totalCash = BigDecimal.ZERO;
 
@@ -50,11 +56,17 @@ public class Shift {
     @Column(name = "total_amount", precision = 15, scale = 2)
     private BigDecimal totalAmount = BigDecimal.ZERO;
 
+    @Column(name = "total_cash_real", precision = 15, scale = 2)
+    private BigDecimal totalCashReal = BigDecimal.ZERO;
+
     @Column(name = "total_orders")
     private Integer totalOrders = 0;
 
     @Column(name = "note", columnDefinition = "TEXT")
     private String note;
+
+    @Column(name = "status", length = 50)
+    private String status = "NOT_STARTED";
 
     @Column(name = "created_by")
     private String createdBy;

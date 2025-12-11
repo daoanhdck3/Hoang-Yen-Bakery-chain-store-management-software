@@ -29,12 +29,14 @@ public class PosController {
             @RequestParam(value = "productCode", required = false) String productCode,
             @RequestParam(value = "productName", required = false) String productName,
             @RequestParam(value = "categoryId", required = false) Long categoryId,
+            @RequestParam(value = "branchId", required = false) Long branchId,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
-        ServiceResult<Page<ProductResponse>> result = productService.getProductByBrand(
+        ServiceResult<Page<ProductResponse>> result = productService.getProductByBranch(
                 productCode,
                 productName,
                 categoryId,
+                branchId,
                 page,
                 size);
         if (result.isSuccess()) {

@@ -7,6 +7,7 @@ import com.example.hoangyenbakery.entity.dto.request.preorder.PreOrderReq;
 import com.example.hoangyenbakery.entity.dto.response.PlanDetailRes;
 import com.example.hoangyenbakery.entity.dto.response.PreOrderSendCountShift;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
+import com.example.hoangyenbakery.entity.dto.response.preorder.PreOrderResponse;
 import com.example.hoangyenbakery.entity.enums.*;
 import com.example.hoangyenbakery.exception.BadRequestException;
 import com.example.hoangyenbakery.exception.NotFound;
@@ -46,19 +47,19 @@ public class PreOrderServiceImpl implements PreOrderService {
     private final BranchRepository branchRepository;
 
     @Override
-    public ServiceResult<Page<PreOrder>> getAllPreOrders(int page,int size) {
+    public ServiceResult<Page<PreOrderResponse>> getAllPreOrders(int page,int size) {
         Pageable pageable = PageRequest.of(page, size);
-        Page<PreOrder> preOrderPage = preOrderRepository.findAllByIsDeletedIsFalse(pageable);
+        Page<PreOrderResponse> preOrderPage = preOrderRepository.findAllByIsDeletedIsFalse(pageable);
 
         return ServiceResult.success(preOrderPage,"Get All Pre Order by branch Success");
     }
 
     @Override
-    public ServiceResult<Page<PreOrder>> getAllPreOrdersByBranchId(int page, int size) {
+    public ServiceResult<Page<PreOrderResponse>> getAllPreOrdersByBranchId(int page, int size) {
         User currentUser = generalService.getCurrentUser();
         Employee employee = employeeRepository.findByUserId(currentUser.getId());
         Pageable pageable = PageRequest.of(page, size);
-        Page<PreOrder> preOrderPage = preOrderRepository.findAllByIsDeletedIsFalseAndBranchId(pageable,employee.getBranchId());
+        Page<PreOrderResponse> preOrderPage = preOrderRepository.findAllByIsDeletedIsFalseAndBranchId(pageable,employee.getBranchId());
 
         return ServiceResult.success(preOrderPage,"Get All Pre Order by branch Success");
     }

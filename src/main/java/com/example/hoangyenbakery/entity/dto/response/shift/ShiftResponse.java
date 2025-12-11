@@ -20,12 +20,16 @@ public class ShiftResponse {
     private LocalDate shiftDate;
     private LocalDateTime startTime;
     private LocalDateTime endTime;
+    private LocalDateTime startTimeReal;
+    private LocalDateTime endTimeReal;
     private BigDecimal totalCash;
     private BigDecimal totalTransfer;
     private BigDecimal totalOther;
     private BigDecimal totalAmount;
+    private BigDecimal totalCashReal;
     private Integer totalOrders;
     private String note;
+    private String status;
     private String createdBy;
     private LocalDateTime createdAt;
     private String modifiedBy;
