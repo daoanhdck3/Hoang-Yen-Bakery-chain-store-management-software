@@ -11,9 +11,11 @@ import com.example.hoangyenbakery.entity.dto.response.preorder.PreOrderResponse;
 import com.example.hoangyenbakery.entity.enums.*;
 import com.example.hoangyenbakery.exception.BadRequestException;
 import com.example.hoangyenbakery.exception.NotFound;
+import com.example.hoangyenbakery.exception.RequestNullException;
 import com.example.hoangyenbakery.repository.*;
 import com.example.hoangyenbakery.service.CustomerService;
 import com.example.hoangyenbakery.service.PreOrderService;
+import com.example.hoangyenbakery.service.WarehouseService;
 import com.example.hoangyenbakery.utils.GeneralService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -30,6 +32,10 @@ import java.time.LocalTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import static com.example.hoangyenbakery.entity.enums.OrderStatus.DONE;
+import static com.example.hoangyenbakery.entity.enums.OrderStatus.PENDING;
+import static com.example.hoangyenbakery.entity.enums.PaymenMethod.CASH;
+
 @Service
 @RequiredArgsConstructor
 public class PreOrderServiceImpl implements PreOrderService {
@@ -45,6 +51,8 @@ public class PreOrderServiceImpl implements PreOrderService {
     private final RecipeRepository recipeRepository;
     private final ProductCodeRepository productCodeRepository;
     private final BranchRepository branchRepository;
+
+    private final WarehouseService warehouseService;
 
     @Override
     public ServiceResult<Page<PreOrderResponse>> getAllPreOrders(int page,int size) {
@@ -289,10 +297,37 @@ public class PreOrderServiceImpl implements PreOrderService {
 
         // Update PreOrder
         preOrder.setStatus(PreOrderStatus.PAID.toString());
+        preOrder.setPaidTime(LocalDateTime.now());
         preOrder.setPaymentMethod(paymentPreOrderReq.getPaymenMethod().toString());
         preOrderRepository.save(preOrder);
 
         return ServiceResult.success(preOrder, "Payment Success");
+    }
+
+    @Transactional
+    public ServiceResult<PreOrder> payOfflineSuccess(Long preorderId, boolean loyalty) {
+        User currentUser = generalService.getCurrentUser();
+        if (preorderId == null)
+            throw new RequestNullException("orderId is null");
+        PreOrder preOrder = preOrderRepository.findByPreorderIdAndBranchIdAndStatus(preorderId, currentUser.getBranchId(), String.valueOf(PENDING)).orElse(null);
+        if (preOrder == null)
+            throw new NotFound("Order not found");
+
+        if(loyalty){
+            if(preOrder.getCustomerId() != null){
+                customerService.updateCustomerAfterPayment(preOrder.getCustomerId(), preOrder.getDiscountAmount(), null, preOrder);
+            }
+        }
+
+        preOrder.setStatus(String.valueOf(DONE));
+        preOrder.setPaymentMethod(String.valueOf(CASH));
+        preOrder.setUpdatedAt(LocalDateTime.now());
+        preOrderRepository.save(preOrder);
+        Boolean updateWarehouse = warehouseService.updateWarehouseByPreOrderId(preorderId);
+        if (!updateWarehouse) {
+            throw new NotFound("Update Warehouse failed");
+        }
+        return ServiceResult.success(preOrder, "AddToCartResponse successfully");
     }
 
     @Override

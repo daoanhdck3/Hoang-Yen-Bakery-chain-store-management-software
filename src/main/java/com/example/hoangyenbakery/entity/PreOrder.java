@@ -62,6 +62,12 @@ public class PreOrder {
     @Column(name = "status", length = 50)
     private String status = "SCHEDULED";
 
+    @Column(name = "paid_deposit_time")
+    private LocalDateTime paidDepositTime;
+
+    @Column(name = "paid_time")
+    private LocalDateTime paidTime;
+
     @Column(name = "created_at")
     private LocalDateTime createdAt = LocalDateTime.now();
 

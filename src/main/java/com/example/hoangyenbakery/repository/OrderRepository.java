@@ -274,4 +274,44 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
             @Param("endDate") LocalDate endDate,
             Pageable pageable
     );
+
+    @Query("""
+    SELECT COALESCE(SUM(o.totalAmount), 0)
+    FROM Order o
+    WHERE o.branchId = :branchId
+      AND o.paidTime BETWEEN :startTime AND :endTime
+      AND o.paymentMethod = 'CASH'
+      AND o.status = 'DONE'
+""")
+    BigDecimal getTotalCashOrder(
+            @Param("branchId") Long branchId,
+            @Param("startTime") LocalDateTime startTime,
+            @Param("endTime") LocalDateTime endTime
+    );
+
+    @Query("""
+    SELECT COALESCE(SUM(o.totalAmount), 0)
+    FROM Order o
+    WHERE o.branchId = :branchId
+      AND o.paidTime BETWEEN :startTime AND :endTime
+      AND o.paymentMethod = 'TRANSFER'
+      AND o.status = 'DONE'
+""")
+    BigDecimal getTotalTransferOrder(
+            @Param("branchId") Long branchId,
+            @Param("startTime") LocalDateTime startTime,
+            @Param("endTime") LocalDateTime endTime
+    );
+
+    @Query("""
+    SELECT COUNT(o)
+    FROM Order o
+    WHERE o.branchId = :branchId
+      AND o.paidTime BETWEEN :startTime AND :endTime
+""")
+    Integer countByTimeRange(
+            @Param("branchId") Long branchId,
+            @Param("startTime") LocalDateTime startTime,
+            @Param("endTime") LocalDateTime endTime
+    );
 }

@@ -9,6 +9,7 @@ import com.example.hoangyenbakery.exception.InternalServerError;
 import com.example.hoangyenbakery.exception.NotFound;
 import com.example.hoangyenbakery.exception.RequestNullException;
 import com.example.hoangyenbakery.repository.*;
+import com.example.hoangyenbakery.service.CustomerService;
 import com.example.hoangyenbakery.service.OrderService;
 import com.example.hoangyenbakery.service.WarehouseService;
 import com.example.hoangyenbakery.utils.GeneralService;
@@ -23,7 +24,6 @@ import vn.payos.model.v2.paymentRequests.CreatePaymentLinkResponse;
 import vn.payos.model.v2.paymentRequests.PaymentLinkItem;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
@@ -31,6 +31,7 @@ import java.util.stream.Collectors;
 
 import static com.example.hoangyenbakery.entity.enums.OrderStatus.*;
 import static com.example.hoangyenbakery.entity.enums.PaymenMethod.BANK_TRANSFER;
+import static com.example.hoangyenbakery.entity.enums.PaymenMethod.CASH;
 import static com.example.hoangyenbakery.entity.enums.TransactionType.PAYMENT;
 
 @Service
@@ -49,6 +50,7 @@ public class OrderServiceImpl implements OrderService {
     private final PayOS payOS;
 
     private final WarehouseService warehouseService;
+    private final CustomerService customerService;
 
     private final String returnUrl = "http://localhost:8080/cart/success";
     private final String cancelUrl = "http://localhost:8080/cart/failed";
@@ -159,35 +161,14 @@ public class OrderServiceImpl implements OrderService {
         if (order == null)
             throw new NotFound("Order not found");
 
-        Customer customer = customerRepository.findById(order.getCustomerId())
-                .orElseThrow(() -> new NotFound("không tìm thấy customer theo id trong order"));
-        if (loyalty) {
-            int loyaltyPoints = Optional.ofNullable(customer.getLoyaltyPoints()).orElse(0);
-
-            BigDecimal loyaltyAmount = BigDecimal.valueOf(loyaltyPoints);
-
-            if (loyaltyAmount.compareTo(order.getTotalAmount()) > 0) {
-                loyaltyAmount = order.getTotalAmount();
+        if(loyalty){
+            if(order.getCustomerId() != null){
+                customerService.updateCustomerAfterPayment(order.getCustomerId(), order.getDiscountAmount(), order, null);
             }
-
-            order.setDiscountAmount(loyaltyAmount);
-            order.setNetAmount(order.getTotalAmount().subtract(loyaltyAmount));
-
-            customer.setLoyaltyPoints(0);
-
-        } else {
-            int newPoints = order.getTotalAmount()
-                    .divide(BigDecimal.valueOf(100), RoundingMode.DOWN)
-                    .intValue();
-
-            int currentPoints = Optional.ofNullable(customer.getLoyaltyPoints()).orElse(0);
-            customer.setLoyaltyPoints(currentPoints + newPoints);
         }
 
-        customerRepository.save(customer);
-
         order.setStatus(String.valueOf(DONE));
-        order.setPaymentMethod("Tiền mặt");
+        order.setPaymentMethod(String.valueOf(CASH));
         order.setUpdatedAt(LocalDateTime.now());
         orderRepository.save(order);
         AddToCartResponse response = convertToAddToCartResponse(order);
@@ -311,6 +292,7 @@ public class OrderServiceImpl implements OrderService {
                 CreatePaymentLinkResponse data = payOS.paymentRequests().create(paymentData);
 
                 order.setStatus(String.valueOf(WAITING_PAYMENT));
+                order.setPaymentMethod(String.valueOf(BANK_TRANSFER));
                 orderRepository.save(order);
 
                 PaymentTransaction paymentTransaction = new PaymentTransaction();
@@ -392,6 +374,7 @@ public class OrderServiceImpl implements OrderService {
                 CreatePaymentLinkResponse data = payOS.paymentRequests().create(paymentData);
 
                 preOrder.setStatus(String.valueOf(WAITING_PAYMENT));
+                preOrder.setPaymentMethod(String.valueOf(BANK_TRANSFER));
                 preOrderRepository.save(preOrder);
 
                 PaymentTransaction paymentTransaction = new PaymentTransaction();

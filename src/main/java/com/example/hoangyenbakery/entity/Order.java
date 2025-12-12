@@ -47,6 +47,9 @@ public class Order {
     @Column(name = "payment_method", length = 50)
     private String paymentMethod; // CASH, CARD, QR, E-WALLET
 
+    @Column(name = "paid_time")
+    private LocalDateTime paidTime;
+
     @Column(name = "pos_sync_status", length = 50)
     private String posSyncStatus = "NOT_SENT";
 
