@@ -1,6 +1,7 @@
 package com.example.hoangyenbakery.controller;
 
 import com.example.hoangyenbakery.entity.dto.request.shift.CreateShiftRequest;
+import com.example.hoangyenbakery.entity.dto.request.shift.UpdateShiftRequest;
 import com.example.hoangyenbakery.entity.dto.response.ApiResponse;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import com.example.hoangyenbakery.entity.dto.response.shift.ShiftResponse;
@@ -32,13 +33,13 @@ public class ShiftController {
                 .body(ApiResponse.success(result.getData(), result.getMessage()));
     }
 
-//    @PostMapping("/update-multiple")
-//    public ResponseEntity<?> updateMultipleShifts(@RequestBody List<UpdateShiftRequest> requests) {
-//        ServiceResult<?> result = shiftService.;
-//        return ResponseEntity
-//                .status(HttpStatus.OK)
-//                .body(ApiResponse.success(result.getData(), result.getMessage()));
-//    }
+    @PostMapping("/update-multiple")
+    public ResponseEntity<?> updateMultipleShifts(@RequestBody List<UpdateShiftRequest> requests) {
+        ServiceResult<?> result = shiftService.updateMultipleShifts(requests);
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(ApiResponse.success(result.getData(), result.getMessage()));
+    }
 
     @GetMapping
     public ResponseEntity<?> getAllShifts(@PageableDefault(page = 0, size = 10, sort = "createdAt", direction = Sort.Direction.DESC)

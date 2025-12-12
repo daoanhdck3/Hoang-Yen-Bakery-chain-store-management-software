@@ -1,6 +1,7 @@
 package com.example.hoangyenbakery.service;
 
 import com.example.hoangyenbakery.entity.dto.request.shift.CreateShiftRequest;
+import com.example.hoangyenbakery.entity.dto.request.shift.UpdateShiftRequest;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import com.example.hoangyenbakery.entity.dto.response.shift.ShiftResponse;
 import org.springframework.data.domain.Page;
@@ -12,6 +13,8 @@ import java.util.List;
 public interface ShiftService {
 
     ServiceResult<?> createMultipleShifts(List<CreateShiftRequest> requests);
+
+    ServiceResult<?> updateMultipleShifts(List<UpdateShiftRequest> requests);
 
     ServiceResult<Page<ShiftResponse>> searchShifts(
             Long employeeId,

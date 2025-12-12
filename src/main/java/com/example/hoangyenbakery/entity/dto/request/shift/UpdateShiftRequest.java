@@ -19,8 +19,8 @@ public class UpdateShiftRequest {
     private LocalDate shiftDate;
     private LocalDateTime startTime;
     private LocalDateTime endTime;
-    private LocalDate startTimeReal;
-    private LocalDate endTimeReal;
+    private LocalDateTime startTimeReal;
+    private LocalDateTime endTimeReal;
     private BigDecimal totalCash;
     private BigDecimal totalTransfer;
     private BigDecimal totalOther;

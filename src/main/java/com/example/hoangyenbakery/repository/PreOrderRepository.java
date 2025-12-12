@@ -10,7 +10,9 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -135,4 +137,87 @@ public interface PreOrderRepository extends JpaRepository<PreOrder, Long> {
 
 
     Page<PreOrder> findByDeliveryDate(LocalDate deliveryDate, Pageable pageable);
+
+    @Query("""
+    SELECT COALESCE(SUM(p.depositAmount), 0)
+    FROM PreOrder p
+    WHERE p.branchId = :branchId
+      AND (
+            p.createdAt BETWEEN :startTime AND :endTime
+            OR p.paidDepositTime BETWEEN :startTime AND :endTime
+          )
+      AND p.paymentMethod = 'CASH'
+      AND (p.status = 'READY' OR p.status = 'PENDING_READY')
+""")
+    BigDecimal getTotalCashPreorderDeposit(
+            @Param("branchId") Long branchId,
+            @Param("startTime") LocalDateTime startTime,
+            @Param("endTime") LocalDateTime endTime
+    );
+
+    @Query("""
+    SELECT COALESCE(SUM(p.netAmount), 0)
+    FROM PreOrder p
+    WHERE p.branchId = :branchId
+      AND (
+            p.paidTime BETWEEN :startTime AND :endTime
+            OR p.updatedAt BETWEEN :startTime AND :endTime
+          )
+      AND p.paymentMethod = 'CASH'
+      AND p.status = 'PAID'
+""")
+    BigDecimal getTotalCashPreorderPaid(
+            @Param("branchId") Long branchId,
+            @Param("startTime") LocalDateTime startTime,
+            @Param("endTime") LocalDateTime endTime
+    );
+
+    @Query("""
+    SELECT COALESCE(SUM(p.totalAmount), 0)
+    FROM PreOrder p
+    WHERE p.branchId = :branchId
+      AND (
+            p.createdAt BETWEEN :startTime AND :endTime
+            OR p.paidDepositTime BETWEEN :startTime AND :endTime
+          )
+      AND p.paymentMethod = 'TRANSFER'
+      AND (p.status = 'READY' OR p.status = 'PENDING_READY')
+""")
+    BigDecimal getTotalTransferPreorderDeposit(
+            @Param("branchId") Long branchId,
+            @Param("startTime") LocalDateTime startTime,
+            @Param("endTime") LocalDateTime endTime
+    );
+
+    @Query("""
+    SELECT COALESCE(SUM(p.totalAmount), 0)
+    FROM PreOrder p
+    WHERE p.branchId = :branchId
+      AND (
+            p.createdAt BETWEEN :startTime AND :endTime
+            OR p.paidDepositTime BETWEEN :startTime AND :endTime
+          )
+      AND p.paymentMethod = 'TRANSFER'
+      AND p.status = 'PAID'
+""")
+    BigDecimal getTotalTransferPreorderPaid(
+            @Param("branchId") Long branchId,
+            @Param("startTime") LocalDateTime startTime,
+            @Param("endTime") LocalDateTime endTime
+    );
+
+    @Query("""
+    SELECT COUNT(p)
+    FROM PreOrder p
+    WHERE p.branchId = :branchId
+      AND (
+            p.paidTime BETWEEN :startTime AND :endTime
+            OR p.paidDepositTime BETWEEN :startTime AND :endTime
+          )
+""")
+    Integer countByTimeRange(
+            @Param("branchId") Long branchId,
+            @Param("startTime") LocalDateTime startTime,
+            @Param("endTime") LocalDateTime endTime
+    );
 }
