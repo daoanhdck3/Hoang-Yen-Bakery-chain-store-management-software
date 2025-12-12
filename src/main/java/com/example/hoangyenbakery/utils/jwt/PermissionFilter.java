@@ -70,17 +70,19 @@ public class PermissionFilter extends OncePerRequestFilter {
         Integer mask = 0;
 
         for (Map.Entry<String, Integer> entry : permissions.entrySet()) {
-            String permPath = entry.getKey();  // pattern: /pos/customer/{id}
+            String permPath = entry.getKey();   // ví dụ: "/admin"
 
-            String prefix = permPath.contains("{")
-                    ? permPath.substring(0, permPath.indexOf("{"))
-                    : permPath;
+            // Nếu path TRÙNG hoặc LÀ CON CỦA permPath thì match
+            boolean match =
+                    path.equals(permPath) ||
+                            path.startsWith(permPath + "/");
 
-            if (path.startsWith(permPath)) {
+            if (match) {
                 mask = entry.getValue();
                 break;
             }
         }
+
 
         if ((mask & requiredMask) == 0) {
             response.setStatus(HttpServletResponse.SC_FORBIDDEN);

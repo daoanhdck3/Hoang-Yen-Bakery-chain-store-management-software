@@ -156,8 +156,9 @@ public class WareHouseHQServiceImpl implements WareHouseHQService {
             productQuantityDeduce.put(productCode.getProductCode()
                     ,requestSendProduct.getRealQuantitySend().get(preOrderDetail.getPreorderDetailId()));
 
-            listSave.add(productRepository.save(productSendToBranch));
+            listSave.add(productSendToBranch);
         }
+        productRepository.saveAll(listSave);
 
         preOrderDetailRepository.saveAll(preOrderDetailList);
 

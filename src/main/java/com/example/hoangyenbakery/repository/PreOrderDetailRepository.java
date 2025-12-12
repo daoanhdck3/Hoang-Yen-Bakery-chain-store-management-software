@@ -46,11 +46,11 @@ public interface PreOrderDetailRepository extends JpaRepository<PreOrderDetail, 
             value = """
         SELECT
             b.branch_name,
-            DATE(p.created_at) AS order_date,
+            DATE(p.delivery_date) AS order_date,
             CASE
-                WHEN p.created_at::time >= '17:00:00' OR p.created_at::time < '11:00:00'
+                WHEN p.delivery_time::time >= '17:00:00' OR p.delivery_time::time < '11:00:00'
                     THEN 'CA_1'
-                WHEN p.created_at::time >= '11:00:00' AND p.created_at::time < '17:00:00'
+                WHEN p.delivery_time::time >= '11:00:00' AND p.delivery_time::time < '17:00:00'
                     THEN 'CA_2'
                 ELSE 'UNKNOWN'
             END AS shift,
@@ -65,7 +65,7 @@ public interface PreOrderDetailRepository extends JpaRepository<PreOrderDetail, 
         WHERE p.is_deleted = false
         GROUP BY
             b.branch_name,
-            DATE(p.created_at),
+            DATE(p.delivery_date),
             shift,
             p.status
         ORDER BY order_date DESC, b.branch_name
