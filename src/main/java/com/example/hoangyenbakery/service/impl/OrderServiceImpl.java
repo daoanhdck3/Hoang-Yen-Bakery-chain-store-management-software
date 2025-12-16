@@ -13,6 +13,7 @@ import com.example.hoangyenbakery.service.CustomerService;
 import com.example.hoangyenbakery.service.OrderService;
 import com.example.hoangyenbakery.service.WarehouseService;
 import com.example.hoangyenbakery.utils.GeneralService;
+import com.example.hoangyenbakery.utils.config.PayOSFactory;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -24,6 +25,7 @@ import vn.payos.model.v2.paymentRequests.CreatePaymentLinkResponse;
 import vn.payos.model.v2.paymentRequests.PaymentLinkItem;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
@@ -32,6 +34,7 @@ import java.util.stream.Collectors;
 import static com.example.hoangyenbakery.entity.enums.OrderStatus.*;
 import static com.example.hoangyenbakery.entity.enums.PaymenMethod.BANK_TRANSFER;
 import static com.example.hoangyenbakery.entity.enums.PaymenMethod.CASH;
+import static com.example.hoangyenbakery.entity.enums.TransactionType.DEPOSIT;
 import static com.example.hoangyenbakery.entity.enums.TransactionType.PAYMENT;
 
 @Service
@@ -47,13 +50,14 @@ public class OrderServiceImpl implements OrderService {
     private final PaymentTransactionRepository paymentTransactionRepository;
     private final GeneralService generalService;
     private final EmployeeRepository employeeRepository;
-    private final PayOS payOS;
+    private final PayOSFactory payOSFactory;
 
     private final WarehouseService warehouseService;
     private final CustomerService customerService;
 
     private final String returnUrl = "http://localhost:8080/cart/success";
     private final String cancelUrl = "http://localhost:8080/cart/failed";
+    private final BranchRepository branchRepository;
 
     @Override
     @Transactional
@@ -159,6 +163,8 @@ public class OrderServiceImpl implements OrderService {
             throw new RequestNullException("orderId is null");
         Order order = orderRepository.findByOrderIdAndStatus(orderId, String.valueOf(PENDING)).orElse(null);
         if (order == null)
+            order = orderRepository.findByOrderIdAndStatus(orderId, String.valueOf(WAITING_PAYMENT)).orElse(null);
+        if (order == null)
             throw new NotFound("Order not found");
 
         if(loyalty){
@@ -181,56 +187,69 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     @Transactional
-    public ServiceResult<CreatePaymentLinkResponse> createPaymentLink(Long orderId) {
-        try {
-            Order order = orderRepository.findByOrderIdAndStatus(orderId, String.valueOf(PENDING)).orElse(null);
-            assert order != null;
-            long amount = order.getTotalAmount().longValue();
-
-            long orderCode = System.currentTimeMillis() / 1000;
-            String productName = "Thanh toán đơn hàng #" + order.getOrderId();
-
-            PaymentLinkItem item = PaymentLinkItem.builder()
-                    .name(productName)
-                    .quantity(1)
-                    .price(amount)
-                    .build();
-
-            CreatePaymentLinkRequest paymentData = CreatePaymentLinkRequest.builder()
-                    .orderCode(orderCode)
-                    .description("Order " + order.getOrderId() + " - KH " + order.getCustomerId())
-                    .amount(amount)
-                    .item(item)
-                    .returnUrl(returnUrl)
-                    .cancelUrl(cancelUrl)
-                    .build();
-
-            CreatePaymentLinkResponse data = payOS.paymentRequests().create(paymentData);
-            order.setStatus(String.valueOf(WAITING_PAYMENT));
-            orderRepository.save(order);
-            PaymentTransaction paymentTransaction = new PaymentTransaction();
-            paymentTransaction.setOrderId(order.getOrderId());
-            paymentTransaction.setAmount(order.getTotalAmount());
-            paymentTransaction.setTransactionType(String.valueOf(PAYMENT));
-            paymentTransaction.setPaymentMethod(String.valueOf(BANK_TRANSFER));
-            paymentTransaction.setTransactionDate(LocalDateTime.now());
-            paymentTransaction.setStatus(String.valueOf(PENDING));
-            paymentTransaction.setReferenceNo(String.valueOf(orderCode));
-            paymentTransactionRepository.save(paymentTransaction);
-            return ServiceResult.success(data, "Payment link has been created successfully");
-
-        } catch (Exception e) {
-            e.printStackTrace();
-            throw new InternalServerError("Internal Server Error");
-        }
-    }
-
-    @Override
-    @Transactional
-    public ServiceResult<CreatePaymentLinkResponse> createPaymentLink(Long orderId, boolean loyalty, boolean orderPreorder) {
+    public ServiceResult<CreatePaymentLinkResponse> createPaymentLink(Long orderId,
+                                                                      boolean loyalty,
+                                                                      boolean orderPreorder,
+                                                                      boolean depositPreorder) {
         try {
             User currentUser = generalService.getCurrentUser();
             Employee employee = employeeRepository.findByUserId(currentUser.getId());
+            Branch config = branchRepository.findById(currentUser.getBranchId())
+                    .orElseThrow(() -> new RuntimeException("Payment config not found"));
+
+            PayOS payOS = payOSFactory.create(config);
+            if(depositPreorder){
+                PreOrder preOrder = preOrderRepository.findByPreorderIdAndBranchIdAndIsDeletedIsFalse(
+                        orderId,
+                        employee.getBranchId()
+                ).orElse(null);
+
+                assert preOrder != null;
+                BigDecimal totalAmount = preOrder.getTotalAmount();
+
+                BigDecimal depositAmount = totalAmount
+                        .multiply(BigDecimal.valueOf(0.35))
+                        .setScale(0, RoundingMode.HALF_UP);
+                long orderCode = System.currentTimeMillis() / 1000;
+                long depositAmountResult = depositAmount.longValue();
+                String productName = "Thanh toán đơn hàng #" + preOrder.getPreorderId();
+                PaymentLinkItem item = PaymentLinkItem.builder()
+                        .name(productName)
+                        .quantity(1)
+                        .price(depositAmountResult)
+                        .build();
+
+                CreatePaymentLinkRequest paymentData = CreatePaymentLinkRequest.builder()
+                        .orderCode(orderCode)
+                        .description("Order " + preOrder.getPreorderId())
+                        .amount(depositAmountResult)
+                        .item(item)
+                        .returnUrl(returnUrl)
+                        .cancelUrl(cancelUrl)
+                        .build();
+
+                CreatePaymentLinkResponse data = payOS.paymentRequests().create(paymentData);
+
+                preOrder.setStatus(String.valueOf(WAITING_PAYMENT));
+                preOrder.setDepositAmount(depositAmount);
+                preOrder.setDepositStatus("UNPAID");
+                preOrder.setPaymentMethod(String.valueOf(BANK_TRANSFER));
+                preOrderRepository.save(preOrder);
+
+                PaymentTransaction paymentTransaction = new PaymentTransaction();
+                paymentTransaction.setOrderId(preOrder.getPreorderId());
+                paymentTransaction.setAmount(BigDecimal.valueOf(depositAmountResult));
+                paymentTransaction.setTransactionType(String.valueOf(DEPOSIT));
+                paymentTransaction.setPaymentMethod(String.valueOf(BANK_TRANSFER));
+                paymentTransaction.setTransactionDate(LocalDateTime.now());
+                paymentTransaction.setStatus(String.valueOf(PENDING));
+                paymentTransaction.setReferenceNo(String.valueOf(orderCode));
+
+                paymentTransactionRepository.save(paymentTransaction);
+
+                return ServiceResult.success(data, "Payment link has been created successfully");
+            }
+
             if (!orderPreorder) {
                 Order order = orderRepository.findByOrderIdAndBranchIdAndStatusAndIsDeletedFalse(
                         orderId,

@@ -1,5 +1,7 @@
 package com.example.hoangyenbakery.service;
 
+import com.example.hoangyenbakery.entity.dto.request.shift.AddEmployeeToShiftRequest;
+import com.example.hoangyenbakery.entity.dto.request.shift.CloseShiftRequest;
 import com.example.hoangyenbakery.entity.dto.request.shift.CreateShiftRequest;
 import com.example.hoangyenbakery.entity.dto.request.shift.UpdateShiftRequest;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
@@ -12,7 +14,17 @@ import java.util.List;
 
 public interface ShiftService {
 
+    ServiceResult<?> getWeeklyShifts();
+    ServiceResult<?> openShift(Long shiftId);
+    ServiceResult<?> closeShift(CloseShiftRequest request);
+    ServiceResult<?> addEmployeeToShifts(List<AddEmployeeToShiftRequest> requests);
+    ServiceResult<?> completeShift(Long shiftId);
     ServiceResult<?> createMultipleShifts(List<CreateShiftRequest> requests);
+    ServiceResult<?>  createWeeklyShifts(
+            Long branchId,
+            LocalDate anyDateInWeek,
+            String createdBy
+    );
 
     ServiceResult<?> updateMultipleShifts(List<UpdateShiftRequest> requests);
 

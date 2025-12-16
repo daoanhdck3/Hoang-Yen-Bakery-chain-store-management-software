@@ -20,9 +20,7 @@ public interface OrderService {
 
     ServiceResult<CartResponse> showCart(Long orderId);
 
-    ServiceResult<CreatePaymentLinkResponse> createPaymentLink(Long orderId);
-
-    ServiceResult<CreatePaymentLinkResponse> createPaymentLink(Long orderId, boolean loyalty, boolean orderPreorder);
+    ServiceResult<CreatePaymentLinkResponse> createPaymentLink(Long orderId, boolean loyalty, boolean orderPreorder, boolean depositPreorder);
 
     ServiceResult<Page<OrderResponse>> getOrderList(Pageable pageable);
 

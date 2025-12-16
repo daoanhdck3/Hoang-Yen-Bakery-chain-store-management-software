@@ -103,6 +103,15 @@ public class PreOrderController {
                 .body(ApiResponse.success(result.getData(),result.getMessage()));
     }
 
+    @PostMapping("/payment-deposit/{preOrderId}")
+    public ResponseEntity<ApiResponse<PreOrder>> pamymentDepositProcess(@PathVariable Long preOrderId) {
+        ServiceResult<PreOrder> result = preOrderService.payOfflineDeposit(preOrderId);
+
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(ApiResponse.success(result.getData(),result.getMessage()));
+    }
+
     @PutMapping("/payment/{preOrderId}")
     public ResponseEntity<ApiResponse<PreOrder>> paymentProcess(@PathVariable Long preOrderId,@RequestBody PaymentPreOrderReq paymentPreOrderReq) {
         ServiceResult<PreOrder> result = preOrderService.paymentProcess(preOrderId,paymentPreOrderReq);

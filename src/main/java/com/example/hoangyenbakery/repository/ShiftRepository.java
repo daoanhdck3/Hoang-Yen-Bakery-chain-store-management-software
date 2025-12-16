@@ -20,6 +20,58 @@ public interface ShiftRepository extends JpaRepository<Shift, Long> {
     Optional<Shift> findAllByShiftIdAndIsDeletedFalse(Long id);
 
     @Query("""
+    SELECT s FROM Shift s
+    WHERE s.branchId = :branchId
+      AND s.shiftDate BETWEEN :monday AND :sunday
+      AND s.isDeleted = false
+    ORDER BY s.shiftDate, s.startTime
+""")
+    List<Shift> findShiftsInWeek(
+            @Param("branchId") Long branchId,
+            @Param("monday") LocalDate monday,
+            @Param("sunday") LocalDate sunday
+    );
+
+    @Query("""
+    SELECT COUNT(s) > 0 FROM Shift s
+    WHERE s.branchId = :branchId
+      AND s.shiftDate BETWEEN :monday AND :sunday
+      AND s.isDeleted = false
+""")
+    boolean existsShiftInWeek(
+            @Param("branchId") Long branchId,
+            @Param("monday") LocalDate monday,
+            @Param("sunday") LocalDate sunday
+    );
+
+    @Query("""
+SELECT COUNT(s) > 0
+FROM Shift s
+WHERE s.branchId = :branchId
+  AND s.startTimeReal IS NOT NULL
+  AND s.endTimeReal IS NULL
+  AND s.isDeleted = false
+""")
+    boolean existsOpeningShift(@Param("branchId") Long branchId);
+
+    @Query("""
+SELECT COUNT(s) > 0
+FROM Shift s
+WHERE s.branchId = :branchId
+  AND s.shiftId <> :shiftId
+  AND s.startTimeReal IS NOT NULL
+  AND s.endTimeReal IS NULL
+  AND (:startTime < s.endTime OR s.endTime IS NULL)
+  AND s.isDeleted = false
+""")
+    boolean existsOverlappingOpeningShift(
+            @Param("branchId") Long branchId,
+            @Param("shiftId") Long shiftId,
+            @Param("startTime") LocalDateTime startTime
+    );
+
+
+    @Query("""
                 SELECT new com.example.hoangyenbakery.entity.dto.response.shift.ShiftResponse(
                     s.shiftId,
                     s.shiftName,

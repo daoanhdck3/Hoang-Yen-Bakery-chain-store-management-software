@@ -3,6 +3,8 @@ package com.example.hoangyenbakery.service.impl;
 import com.example.hoangyenbakery.entity.Employee;
 import com.example.hoangyenbakery.entity.Shift;
 import com.example.hoangyenbakery.entity.User;
+import com.example.hoangyenbakery.entity.dto.request.shift.AddEmployeeToShiftRequest;
+import com.example.hoangyenbakery.entity.dto.request.shift.CloseShiftRequest;
 import com.example.hoangyenbakery.entity.dto.request.shift.CreateShiftRequest;
 import com.example.hoangyenbakery.entity.dto.request.shift.UpdateShiftRequest;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
@@ -20,8 +22,10 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -37,6 +41,141 @@ public class ShiftServiceImpl implements ShiftService {
     private final PreOrderRepository preOrderRepository;
     private final GeneralService generalService;
     private final PaymentTransactionRepository transactionRepository;
+
+    @Override
+    public ServiceResult<?> getWeeklyShifts() {
+
+        User currentUser = generalService.getCurrentUser();
+
+        // Ngày hiện tại
+        LocalDate today = LocalDate.now();
+
+        // Thứ 2 của tuần hiện tại
+        LocalDate monday = today.with(DayOfWeek.MONDAY);
+
+        // Chủ nhật của tuần hiện tại
+        LocalDate sunday = monday.plusDays(6);
+        return ServiceResult.success(
+                shiftRepository.findShiftsInWeek(
+                        currentUser.getBranchId(),
+                        monday,
+                        sunday
+                ),
+                "Get shift success"
+        );
+    }
+
+
+    @Transactional
+    public ServiceResult<?> addEmployeeToShifts(List<AddEmployeeToShiftRequest> requests) {
+
+        if (requests == null || requests.isEmpty()) {
+            throw new ResourceNotFoundException("Requests is null or empty");
+        }
+
+        User currentUser = generalService.getCurrentUser();
+        List<Shift> shifts = new ArrayList<>();
+
+        for (AddEmployeeToShiftRequest req : requests) {
+
+            Shift shift = shiftRepository
+                    .findAllByShiftIdAndIsDeletedFalse(req.getShiftId())
+                    .orElseThrow(() ->
+                            new ResourceNotFoundException("Shift not found: " + req.getShiftId())
+                    );
+
+            if (shift.getEmployeeId() != null) {
+                throw new BadRequestException(
+                        "Shift " + shift.getShiftId() + " already has employee"
+                );
+            }
+
+            if (shift.getEndTimeReal() != null) {
+                throw new BadRequestException(
+                        "Shift " + shift.getShiftId() + " already ended"
+                );
+            }
+
+            Employee employee = employeeRepository
+                    .findById(req.getEmployeeId())
+                    .orElseThrow(() ->
+                            new ResourceNotFoundException("Employee not found: " + req.getEmployeeId())
+                    );
+
+            if (!employee.getBranchId().equals(currentUser.getBranchId())) {
+                throw new BadRequestException("Employee does not belong to your branch");
+            }
+
+            shift.setEmployeeId(employee.getEmployeeId());
+            shift.setBranchId(currentUser.getBranchId());
+            shift.setNote(req.getNote());
+            shift.setModifiedBy(currentUser.getUsername());
+            shift.setUpdatedAt(LocalDateTime.now());
+
+            shifts.add(shift);
+        }
+
+        shiftRepository.saveAll(shifts);
+
+        return ServiceResult.success(
+                true,
+                "Gán nhân viên cho " + shifts.size() + " ca làm thành công"
+        );
+    }
+
+    @Override
+    @Transactional
+    public ServiceResult<?> openShift(Long shiftId) {
+
+        if (shiftId == null) {
+            throw new BadRequestException("Shift id is null");
+        }
+
+        User currentUser = generalService.getCurrentUser();
+
+        Shift shift = shiftRepository.findById(shiftId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Shift not found: " + shiftId)
+                );
+
+        // Không mở lại ca đã mở
+        if (shift.getStartTimeReal() != null) {
+            throw new BadRequestException("Shift is already opened");
+        }
+
+        // Check đúng ngày
+        if (!shift.getShiftDate().equals(LocalDate.now())) {
+            throw new BadRequestException("Shift date is not today");
+        }
+
+        // Check còn ca nào chưa đóng không
+        boolean hasOpeningShift = shiftRepository.existsOpeningShift(shift.getBranchId());
+        if (hasOpeningShift) {
+            throw new BadRequestException("There is another opening shift not closed yet");
+        }
+
+        // Check trùng thời gian real
+        LocalDateTime now = LocalDateTime.now();
+        boolean overlap = shiftRepository.existsOverlappingOpeningShift(
+                shift.getBranchId(),
+                shift.getShiftId(),
+                now
+        );
+
+        if (overlap) {
+            throw new BadRequestException("Shift time overlaps with another opening shift");
+        }
+
+        // 5️⃣ Open shift
+        shift.setStartTimeReal(now);
+        shift.setStatus(String.valueOf(OPENING));
+        shift.setModifiedBy(currentUser.getUsername());
+        shift.setUpdatedAt(now);
+
+        shiftRepository.save(shift);
+
+        return ServiceResult.success(shift, "Open shift successfully");
+    }
 
 
     @Override
@@ -73,6 +212,144 @@ public class ShiftServiceImpl implements ShiftService {
 
         return ServiceResult.success(true, "Tạo " + shifts.size() + " ca làm thành công");
     }
+
+    @Override
+    @Transactional
+    public ServiceResult<?> closeShift(CloseShiftRequest request) {
+
+        if (request == null || request.getShiftId() == null) {
+            throw new BadRequestException("Shift id is required");
+        }
+
+        User currentUser = generalService.getCurrentUser();
+        Employee employee = employeeRepository.findByUserId(currentUser.getId());
+
+        Shift shift = shiftRepository.findById(request.getShiftId())
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Shift not found: " + request.getShiftId())
+                );
+
+        // Check đúng chi nhánh
+        if (!shift.getBranchId().equals(employee.getBranchId())) {
+            throw new BadRequestException("You cannot close shift of another branch");
+        }
+
+        // Check ca đã mở chưa
+        if (shift.getStartTimeReal() == null) {
+            throw new BadRequestException("Shift has not been opened yet");
+        }
+
+        // Không cho đóng ca đã đóng
+        if (shift.getEndTimeReal() != null) {
+            throw new BadRequestException("Shift already closed");
+        }
+
+        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime start = shift.getStartTimeReal();
+
+        // Close shift
+        shift.setEndTimeReal(now);
+
+        // --- Tổng tiền ---
+        BigDecimal totalCashOrder =
+                defaultZero(orderRepository.getTotalCashOrder(shift.getBranchId(), start, now));
+
+        BigDecimal totalCashPreorderDeposit =
+                defaultZero(preOrderRepository.getTotalCashPreorderDeposit(shift.getBranchId(), start, now));
+
+        BigDecimal totalCashPreorderPaid =
+                defaultZero(preOrderRepository.getTotalCashPreorderPaid(shift.getBranchId(), start, now));
+
+        BigDecimal totalTransferOrder =
+                defaultZero(orderRepository.getTotalTransferOrder(shift.getBranchId(), start, now));
+
+        BigDecimal totalTransferPreorderDeposit =
+                defaultZero(preOrderRepository.getTotalTransferPreorderDeposit(shift.getBranchId(), start, now));
+
+        BigDecimal totalTransferPreorderPaid =
+                defaultZero(preOrderRepository.getTotalTransferPreorderPaid(shift.getBranchId(), start, now));
+
+        BigDecimal totalCash = totalCashOrder
+                .add(totalCashPreorderDeposit)
+                .add(totalCashPreorderPaid);
+
+        BigDecimal totalTransfer = totalTransferOrder
+                .add(totalTransferPreorderDeposit)
+                .add(totalTransferPreorderPaid);
+
+        shift.setTotalCash(totalCash);
+        shift.setTotalTransfer(totalTransfer);
+
+        // Đối soát tiền mặt
+        shift.setStatus(String.valueOf(NOT_ENOUGH));
+
+        if (request.getTotalCashReal() != null
+                && request.getTotalCashReal().compareTo(totalCash) == 0) {
+
+            shift.setTotalCashReal(request.getTotalCashReal());
+            shift.setStatus(String.valueOf(ENOUGH));
+        }
+
+        // Tổng đơn
+        Integer totalOrders =
+                orderRepository.countByTimeRange(shift.getBranchId(), start, now)
+                        + preOrderRepository.countByTimeRange(shift.getBranchId(), start, now);
+
+        shift.setTotalOrders(totalOrders);
+        shift.setNote(request.getNote());
+        shift.setUpdatedAt(now);
+        shift.setModifiedBy(currentUser.getUsername());
+
+        shiftRepository.save(shift);
+
+        return ServiceResult.success(shift, "Close shift successfully");
+    }
+
+    @Override
+    @Transactional
+    public ServiceResult<?> completeShift(Long shiftId) {
+
+        if (shiftId == null) {
+            throw new BadRequestException("Shift id is required");
+        }
+
+        User currentUser = generalService.getCurrentUser();
+
+        Shift shift = shiftRepository.findById(shiftId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Shift not found: " + shiftId)
+                );
+
+        // Đúng chi nhánh
+        if (!shift.getBranchId().equals(currentUser.getBranchId())) {
+            throw new BadRequestException("You cannot complete shift of another branch");
+        }
+
+        // Không complete 2 lần
+        if (String.valueOf(COMPLETED).equals(shift.getStatus())) {
+            throw new BadRequestException("Shift already completed");
+        }
+
+        // Phải đã open
+        if (shift.getStartTimeReal() == null) {
+            throw new BadRequestException("Shift has not been opened");
+        }
+
+        // Phải đã close
+        if (shift.getEndTimeReal() == null) {
+            throw new BadRequestException("Shift has not been closed");
+        }
+
+        // COMPLETE
+        shift.setStatus(String.valueOf(COMPLETED));
+        shift.setUpdatedAt(LocalDateTime.now());
+        shift.setModifiedBy(currentUser.getUsername());
+
+        shiftRepository.save(shift);
+
+        return ServiceResult.success(shift, "Shift completed successfully");
+    }
+
 
     @Override
     @Transactional
@@ -225,4 +502,65 @@ public class ShiftServiceImpl implements ShiftService {
     }
 
 
+    @Transactional
+    public ServiceResult<?>  createWeeklyShifts(
+            Long branchId,
+            LocalDate anyDateInWeek,
+            String createdBy
+    ) {
+
+        // Lấy thứ 2 của tuần
+        LocalDate monday = anyDateInWeek.with(DayOfWeek.MONDAY);
+
+        List<Shift> shifts = new ArrayList<>();
+
+        for (int i = 0; i < 7; i++) {
+            LocalDate shiftDate = monday.plusDays(i);
+
+            // ===== CA 1: 06:00 - 14:00 =====
+            shifts.add(buildShift(
+                    branchId,
+                    shiftDate,
+                    LocalTime.of(6, 0),
+                    LocalTime.of(14, 0),
+                    "Ca sáng",
+                    createdBy
+            ));
+
+            // ===== CA 2: 14:00 - 22:00 =====
+            shifts.add(buildShift(
+                    branchId,
+                    shiftDate,
+                    LocalTime.of(14, 0),
+                    LocalTime.of(22, 0),
+                    "Ca chiều",
+                    createdBy
+            ));
+        }
+
+        return ServiceResult.success(
+                shiftRepository.saveAll(shifts),
+                "Find shift successfully");
+    }
+
+    private Shift buildShift(
+            Long branchId,
+            LocalDate date,
+            LocalTime start,
+            LocalTime end,
+            String shiftName,
+            String createdBy
+    ) {
+        Shift shift = new Shift();
+        shift.setBranchId(branchId);
+        shift.setShiftDate(date);
+        shift.setShiftName(shiftName);
+        shift.setStartTime(LocalDateTime.of(date, start));
+        shift.setEndTime(LocalDateTime.of(date, end));
+        shift.setCreatedBy(createdBy);
+        shift.setCreatedAt(LocalDateTime.now());
+        shift.setStatus(String.valueOf(NOT_STARTED));
+        shift.setIsDeleted(false);
+        return shift;
+    }
 }
