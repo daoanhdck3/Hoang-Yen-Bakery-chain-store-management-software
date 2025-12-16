@@ -97,6 +97,7 @@ public class PaymentTransactionServiceImpl implements PaymentTransactionService 
                 throw new RequestNullException("Order not found");
             order.setStatus(String.valueOf(DONE));
             order.setUpdatedAt(LocalDateTime.now());
+            order.setPaidTime(LocalDateTime.now());
             orderRepository.save(order);
             if(order.getCustomerId() != null){
                 customerService.updateCustomerAfterPayment(order.getCustomerId(), order.getDiscountAmount(), order, null);
@@ -107,7 +108,20 @@ public class PaymentTransactionServiceImpl implements PaymentTransactionService 
         }
         // For Preorder
         if(transaction.getPreorderId() != null){
-            PreOrder preOrder = preOrderRepository.findByPreorderIdAndBranchIdAndStatusAndIsDeletedIsFalse(
+            PreOrder preOrder = preOrderRepository.findByPreorderIdAndBranchIdAndIsDeletedIsFalse(
+                    transaction.getPreorderId(),
+                    employee.getBranchId()
+            ).orElse(null);
+            if(preOrder != null && preOrder.getDepositStatus().equals("UNPAID")){
+                preOrder.setDepositStatus("PAID");
+                preOrder.setPaidDepositTime(LocalDateTime.now());
+                preOrder.setUpdatedAt(LocalDateTime.now());
+                preOrderRepository.save(preOrder);
+
+                return ServiceResult.success(response, "Update payment transaction successfully");
+            }
+
+            preOrder = preOrderRepository.findByPreorderIdAndBranchIdAndStatusAndIsDeletedIsFalse(
                     transaction.getPreorderId(),
                     employee.getBranchId(),
                     String.valueOf(WAITING_PAYMENT)
@@ -115,6 +129,7 @@ public class PaymentTransactionServiceImpl implements PaymentTransactionService 
             if(preOrder == null)
                 throw new RequestNullException("PreOrder not found");
             preOrder.setStatus(String.valueOf(DONE));
+            preOrder.setPaidTime(LocalDateTime.now());
             preOrder.setUpdatedAt(LocalDateTime.now());
             preOrderRepository.save(preOrder);
             if(preOrder.getCustomerId() != null){
@@ -137,6 +152,7 @@ public class PaymentTransactionServiceImpl implements PaymentTransactionService 
             throw new RequestNullException("Payment transaction not found");
         transaction.setStatus(FAILED);
         transaction.setNote(reason);
+        transaction.setUpdatedAt(LocalDateTime.now());
         PaymentTransaction response = paymentTransactionRepository.save(transaction);
         return ServiceResult.success(response, "Update payment transaction successfully");
 

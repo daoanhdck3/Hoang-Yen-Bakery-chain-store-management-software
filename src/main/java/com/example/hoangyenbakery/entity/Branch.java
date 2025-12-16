@@ -48,4 +48,13 @@ public class Branch {
 
     @Column(name = "bank_account_name")
     private String bankAccountName;
+
+    @Column(name = "client_id")
+    private String clientId;
+
+    @Column(name = "api_key")
+    private String apiKey;
+
+    @Column(name = "checksum_key")
+    private String checksumKey;
 }

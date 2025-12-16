@@ -29,4 +29,5 @@ public interface PreOrderService {
     ServiceResult<List<PreOrderDetail>> getPreorderDetailByPreOrderId(Long preOrderId);
     ServiceResult<PreOrder> paymentProcess(Long preOrderId, PaymentPreOrderReq paymentPreOrderReq);
     ServiceResult<Page<PreOrder>> searchByDeliverDate(LocalDate deliveryDate, int page, int size);
+    ServiceResult<PreOrder> payOfflineDeposit(Long preOrderId);
 }

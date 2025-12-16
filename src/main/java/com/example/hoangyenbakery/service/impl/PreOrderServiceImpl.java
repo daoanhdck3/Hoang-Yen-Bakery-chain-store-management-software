@@ -304,14 +304,30 @@ public class PreOrderServiceImpl implements PreOrderService {
         return ServiceResult.success(preOrder, "Payment Success");
     }
 
+    @Override
+    @Transactional
+    public ServiceResult<PreOrder> payOfflineDeposit(Long preorderId){
+        User currentUser = generalService.getCurrentUser();
+        if(preorderId == null)
+            throw new RequestNullException("preorderId is null");
+        PreOrder preOrder = preOrderRepository.findByPreorderIdAndBranchIdAndStatus(preorderId, currentUser.getBranchId(), String.valueOf(PENDING)).orElse(null);
+        if (preOrder == null)
+            throw new NotFound("PreOrder not found");
+//        preOrder.setStatus(String.valueOf(DONE));
+        preOrder.setDepositStatus("PAID");
+        preOrder.setUpdatedAt(LocalDateTime.now());
+        preOrderRepository.save(preOrder);
+        return ServiceResult.success(preOrder, "AddToCartResponse successfully");
+    }
+
     @Transactional
     public ServiceResult<PreOrder> payOfflineSuccess(Long preorderId, boolean loyalty) {
         User currentUser = generalService.getCurrentUser();
         if (preorderId == null)
-            throw new RequestNullException("orderId is null");
+            throw new RequestNullException("preorderId is null");
         PreOrder preOrder = preOrderRepository.findByPreorderIdAndBranchIdAndStatus(preorderId, currentUser.getBranchId(), String.valueOf(PENDING)).orElse(null);
         if (preOrder == null)
-            throw new NotFound("Order not found");
+            throw new NotFound("PreOrder not found");
 
         if(loyalty){
             if(preOrder.getCustomerId() != null){

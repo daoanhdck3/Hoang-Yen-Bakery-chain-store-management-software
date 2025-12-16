@@ -55,7 +55,7 @@ public interface PreOrderRepository extends JpaRepository<PreOrder, Long> {
     Page<PreOrderResponse> findAllByIsDeletedIsFalseAndBranchId(Pageable pageable, Long branchId);
 
     Optional<PreOrder> findByPreorderIdAndBranchIdAndStatusAndIsDeletedIsFalse(Long preOrderId, Long branchId, String status);
-
+    Optional<PreOrder> findByPreorderIdAndBranchIdAndDepositStatusAndIsDeletedIsFalse(Long preOrderId, Long branchId, String status);
     @Query("""
     SELECT new com.example.hoangyenbakery.entity.dto.response.preorder.PreOrderResponse(
         o.preorderId,

@@ -43,7 +43,7 @@ public class OrderController {
     @PostMapping("/pay-off/{orderId}")
     public ResponseEntity<ApiResponse<AddToCartResponse>> payOffline(@PathVariable Long orderId, @RequestBody boolean loyalty) {
 
-        ServiceResult<AddToCartResponse> result = orderService.payOfflineSuccess(orderId,loyalty);
+        ServiceResult<AddToCartResponse> result = orderService.payOfflineSuccess(orderId, loyalty);
 
         return ResponseEntity
                 .status(HttpStatus.OK)
@@ -51,12 +51,17 @@ public class OrderController {
     }
 
     @PostMapping("/payment/{orderId}")
-    public ResponseEntity<ApiResponse<CreatePaymentLinkResponse>> addToCart(@PathVariable Long orderId,
-                                                                            @RequestParam(defaultValue = "false", required = false) boolean orderPreorder,
-                                                                            @RequestParam(defaultValue = "false", required = false) boolean loyalty) {
+    public ResponseEntity<ApiResponse<CreatePaymentLinkResponse>> createLinkPayment(@PathVariable Long orderId,
+                                                                                    @RequestParam(defaultValue = "false", required = false) boolean orderPreorder,
+                                                                                    @RequestParam(defaultValue = "false", required = false) boolean depositPreorder,
+                                                                                    @RequestParam(defaultValue = "false", required = false) boolean loyalty) {
 
 //        ServiceResult<CreatePaymentLinkResponse> result = orderService.createPaymentLink(orderId);
-        ServiceResult<CreatePaymentLinkResponse> result = orderService.createPaymentLink(orderId, orderPreorder, loyalty);
+        ServiceResult<CreatePaymentLinkResponse> result =
+                orderService.createPaymentLink(orderId,
+                        loyalty,
+                        orderPreorder,
+                        depositPreorder);
 
 
         return ResponseEntity
@@ -83,7 +88,7 @@ public class OrderController {
             return ResponseEntity
                     .status(HttpStatus.OK)
                     .body(ApiResponse.success(result.getData(), result.getMessage()));
-        }else return ResponseEntity
+        } else return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
                 .body(ApiResponse.fail(HttpStatus.BAD_REQUEST, result.getMessage()));
     }
@@ -99,7 +104,7 @@ public class OrderController {
             return ResponseEntity
                     .status(HttpStatus.OK)
                     .body(ApiResponse.success(result.getData(), result.getMessage()));
-        }else return ResponseEntity
+        } else return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
                 .body(ApiResponse.fail(HttpStatus.BAD_REQUEST, result.getMessage()));
     }
@@ -121,7 +126,7 @@ public class OrderController {
             return ResponseEntity
                     .status(HttpStatus.OK)
                     .body(ApiResponse.success(result.getData(), result.getMessage()));
-        }else return ResponseEntity
+        } else return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
                 .body(ApiResponse.fail(HttpStatus.BAD_REQUEST, result.getMessage()));
     }
@@ -129,7 +134,7 @@ public class OrderController {
     @GetMapping("/verify-payment/{orderId}")
     public ResponseEntity<ApiResponse<?>> verifyPayment(@PathVariable("orderId") Long orderId) {
         ServiceResult<Order> result = orderService.verifyPayment(orderId);
-        if(result.isSuccess()) {
+        if (result.isSuccess()) {
             return ResponseEntity
                     .status(HttpStatus.OK)
                     .body(ApiResponse.success(result.getData(), result.getMessage()));
@@ -139,6 +144,7 @@ public class OrderController {
                 .body(ApiResponse.fail(HttpStatus.BAD_REQUEST, result.getMessage()));
 
     }
+
     @GetMapping("/orders")
     public ResponseEntity<ApiResponse<Page<OrderResponse>>> getOrderList(
             @RequestParam(value = "status", required = false) String status,
@@ -155,8 +161,7 @@ public class OrderController {
                 (status != null && !status.equalsIgnoreCase("ALL"))) {
 
             result = orderService.searchOrders(orderId, phone, status, startDate, endDate, pageable);
-        }
-        else {
+        } else {
             result = orderService.getOrderList(pageable);
         }
 
