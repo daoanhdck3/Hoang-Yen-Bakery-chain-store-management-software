@@ -4,6 +4,7 @@ import com.example.hoangyenbakery.entity.*;
 import com.example.hoangyenbakery.entity.dto.jpa.MaterialCountDto;
 import com.example.hoangyenbakery.entity.dto.response.MaterialForProductionDto;
 import com.example.hoangyenbakery.entity.enums.PlanStatus;
+import com.example.hoangyenbakery.entity.enums.PreOrderDetailStatus;
 import com.example.hoangyenbakery.entity.enums.PreOrderStatus;
 import com.example.hoangyenbakery.entity.enums.PurchaseOrderStatus;
 import com.example.hoangyenbakery.exception.NotFound;
@@ -201,6 +202,33 @@ public class ProductionPlanHandler implements ApprovalActionHandler {
         plan.setStatus(PlanStatus.REJECT.toString());
 
         productionPlanRepository.save(plan);
+
+        List<ProductionPlanDetail> planDetailList = productionPlanDetailRepository.findByPlanId(plan.getPlanId());
+        List<Long> preorderDetailId = planDetailList.stream()
+                .map(ProductionPlanDetail::getPreorderId)
+                .collect(Collectors.toList());
+
+        List<PreOrderDetail> preOrderDetailList = preOrderDetailRepository.findAllById(preorderDetailId);
+        List<PreOrderDetail> listSave = new ArrayList<>();
+        for (PreOrderDetail preOrderDetail : preOrderDetailList) {
+            preOrderDetail.setStatus(PreOrderDetailStatus.APPROVED.toString());
+
+            listSave.add(preOrderDetail);
+        }
+        preOrderDetailRepository.saveAll(listSave);
+
+        Set<Long> preorderIds = preOrderDetailList.stream()
+                .map(p -> p.getPreorderId())
+                .collect(Collectors.toSet());
+
+        List<PreOrder> preOrders = preOrderRepository.findAllById(preorderIds);
+
+        // Update status cho PreOrder
+        for (PreOrder preOrder : preOrders) {
+            preOrder.setStatus(PreOrderStatus.NOT_PAID.toString());
+        }
+
+        preOrderRepository.saveAll(preOrders);
     }
 
     @Transactional

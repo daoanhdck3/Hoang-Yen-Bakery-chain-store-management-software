@@ -5,6 +5,8 @@ import com.example.hoangyenbakery.entity.dto.request.product.CreateProductBranch
 import com.example.hoangyenbakery.entity.dto.request.product.ProductRequest;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import com.example.hoangyenbakery.entity.dto.response.product.ProductResponse;
+import com.example.hoangyenbakery.entity.enums.ProductStatus;
+import com.example.hoangyenbakery.exception.BadRequestException;
 import com.example.hoangyenbakery.exception.NotFound;
 import com.example.hoangyenbakery.repository.*;
 import com.example.hoangyenbakery.service.CloudinaryService;
@@ -20,9 +22,8 @@ import org.springframework.stereotype.Service;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 @AllArgsConstructor
@@ -283,4 +284,54 @@ public class ProductServiceImpl implements ProductService {
         });
         return ServiceResult.success(products, "Lấy danh sách sản phẩm thành công");
     }
+
+    @Override
+    @Transactional
+    public ServiceResult<List<Product>> updateQuantityProduct(
+            Map<String, Integer> realQuantityProduct) {
+
+        List<Product> listSave = new ArrayList<>();
+        Long branchId = generalService.getCurrentUser().getBranchId();
+
+        for (Map.Entry<String, Integer> entry : realQuantityProduct.entrySet()) {
+
+            String productCode = entry.getKey();
+            int needQuantity = entry.getValue();
+
+            List<Product> products =
+                    productRepository
+                            .findAllByIsDeletedIsFalseAndStatusAndBranchIdAndProductCodeAndQuantityGreaterThanOrderByProductIdAsc(
+                                    ProductStatus.APPROVED.toString(),
+                                    branchId,
+                                    productCode,
+                                    0
+                            );
+
+            for (Product product : products) {
+                if (needQuantity <= 0) break;
+
+                int currentQty = product.getQuantity();
+
+                if (currentQty >= needQuantity) {
+                    product.setQuantity(currentQty - needQuantity);
+                    needQuantity = 0;
+                } else {
+                    product.setQuantity(0);
+                    needQuantity -= currentQty;
+                }
+
+                listSave.add(product);
+            }
+
+            if (needQuantity > 0) {
+                throw new BadRequestException(
+                        "Not enough products in stock for productCode: " + productCode
+                );
+            }
+        }
+
+        productRepository.saveAll(listSave);
+        return ServiceResult.success(listSave, "update product successfully");
+    }
+
 }

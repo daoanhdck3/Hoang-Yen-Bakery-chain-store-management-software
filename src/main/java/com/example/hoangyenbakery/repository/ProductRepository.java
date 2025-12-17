@@ -118,4 +118,11 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
             Integer quantity
     );
 
+    List<Product> findAllByIsDeletedIsFalseAndStatusAndBranchIdAndProductCodeAndQuantityGreaterThanOrderByProductIdAsc(
+            String status,
+            Long branchId,
+            String productCode,
+            Integer quantity
+    );
+
 }

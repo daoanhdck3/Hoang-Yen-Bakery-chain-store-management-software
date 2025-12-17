@@ -1,6 +1,7 @@
 package com.example.hoangyenbakery.controller;
 
 import com.example.hoangyenbakery.entity.Material;
+import com.example.hoangyenbakery.entity.Product;
 import com.example.hoangyenbakery.entity.dto.request.CreateMaterialReq;
 import com.example.hoangyenbakery.entity.dto.response.ApiResponse;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
@@ -13,6 +14,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/materials")
@@ -107,5 +110,20 @@ public class MaterialController {
             @RequestParam LocalDateTime start, @RequestParam LocalDateTime end) {
         ServiceResult<?> result = materialService.getMaterialsCreatedBetween(start, end);
         return ResponseEntity.ok(ApiResponse.success(result.getData(), result.getMessage()));
+    }
+
+    @PutMapping("/update-quantity")
+    public ResponseEntity<ApiResponse<List<Material>>> updateProductQuantity(@RequestBody Map<String, BigDecimal> realQuantityMaterial) {
+        ServiceResult<List<Material>> result = materialService.updateQuantityMaterial(realQuantityMaterial);
+
+        if (result.isSuccess()) {
+            return ResponseEntity
+                    .status(HttpStatus.OK)
+                    .body(ApiResponse.success(result.getData(), result.getMessage()));
+        } else {
+            return ResponseEntity
+                    .status(HttpStatus.NOT_FOUND)
+                    .body(ApiResponse.fail(HttpStatus.NOT_FOUND, result.getMessage()));
+        }
     }
 }

@@ -84,4 +84,12 @@ public interface MaterialRepository extends JpaRepository<Material, Long> {
                 order by c.createdAt asc 
     """)
     List<Material> findLotsFIFO(@Param("materialCode") String materialCode);
+
+    List<Material> findAllByIsDeletedIsFalseAndStatusAndMaterialCodeAndQuantityGreaterThanOrderByMaterialIdAsc(
+            String status,
+            String materialCode,
+            BigDecimal quantity
+    );
+
+
 }

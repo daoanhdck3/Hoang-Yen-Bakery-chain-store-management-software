@@ -16,6 +16,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/product")
@@ -115,6 +116,21 @@ public class ProductController {
         } else {
             return ResponseEntity
                     .status(HttpStatus.NOT_FOUND) // Hoặc BAD_REQUEST
+                    .body(ApiResponse.fail(HttpStatus.NOT_FOUND, result.getMessage()));
+        }
+    }
+
+    @PutMapping("/update-quantity")
+    public ResponseEntity<ApiResponse<List<Product>>> updateProductQuantity(@RequestBody Map<String, Integer> realQuantityProduct) {
+        ServiceResult<List<Product>> result = productService.updateQuantityProduct(realQuantityProduct);
+
+        if (result.isSuccess()) {
+            return ResponseEntity
+                    .status(HttpStatus.OK)
+                    .body(ApiResponse.success(result.getData(), result.getMessage()));
+        } else {
+            return ResponseEntity
+                    .status(HttpStatus.NOT_FOUND)
                     .body(ApiResponse.fail(HttpStatus.NOT_FOUND, result.getMessage()));
         }
     }

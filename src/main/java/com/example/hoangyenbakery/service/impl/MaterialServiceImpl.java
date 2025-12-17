@@ -7,6 +7,7 @@ import com.example.hoangyenbakery.entity.dto.jpa.MaterialCountDto;
 import com.example.hoangyenbakery.entity.dto.request.CreateMaterialReq;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import com.example.hoangyenbakery.entity.enums.MaterialStatus;
+import com.example.hoangyenbakery.exception.BadRequestException;
 import com.example.hoangyenbakery.exception.NotFound;
 import com.example.hoangyenbakery.exception.RequestNullException;
 import com.example.hoangyenbakery.exception.ResourceExistException;
@@ -20,10 +21,13 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -159,4 +163,60 @@ public class MaterialServiceImpl implements MaterialService {
         List<Material> list = materialRepository.findByCreatedAtBetween(start, end);
         return ServiceResult.success(list, "Fetched materials by date range successfully");
     }
+
+    @Override
+    @Transactional
+    public ServiceResult<List<Material>> updateQuantityMaterial(
+            Map<String, BigDecimal> realQuantityMaterial) {
+
+        List<Material> listSave = new ArrayList<>();
+
+        for (Map.Entry<String, BigDecimal> entry : realQuantityMaterial.entrySet()) {
+
+            String materialCode = entry.getKey();
+            BigDecimal needQuantity = entry.getValue();
+
+            if (needQuantity == null || needQuantity.compareTo(BigDecimal.ZERO) <= 0) {
+                continue;
+            }
+
+            List<Material> materials =
+                    materialRepository
+                            .findAllByIsDeletedIsFalseAndStatusAndMaterialCodeAndQuantityGreaterThanOrderByMaterialIdAsc(
+                                    MaterialStatus.AVAILABLE.toString(),
+                                    materialCode,
+                                    BigDecimal.ZERO
+                            );
+
+            for (Material material : materials) {
+                if (needQuantity.compareTo(BigDecimal.ZERO) <= 0) {
+                    break;
+                }
+
+                BigDecimal currentQty = material.getQuantity();
+
+                if (currentQty.compareTo(needQuantity) >= 0) {
+                    // bản ghi này đủ
+                    material.setQuantity(currentQty.subtract(needQuantity));
+                    needQuantity = BigDecimal.ZERO;
+                } else {
+                    // bản ghi này không đủ → clear
+                    material.setQuantity(BigDecimal.ZERO);
+                    needQuantity = needQuantity.subtract(currentQty);
+                }
+
+                listSave.add(material);
+            }
+
+            if (needQuantity.compareTo(BigDecimal.ZERO) > 0) {
+                throw new BadRequestException(
+                        "Not enough materials in stock for materialCode: " + materialCode
+                );
+            }
+        }
+
+        materialRepository.saveAll(listSave);
+        return ServiceResult.success(listSave, "update material successfully");
+    }
+
 }
