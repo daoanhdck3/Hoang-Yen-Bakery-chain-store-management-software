@@ -174,9 +174,9 @@ public class MaterialServiceImpl implements MaterialService {
         for (Map.Entry<String, BigDecimal> entry : realQuantityMaterial.entrySet()) {
 
             String materialCode = entry.getKey();
-            BigDecimal needQuantity = entry.getValue();
+            BigDecimal realQuantity = entry.getValue();
 
-            if (needQuantity == null || needQuantity.compareTo(BigDecimal.ZERO) <= 0) {
+            if (realQuantity == null || realQuantity.compareTo(BigDecimal.ZERO) < 0) {
                 continue;
             }
 
@@ -188,30 +188,39 @@ public class MaterialServiceImpl implements MaterialService {
                                     BigDecimal.ZERO
                             );
 
-            for (Material material : materials) {
-                if (needQuantity.compareTo(BigDecimal.ZERO) <= 0) {
-                    break;
-                }
+            if (materials.isEmpty()) {
+                continue;
+            }
 
+            // Tính tổng tồn hiện tại
+            BigDecimal totalCurrent = materials.stream()
+                    .map(Material::getQuantity)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+            if (totalCurrent.compareTo(realQuantity) < 0) {
+                throw new BadRequestException(
+                        "Real quantity greater than current stock for materialCode: " + materialCode
+                );
+            }
+
+            // Phân bổ lại quantity từ cuối → đầu
+            BigDecimal remain = realQuantity;
+
+            for (int i = materials.size() - 1; i >= 0; i--) {
+                Material material = materials.get(i);
                 BigDecimal currentQty = material.getQuantity();
 
-                if (currentQty.compareTo(needQuantity) >= 0) {
-                    // bản ghi này đủ
-                    material.setQuantity(currentQty.subtract(needQuantity));
-                    needQuantity = BigDecimal.ZERO;
-                } else {
-                    // bản ghi này không đủ → clear
+                if (remain.compareTo(BigDecimal.ZERO) <= 0) {
                     material.setQuantity(BigDecimal.ZERO);
-                    needQuantity = needQuantity.subtract(currentQty);
+                } else if (currentQty.compareTo(remain) <= 0) {
+                    material.setQuantity(currentQty);
+                    remain = remain.subtract(currentQty);
+                } else {
+                    material.setQuantity(remain);
+                    remain = BigDecimal.ZERO;
                 }
 
                 listSave.add(material);
-            }
-
-            if (needQuantity.compareTo(BigDecimal.ZERO) > 0) {
-                throw new BadRequestException(
-                        "Not enough materials in stock for materialCode: " + materialCode
-                );
             }
         }
 

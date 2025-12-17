@@ -296,7 +296,11 @@ public class ProductServiceImpl implements ProductService {
         for (Map.Entry<String, Integer> entry : realQuantityProduct.entrySet()) {
 
             String productCode = entry.getKey();
-            int needQuantity = entry.getValue();
+            Integer realQuantity = entry.getValue();
+
+            if (realQuantity == null || realQuantity < 0) {
+                continue;
+            }
 
             List<Product> products =
                     productRepository
@@ -307,26 +311,39 @@ public class ProductServiceImpl implements ProductService {
                                     0
                             );
 
-            for (Product product : products) {
-                if (needQuantity <= 0) break;
+            if (products.isEmpty()) {
+                continue;
+            }
 
+            // Tổng tồn hiện tại
+            int totalCurrent = products.stream()
+                    .mapToInt(Product::getQuantity)
+                    .sum();
+
+            if (totalCurrent < realQuantity) {
+                throw new BadRequestException(
+                        "Real quantity greater than current stock for productCode: " + productCode
+                );
+            }
+
+            // Phân bổ lại từ cuối → đầu
+            int remain = realQuantity;
+
+            for (int i = products.size() - 1; i >= 0; i--) {
+                Product product = products.get(i);
                 int currentQty = product.getQuantity();
 
-                if (currentQty >= needQuantity) {
-                    product.setQuantity(currentQty - needQuantity);
-                    needQuantity = 0;
-                } else {
+                if (remain <= 0) {
                     product.setQuantity(0);
-                    needQuantity -= currentQty;
+                } else if (currentQty <= remain) {
+                    product.setQuantity(currentQty);
+                    remain -= currentQty;
+                } else {
+                    product.setQuantity(remain);
+                    remain = 0;
                 }
 
                 listSave.add(product);
-            }
-
-            if (needQuantity > 0) {
-                throw new BadRequestException(
-                        "Not enough products in stock for productCode: " + productCode
-                );
             }
         }
 
