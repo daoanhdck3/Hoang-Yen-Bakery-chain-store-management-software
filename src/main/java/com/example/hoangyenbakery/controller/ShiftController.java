@@ -158,4 +158,10 @@ public class ShiftController {
                 .status(HttpStatus.NO_CONTENT)
                 .body(ApiResponse.fail(HttpStatus.BAD_REQUEST, result.getMessage()));
     }
+
+    @GetMapping("/current")
+    public ResponseEntity<?> getCurrentShift() {
+        ServiceResult<?> result = shiftService.getCurrentShift();
+        return ResponseEntity.ok(ApiResponse.success(result.getData(), result.getMessage()));
+    }
 }
