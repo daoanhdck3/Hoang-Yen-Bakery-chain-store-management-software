@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public interface ProductService {
@@ -23,5 +24,6 @@ public interface ProductService {
     ServiceResult<Product> updateProduct(Long id, ProductRequest request) throws IOException;
     ServiceResult<Void> deleteProduct(Long id);
     ServiceResult<Page<Product>> getAllProducts(int page, int size);
+    ServiceResult<List<Product>> updateQuantityProduct(Map<String,Integer> realQuantityProduct);
 
 }

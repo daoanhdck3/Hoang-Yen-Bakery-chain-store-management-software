@@ -5,6 +5,8 @@ import com.example.hoangyenbakery.entity.dto.request.product.CreateProductBranch
 import com.example.hoangyenbakery.entity.dto.request.product.ProductRequest;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import com.example.hoangyenbakery.entity.dto.response.product.ProductResponse;
+import com.example.hoangyenbakery.entity.enums.ProductStatus;
+import com.example.hoangyenbakery.exception.BadRequestException;
 import com.example.hoangyenbakery.exception.NotFound;
 import com.example.hoangyenbakery.repository.*;
 import com.example.hoangyenbakery.service.CloudinaryService;
@@ -20,9 +22,8 @@ import org.springframework.stereotype.Service;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 @AllArgsConstructor
@@ -283,4 +284,71 @@ public class ProductServiceImpl implements ProductService {
         });
         return ServiceResult.success(products, "Lấy danh sách sản phẩm thành công");
     }
+
+    @Override
+    @Transactional
+    public ServiceResult<List<Product>> updateQuantityProduct(
+            Map<String, Integer> realQuantityProduct) {
+
+        List<Product> listSave = new ArrayList<>();
+        Long branchId = generalService.getCurrentUser().getBranchId();
+
+        for (Map.Entry<String, Integer> entry : realQuantityProduct.entrySet()) {
+
+            String productCode = entry.getKey();
+            Integer realQuantity = entry.getValue();
+
+            if (realQuantity == null || realQuantity < 0) {
+                continue;
+            }
+
+            List<Product> products =
+                    productRepository
+                            .findAllByIsDeletedIsFalseAndStatusAndBranchIdAndProductCodeAndQuantityGreaterThanOrderByProductIdAsc(
+                                    ProductStatus.APPROVED.toString(),
+                                    branchId,
+                                    productCode,
+                                    0
+                            );
+
+            if (products.isEmpty()) {
+                continue;
+            }
+
+            // Tổng tồn hiện tại
+            int totalCurrent = products.stream()
+                    .mapToInt(Product::getQuantity)
+                    .sum();
+
+            if (totalCurrent < realQuantity) {
+                throw new BadRequestException(
+                        "Real quantity greater than current stock for productCode: " + productCode
+                );
+            }
+
+            // Phân bổ lại từ cuối → đầu
+            int remain = realQuantity;
+
+            for (int i = products.size() - 1; i >= 0; i--) {
+                Product product = products.get(i);
+                int currentQty = product.getQuantity();
+
+                if (remain <= 0) {
+                    product.setQuantity(0);
+                } else if (currentQty <= remain) {
+                    product.setQuantity(currentQty);
+                    remain -= currentQty;
+                } else {
+                    product.setQuantity(remain);
+                    remain = 0;
+                }
+
+                listSave.add(product);
+            }
+        }
+
+        productRepository.saveAll(listSave);
+        return ServiceResult.success(listSave, "update product successfully");
+    }
+
 }

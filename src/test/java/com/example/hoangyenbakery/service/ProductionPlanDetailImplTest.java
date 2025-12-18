@@ -34,6 +34,7 @@ class ProductionPlanDetailImplTest {
     @Mock private RecipeService recipeService;
     @Mock private ProductCodeService productCodeService;
     @Mock private GeneralService generalService;
+    @Mock private PreOrderDetailRepository preOrderDetailRepository;
 
     private ProductionPlanDetailImpl service;
 
@@ -49,7 +50,8 @@ class ProductionPlanDetailImplTest {
                 materialForProductionRepository,
                 recipeService,
                 productCodeService,
-                materialCodeRepository
+                materialCodeRepository,
+                preOrderDetailRepository
         );
     }
 
