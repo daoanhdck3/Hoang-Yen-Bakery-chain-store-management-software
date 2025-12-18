@@ -57,7 +57,7 @@ public class MaterialServiceImpl implements MaterialService {
     @Override
     public ServiceResult<Page<Material>> getMaterialByMaterialCode(String materialCode, int page, int size) {
         Pageable pageable = PageRequest.of(page, size);
-        Page<Material> materials = materialRepository.findByIsDeletedIsFalseAndMaterialCode(materialCode, pageable);
+        Page<Material> materials = materialRepository.findByIsDeletedIsFalseAndMaterialCodeAndQuantityGreaterThan(materialCode,BigDecimal.ZERO, pageable);
         return ServiceResult.success(materials, "Fetched material successfully");
     }
 

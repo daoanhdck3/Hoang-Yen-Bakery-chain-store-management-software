@@ -32,7 +32,7 @@ public interface MaterialRepository extends JpaRepository<Material, Long> {
             """)
     Page<MaterialCountDto> findAllActive(Pageable pageable);
 
-    Page<Material> findByIsDeletedIsFalseAndMaterialCode(String materialCode,Pageable pageable);
+    Page<Material> findByIsDeletedIsFalseAndMaterialCodeAndQuantityGreaterThan(String materialCode,BigDecimal quantity,Pageable pageable);
 
     @Query("SELECT m FROM Material m WHERE m.materialId = :id AND m.isDeleted = false")
     Optional<Material> findActiveById(@Param("id") Long id);
