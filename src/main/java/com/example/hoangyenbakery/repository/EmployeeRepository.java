@@ -13,4 +13,6 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long> {
     List<Employee> findByBranchId(Long branchId);
 
     Employee findByUserId(Long userId);
+    List<Employee> findByBranchIdAndIsCurrentTrueAndIsDeletedFalse(Long branchId);
+
 }

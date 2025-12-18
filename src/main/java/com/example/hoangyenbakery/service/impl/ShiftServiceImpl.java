@@ -28,6 +28,7 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import static com.example.hoangyenbakery.entity.enums.ShiftStatus.*;
 
@@ -563,4 +564,52 @@ public class ShiftServiceImpl implements ShiftService {
         shift.setIsDeleted(false);
         return shift;
     }
+
+
+    @Override
+    public ServiceResult<ShiftResponse> getCurrentShift() {
+        User currentUser = generalService.getCurrentUser();
+        Employee currentEmployee = employeeRepository.findByUserId(currentUser.getId());
+
+        if (currentEmployee == null) {
+            return ServiceResult.success(null, "User is not an employee");
+        }
+        Optional<Shift> shiftOpt = shiftRepository.findOpeningShift(currentUser.getBranchId());
+
+        if (shiftOpt.isPresent()) {
+            Shift shift = shiftOpt.get();
+
+            if (shift.getEmployeeId() != null && shift.getEmployeeId().equals(currentEmployee.getEmployeeId())) {
+                return ServiceResult.success(mapToResponse(shift), "Found active shift for current employee");
+            }
+
+            return ServiceResult.success(null, "Shift belongs to another employee");
+        }
+        return ServiceResult.success(null, "No active shift found");
+    }
+
+    private ShiftResponse mapToResponse(Shift shift) {
+        ShiftResponse response = new ShiftResponse();
+
+        response.setShiftId(shift.getShiftId());
+        response.setShiftName(shift.getShiftName());
+        response.setBranchId(shift.getBranchId());
+        response.setShiftDate(shift.getShiftDate());
+        response.setStartTime(shift.getStartTime());
+        response.setEndTime(shift.getEndTime());
+        response.setStartTimeReal(shift.getStartTimeReal());
+        response.setEndTimeReal(shift.getEndTimeReal());
+
+        response.setStatus(shift.getStatus());
+        response.setTotalCash(shift.getTotalCash());
+        response.setTotalCashReal(shift.getTotalCashReal());
+        response.setTotalOrders(shift.getTotalOrders());
+
+        response.setNote(shift.getNote());
+        response.setEmployeeId(shift.getEmployeeId());
+
+
+        return response;
+    }
+
 }

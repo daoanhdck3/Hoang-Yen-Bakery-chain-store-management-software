@@ -190,6 +190,8 @@ WHERE s.branchId = :branchId
                     (:startTimeReal < s.endTimeReal AND :endTimeReal > s.startTimeReal)
                   )
             """)
+
+
     List<Shift> findOverlappingShiftsReal(
             @Param("shiftDate") LocalDate shiftDate,
             @Param("startTimeReal") LocalDateTime startTimeReal,
@@ -197,4 +199,7 @@ WHERE s.branchId = :branchId
             @Param("branchId") Long branchId,
             @Param("shiftId") Long shiftId
     );
+
+    @Query("SELECT s FROM Shift s WHERE s.branchId = :branchId AND s.status = 'OPENING'")
+    Optional<Shift> findOpeningShift(@Param("branchId") Long branchId);
 }

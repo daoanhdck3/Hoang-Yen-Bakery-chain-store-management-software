@@ -40,4 +40,6 @@ public interface ShiftService {
     ServiceResult<Page<ShiftResponse>> findAllShift(Pageable pageable);
 
     ServiceResult<ShiftResponse> getShiftById(Long shiftId);
+
+    ServiceResult<ShiftResponse> getCurrentShift();
 }
