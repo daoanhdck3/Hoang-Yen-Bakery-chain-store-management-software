@@ -1,15 +1,9 @@
 package com.example.hoangyenbakery.utils.jwt;
 
-import com.example.hoangyenbakery.entity.User;
-import com.example.hoangyenbakery.exception.NoPermissionException;
-import com.example.hoangyenbakery.exception.NotFound;
-import com.example.hoangyenbakery.repository.RolePermissionRepository;
-import com.example.hoangyenbakery.repository.UserRepository;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
@@ -109,6 +103,7 @@ public class PermissionFilter extends OncePerRequestFilter {
         return path.startsWith("/auth/login")
                 || path.startsWith("/auth/register")
                 || path.startsWith("/v3/api-docs")
+                || path.startsWith("/cart/payment/webhook")
                 || path.startsWith("/swagger");
     }
 }

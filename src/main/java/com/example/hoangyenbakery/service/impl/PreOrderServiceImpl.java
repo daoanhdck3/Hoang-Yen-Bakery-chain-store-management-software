@@ -33,8 +33,9 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 import static com.example.hoangyenbakery.entity.enums.OrderStatus.DONE;
-import static com.example.hoangyenbakery.entity.enums.OrderStatus.PENDING;
 import static com.example.hoangyenbakery.entity.enums.PaymenMethod.CASH;
+import static com.example.hoangyenbakery.entity.enums.PreOrderStatus.NOT_PAID;
+import static com.example.hoangyenbakery.entity.enums.PreOrderStatus.PAID;
 
 @Service
 @RequiredArgsConstructor
@@ -104,7 +105,7 @@ public class PreOrderServiceImpl implements PreOrderService {
                 .preorderId(null)
                 .createdAt(LocalDateTime.now())
                 .depositAmount(preOrderReq.getDepositAmount())
-                .status(PreOrderStatus.NOT_PAID.toString())
+                .status(NOT_PAID.toString())
                 .isDeleted(false)
                 .build();
 
@@ -224,7 +225,7 @@ public class PreOrderServiceImpl implements PreOrderService {
         PreOrder preOrder = preOrderRepository.findByPreorderIdAndBranchIdAndStatus(
                 preOrderId,
                 generalService.getCurrentUser().getBranchId(),
-                PreOrderStatus.NOT_PAID.toString()
+                NOT_PAID.toString()
         ).orElseThrow(() -> new NotFound("Không tìm thấy đơn hàng"));
 
         // Lấy danh sách detail trong PreOrder
@@ -296,7 +297,7 @@ public class PreOrderServiceImpl implements PreOrderService {
         productRepository.saveAll(listSave);
 
         // Update PreOrder
-        preOrder.setStatus(PreOrderStatus.PAID.toString());
+        preOrder.setStatus(PAID.toString());
         preOrder.setPaidTime(LocalDateTime.now());
         preOrder.setPaymentMethod(paymentPreOrderReq.getPaymenMethod().toString());
         preOrderRepository.save(preOrder);
@@ -310,11 +311,11 @@ public class PreOrderServiceImpl implements PreOrderService {
         User currentUser = generalService.getCurrentUser();
         if(preorderId == null)
             throw new RequestNullException("preorderId is null");
-        PreOrder preOrder = preOrderRepository.findByPreorderIdAndBranchIdAndStatus(preorderId, currentUser.getBranchId(), String.valueOf(PENDING)).orElse(null);
+        PreOrder preOrder = preOrderRepository.findByPreorderIdAndBranchIdAndStatus(preorderId, currentUser.getBranchId(), String.valueOf(NOT_PAID)).orElse(null);
         if (preOrder == null)
             throw new NotFound("PreOrder not found");
-//        preOrder.setStatus(String.valueOf(DONE));
-        preOrder.setDepositStatus("PAID");
+        preOrder.setStatus(String.valueOf(PAID));
+        preOrder.setDepositStatus(String.valueOf(PAID));
         preOrder.setUpdatedAt(LocalDateTime.now());
         preOrderRepository.save(preOrder);
         return ServiceResult.success(preOrder, "AddToCartResponse successfully");
@@ -325,7 +326,7 @@ public class PreOrderServiceImpl implements PreOrderService {
         User currentUser = generalService.getCurrentUser();
         if (preorderId == null)
             throw new RequestNullException("preorderId is null");
-        PreOrder preOrder = preOrderRepository.findByPreorderIdAndBranchIdAndStatus(preorderId, currentUser.getBranchId(), String.valueOf(PENDING)).orElse(null);
+        PreOrder preOrder = preOrderRepository.findByPreorderIdAndBranchIdAndStatus(preorderId, currentUser.getBranchId(), String.valueOf(NOT_PAID)).orElse(null);
         if (preOrder == null)
             throw new NotFound("PreOrder not found");
 
