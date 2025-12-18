@@ -51,10 +51,11 @@ public class OrderController {
     }
 
     @PostMapping("/payment/{orderId}")
-    public ResponseEntity<ApiResponse<CreatePaymentLinkResponse>> createLinkPayment(@PathVariable Long orderId,
-                                                                                    @RequestParam(defaultValue = "false", required = false) boolean orderPreorder,
-                                                                                    @RequestParam(defaultValue = "false", required = false) boolean depositPreorder,
-                                                                                    @RequestParam(defaultValue = "false", required = false) boolean loyalty) {
+    public ResponseEntity<ApiResponse<CreatePaymentLinkResponse>> createLinkPayment(
+            @PathVariable Long orderId,
+            @RequestParam(defaultValue = "false", required = false) boolean orderPreorder,
+            @RequestParam(defaultValue = "false", required = false) boolean depositPreorder,
+            @RequestParam(defaultValue = "false", required = false) boolean loyalty) {
 
 //        ServiceResult<CreatePaymentLinkResponse> result = orderService.createPaymentLink(orderId);
         ServiceResult<CreatePaymentLinkResponse> result =

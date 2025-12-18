@@ -5,8 +5,8 @@ import com.example.hoangyenbakery.entity.dto.request.CreateProductCodeReq;
 import com.example.hoangyenbakery.entity.dto.request.UpdateProductCodeReq;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import com.example.hoangyenbakery.exception.NotFound;
-import com.example.hoangyenbakery.exception.ResourceExistException;
 import com.example.hoangyenbakery.repository.ProductCodeRepository;
+import com.example.hoangyenbakery.service.CloudinaryService;
 import com.example.hoangyenbakery.service.ProductCodeService;
 import com.example.hoangyenbakery.utils.GeneralService;
 import jakarta.persistence.EntityManager;
@@ -26,6 +26,7 @@ public class ProductCodeServiceImpl implements ProductCodeService {
 
     private final ProductCodeRepository productCodeRepository;
     private final GeneralService generalService;
+    private final CloudinaryService cloudinaryService;
 
     @PersistenceContext
     private EntityManager entityManager;
@@ -60,17 +61,29 @@ public class ProductCodeServiceImpl implements ProductCodeService {
     }
 
     @Override
-    public ServiceResult<ProductCode> createProductCode(CreateProductCodeReq productCode) {
+    public ServiceResult<ProductCode> createProductCode(CreateProductCodeReq request) {
+        if (request == null) {
+            return new ServiceResult<>(false, "Product request cannot be null", null, null);
+        }
+        if (request.getImageFile() == null || request.getImageFile().isEmpty()) {
+            return new ServiceResult<>(false, "Image file cannot be empty", null, null);
+        }
+        String imageUrl;
+        try {
+            imageUrl = cloudinaryService.getImageUrlAfterUpload(request.getImageFile());
+        } catch (Exception e) {
+            return new ServiceResult<>(false, "Failed to upload image: " + e.getMessage(), null, null);
+        }
 
         ProductCode productCodeSave = ProductCode.builder()
                 .productCode(generalService.generateProductCode())
-                .productName(productCode.getProductName())
-                .price(productCode.getPrice())
+                .productName(request.getProductName())
+                .price(request.getPrice())
                 .createdAt(LocalDateTime.now())
                 .createdBy(generalService.getCurrentUser().getUsername())
-                .minValue(productCode.getMinValue())
-                .imageSource(productCode.getImageSource())
-                .categoryId(productCode.getCategoryId())
+                .minValue(request.getMinValue())
+                .imageSource(imageUrl)
+                .categoryId(request.getCategoryId())
                 .isDeleted(false)
                 .build();
 

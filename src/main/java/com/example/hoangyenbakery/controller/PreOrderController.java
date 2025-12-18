@@ -104,7 +104,7 @@ public class PreOrderController {
     }
 
     @PostMapping("/payment-deposit/{preOrderId}")
-    public ResponseEntity<ApiResponse<PreOrder>> pamymentDepositProcess(@PathVariable Long preOrderId) {
+    public ResponseEntity<ApiResponse<PreOrder>> paymentDepositProcess(@PathVariable Long preOrderId) {
         ServiceResult<PreOrder> result = preOrderService.payOfflineDeposit(preOrderId);
 
         return ResponseEntity

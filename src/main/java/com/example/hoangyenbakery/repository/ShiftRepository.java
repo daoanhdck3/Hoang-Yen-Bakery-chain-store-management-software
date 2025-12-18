@@ -20,13 +20,39 @@ public interface ShiftRepository extends JpaRepository<Shift, Long> {
     Optional<Shift> findAllByShiftIdAndIsDeletedFalse(Long id);
 
     @Query("""
-    SELECT s FROM Shift s
+    SELECT new com.example.hoangyenbakery.entity.dto.response.shift.ShiftResponse(
+                    s.shiftId,
+                    s.shiftName,
+                    s.employeeId,
+                    e.fullName,
+                    s.branchId,
+                    s.shiftDate,
+                    s.startTime,
+                    s.endTime,
+                    s.startTimeReal,
+                    s.endTimeReal,
+                    s.totalCash,
+                    s.totalTransfer,
+                    s.totalOther,
+                    s.totalAmount,
+                    s.totalCashReal,
+                    s.totalOrders,
+                    s.note,
+                    s.status,
+                    s.createdBy,
+                    s.createdAt,
+                    s.modifiedBy,
+                    s.updatedAt,
+                    s.isDeleted
+                )
+                FROM Shift s
+                JOIN Employee e ON e.employeeId = s.employeeId
     WHERE s.branchId = :branchId
       AND s.shiftDate BETWEEN :monday AND :sunday
       AND s.isDeleted = false
     ORDER BY s.shiftDate, s.startTime
 """)
-    List<Shift> findShiftsInWeek(
+    List<ShiftResponse> findShiftsInWeek(
             @Param("branchId") Long branchId,
             @Param("monday") LocalDate monday,
             @Param("sunday") LocalDate sunday
