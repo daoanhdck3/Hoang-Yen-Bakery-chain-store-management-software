@@ -26,6 +26,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -181,24 +182,42 @@ public class PreOrderServiceImpl implements PreOrderService {
 
     @Override
     public ServiceResult<List<PreOrderSendCountShift>> getAllPreOrderDetailsByBranch() {
+
         List<PreOrderSendCountShift> result =
-                preOrderDetailRepository.getPreorderSendNative().stream()
+                preOrderDetailRepository.getPreorderSendNative()
+                        .stream()
                         .map(r -> {
 
-                            // r[7] mới là array detail_ids
-                            List<Long> detailIds = r[7] != null
-                                    ? Arrays.asList((Long[]) r[7])
-                                    : Collections.emptyList();
+                            // ---- DATE ----
+                            LocalDate orderDate = null;
+                            if (r[1] != null) {
+                                orderDate = ((java.sql.Date) r[1]).toLocalDate();
+                            }
+
+                            // ---- ARRAY_AGG ----
+                            List<Long> detailIds = Collections.emptyList();
+                            if (r[7] != null) {
+                                if (r[7] instanceof Long[]) {
+                                    detailIds = Arrays.asList((Long[]) r[7]);
+                                } else if (r[7] instanceof java.sql.Array) {
+                                    try {
+                                        Long[] arr = (Long[]) ((java.sql.Array) r[7]).getArray();
+                                        detailIds = Arrays.asList(arr);
+                                    } catch (SQLException e) {
+                                        throw new RuntimeException(e);
+                                    }
+                                }
+                            }
 
                             return new PreOrderSendCountShift(
-                                    (String) r[0],                                  // branchName
-                                    ((java.sql.Date) r[1]).toLocalDate(),           // createdDate
-                                    (String) r[2],                                  // shift
-                                    (String) r[3],                                  // orderStatus
-                                    ((Number) r[4]).intValue(),                     // totalOrders
-                                    ((Number) r[5]).intValue(),                     // totalQuantity
-                                    (BigDecimal) r[6],                              // totalAmount
-                                    detailIds                                       // preorderDetailIds
+                                    (String) r[0],                  // branchName
+                                    orderDate,                      // deliveryDate
+                                    (String) r[2],                  // shift
+                                    (String) r[3],                  // orderStatus
+                                    ((Number) r[4]).intValue(),     // totalOrders
+                                    ((Number) r[5]).intValue(),     // totalQuantity
+                                    (BigDecimal) r[6],              // totalAmount
+                                    detailIds
                             );
                         })
                         .collect(Collectors.toList());
