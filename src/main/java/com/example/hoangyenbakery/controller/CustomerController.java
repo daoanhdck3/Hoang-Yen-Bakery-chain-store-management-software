@@ -73,6 +73,6 @@ public class CustomerController {
 
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(ApiResponse.success(null, result.getMessage()));
+                .body(ApiResponse.success(result.getData(), result.getMessage()));
     }
 }
