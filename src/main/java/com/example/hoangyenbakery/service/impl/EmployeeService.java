@@ -1,4 +1,4 @@
-package com.example.hoangyenbakery.service;
+package com.example.hoangyenbakery.service.impl;
 
 import com.example.hoangyenbakery.entity.Employee;
 import com.example.hoangyenbakery.entity.User;
