@@ -382,10 +382,7 @@ public class PreOrderServiceImpl implements PreOrderService {
         if (preOrder == null) {
             return ServiceResult.fail("404", "Not found order");
         }
-        if (!preOrder.getStatus().equals(String.valueOf(DONE))) {
-
-            return ServiceResult.fail("404", "Order not yet done");
-        }
         return ServiceResult.success(preOrder, "Verify payment successfully");
     }
+
 }

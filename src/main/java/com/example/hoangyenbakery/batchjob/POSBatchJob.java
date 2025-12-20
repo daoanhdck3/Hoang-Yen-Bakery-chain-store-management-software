@@ -34,21 +34,21 @@ public class POSBatchJob {
 //    @Scheduled(cron = "${batch-job.afternoon-shift}")
     @Scheduled(cron = "${batch-job.every-minute}")
     public void printOrderToday() {
-        log.info("===== Starting POS Batch Job: printOrderToday() =====");
-
-        ServiceResult<List<Order>> result = orderService.getOrdersByDoneToday();
-
-        if (result.getData() == null || result.getData().isEmpty()) {
-            log.info("No DONE orders today.");
-        } else {
-            log.info("DONE orders today: {}", result.getData().size());
-            result.getData().forEach(order ->
-                    log.info("Order ID: {}, Total: {}, Created: {}",
-                            order.getOrderId(), order.getTotalAmount(), order.getCreatedAt())
-            );
-        }
-
-        log.info("===== POS Batch Job Finished =====");
+//        log.info("===== Starting POS Batch Job: printOrderToday() =====");
+//
+//        ServiceResult<List<Order>> result = orderService.getOrdersByDoneToday();
+//
+//        if (result.getData() == null || result.getData().isEmpty()) {
+//            log.info("No DONE orders today.");
+//        } else {
+//            log.info("DONE orders today: {}", result.getData().size());
+//            result.getData().forEach(order ->
+//                    log.info("Order ID: {}, Total: {}, Created: {}",
+//                            order.getOrderId(), order.getTotalAmount(), order.getCreatedAt())
+//            );
+//        }
+//
+//        log.info("===== POS Batch Job Finished =====");
     }
 
     @Scheduled(cron = "0 30 */2 * * *")
