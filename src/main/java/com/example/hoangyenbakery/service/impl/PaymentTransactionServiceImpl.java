@@ -18,9 +18,14 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 
+import static com.example.hoangyenbakery.entity.enums.DepositStatus.NOT_PAID;
+import static com.example.hoangyenbakery.entity.enums.DepositStatus.PAYMENT_PAID;
 import static com.example.hoangyenbakery.entity.enums.OrderStatus.DONE;
 import static com.example.hoangyenbakery.entity.enums.OrderStatus.WAITING_PAYMENT;
+import static com.example.hoangyenbakery.entity.enums.PaymenMethod.BANK_TRANSFER;
 import static com.example.hoangyenbakery.entity.enums.PaymentStatus.SUCCESS;
+import static com.example.hoangyenbakery.entity.enums.PreOrderStatus.PAID;
+import static com.example.hoangyenbakery.entity.enums.PreOrderStatus.READY;
 import static javax.management.remote.JMXConnectionNotification.FAILED;
 
 @Service
@@ -96,6 +101,7 @@ public class PaymentTransactionServiceImpl implements PaymentTransactionService 
             if(order == null)
                 throw new RequestNullException("Order not found");
             order.setStatus(String.valueOf(DONE));
+            order.setPaymentMethod(String.valueOf(BANK_TRANSFER));
             order.setUpdatedAt(LocalDateTime.now());
             order.setPaidTime(LocalDateTime.now());
             orderRepository.save(order);
@@ -112,8 +118,8 @@ public class PaymentTransactionServiceImpl implements PaymentTransactionService 
                     transaction.getPreorderId(),
                     employee.getBranchId()
             ).orElse(null);
-            if(preOrder != null && preOrder.getDepositStatus().equals("UNPAID")){
-                preOrder.setDepositStatus("PAID");
+            if(preOrder != null && preOrder.getDepositStatus().equals(String.valueOf(NOT_PAID))){
+                preOrder.setDepositStatus(String.valueOf(PAYMENT_PAID));
                 preOrder.setPaidDepositTime(LocalDateTime.now());
                 preOrder.setUpdatedAt(LocalDateTime.now());
                 preOrderRepository.save(preOrder);
@@ -124,11 +130,12 @@ public class PaymentTransactionServiceImpl implements PaymentTransactionService 
             preOrder = preOrderRepository.findByPreorderIdAndBranchIdAndStatusAndIsDeletedIsFalse(
                     transaction.getPreorderId(),
                     employee.getBranchId(),
-                    String.valueOf(WAITING_PAYMENT)
+                    String.valueOf(READY)
             ).orElse(null);
             if(preOrder == null)
                 throw new RequestNullException("PreOrder not found");
-            preOrder.setStatus(String.valueOf(DONE));
+            preOrder.setStatus(String.valueOf(PAID));
+            preOrder.setPaymentMethod(String.valueOf(BANK_TRANSFER));
             preOrder.setPaidTime(LocalDateTime.now());
             preOrder.setUpdatedAt(LocalDateTime.now());
             preOrderRepository.save(preOrder);
