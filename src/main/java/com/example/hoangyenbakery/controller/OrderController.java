@@ -57,7 +57,6 @@ public class OrderController {
             @RequestParam(defaultValue = "false", required = false) boolean depositPreorder,
             @RequestParam(defaultValue = "false", required = false) boolean loyalty) {
 
-//        ServiceResult<CreatePaymentLinkResponse> result = orderService.createPaymentLink(orderId);
         ServiceResult<CreatePaymentLinkResponse> result =
                 orderService.createPaymentLink(orderId,
                         loyalty,
