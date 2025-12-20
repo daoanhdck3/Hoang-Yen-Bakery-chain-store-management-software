@@ -5,6 +5,7 @@ import com.example.hoangyenbakery.entity.dto.request.order.AddToCartRequest;
 import com.example.hoangyenbakery.entity.dto.request.ProductCartRequest;
 import com.example.hoangyenbakery.entity.dto.response.order.*;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
+import com.example.hoangyenbakery.exception.BadRequestException;
 import com.example.hoangyenbakery.exception.InternalServerError;
 import com.example.hoangyenbakery.exception.NotFound;
 import com.example.hoangyenbakery.exception.RequestNullException;
@@ -25,7 +26,6 @@ import vn.payos.model.v2.paymentRequests.CreatePaymentLinkResponse;
 import vn.payos.model.v2.paymentRequests.PaymentLinkItem;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
@@ -34,6 +34,7 @@ import java.util.stream.Collectors;
 import static com.example.hoangyenbakery.entity.enums.OrderStatus.*;
 import static com.example.hoangyenbakery.entity.enums.PaymenMethod.BANK_TRANSFER;
 import static com.example.hoangyenbakery.entity.enums.PaymenMethod.CASH;
+import static com.example.hoangyenbakery.entity.enums.PreOrderStatus.READY;
 import static com.example.hoangyenbakery.entity.enums.TransactionType.DEPOSIT;
 import static com.example.hoangyenbakery.entity.enums.TransactionType.PAYMENT;
 
@@ -207,12 +208,12 @@ public class OrderServiceImpl implements OrderService {
                 assert preOrder != null;
                 BigDecimal totalAmount = preOrder.getTotalAmount();
 
-                BigDecimal depositAmount = totalAmount
-                        .multiply(BigDecimal.valueOf(0.35))
-                        .setScale(0, RoundingMode.HALF_UP);
+                BigDecimal depositAmount = preOrder.getDepositAmount();
+                if(depositAmount == null)
+                    throw new BadRequestException("Deposit amount is null");
                 long orderCode = System.currentTimeMillis() / 1000;
                 long depositAmountResult = depositAmount.longValue();
-                String productName = "Thanh toán đơn hàng #" + preOrder.getPreorderId();
+                String productName = "Thanh toán đơn trả trước #" + preOrder.getPreorderId();
                 PaymentLinkItem item = PaymentLinkItem.builder()
                         .name(productName)
                         .quantity(1)
@@ -230,10 +231,6 @@ public class OrderServiceImpl implements OrderService {
 
                 CreatePaymentLinkResponse data = payOS.paymentRequests().create(paymentData);
 
-                preOrder.setStatus(String.valueOf(WAITING_PAYMENT));
-                preOrder.setDepositAmount(depositAmount);
-                preOrder.setDepositStatus("UNPAID");
-                preOrder.setPaymentMethod(String.valueOf(BANK_TRANSFER));
                 preOrderRepository.save(preOrder);
 
                 PaymentTransaction paymentTransaction = new PaymentTransaction();
@@ -311,7 +308,7 @@ public class OrderServiceImpl implements OrderService {
                 CreatePaymentLinkResponse data = payOS.paymentRequests().create(paymentData);
 
                 order.setStatus(String.valueOf(WAITING_PAYMENT));
-                order.setPaymentMethod(String.valueOf(BANK_TRANSFER));
+//                order.setPaymentMethod(String.valueOf(BANK_TRANSFER));
                 orderRepository.save(order);
 
                 PaymentTransaction paymentTransaction = new PaymentTransaction();
@@ -330,7 +327,7 @@ public class OrderServiceImpl implements OrderService {
                 PreOrder preOrder = preOrderRepository.findByPreorderIdAndBranchIdAndStatusAndIsDeletedIsFalse(
                         orderId,
                         employee.getBranchId(),
-                        String.valueOf(PENDING)
+                        String.valueOf(READY)
                 ).orElse(null);
 
                 assert preOrder != null;
@@ -392,8 +389,6 @@ public class OrderServiceImpl implements OrderService {
 
                 CreatePaymentLinkResponse data = payOS.paymentRequests().create(paymentData);
 
-                preOrder.setStatus(String.valueOf(WAITING_PAYMENT));
-                preOrder.setPaymentMethod(String.valueOf(BANK_TRANSFER));
                 preOrderRepository.save(preOrder);
 
                 PaymentTransaction paymentTransaction = new PaymentTransaction();

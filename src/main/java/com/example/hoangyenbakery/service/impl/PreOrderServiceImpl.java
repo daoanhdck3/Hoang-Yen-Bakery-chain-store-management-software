@@ -33,10 +33,10 @@ import java.time.LocalTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import static com.example.hoangyenbakery.entity.enums.DepositStatus.CASH_PAID;
 import static com.example.hoangyenbakery.entity.enums.OrderStatus.DONE;
 import static com.example.hoangyenbakery.entity.enums.PaymenMethod.CASH;
-import static com.example.hoangyenbakery.entity.enums.PreOrderStatus.NOT_PAID;
-import static com.example.hoangyenbakery.entity.enums.PreOrderStatus.PAID;
+import static com.example.hoangyenbakery.entity.enums.PreOrderStatus.*;
 
 @Service
 @RequiredArgsConstructor
@@ -107,6 +107,7 @@ public class PreOrderServiceImpl implements PreOrderService {
                 .createdAt(LocalDateTime.now())
                 .depositAmount(preOrderReq.getDepositAmount())
                 .status(NOT_PAID.toString())
+                .depositStatus(NOT_PAID.toString())
                 .isDeleted(false)
                 .build();
 
@@ -238,7 +239,7 @@ public class PreOrderServiceImpl implements PreOrderService {
     }
 
     @Transactional
-    @Override
+//    @Override
     public ServiceResult<PreOrder> paymentProcess(Long preOrderId, PaymentPreOrderReq paymentPreOrderReq) {
 
         PreOrder preOrder = preOrderRepository.findByPreorderIdAndBranchIdAndStatus(
@@ -333,19 +334,21 @@ public class PreOrderServiceImpl implements PreOrderService {
         PreOrder preOrder = preOrderRepository.findByPreorderIdAndBranchIdAndStatus(preorderId, currentUser.getBranchId(), String.valueOf(NOT_PAID)).orElse(null);
         if (preOrder == null)
             throw new NotFound("PreOrder not found");
-        preOrder.setStatus(String.valueOf(PAID));
-        preOrder.setDepositStatus(String.valueOf(PAID));
+        if(preOrder.getDepositAmount() == null)
+            throw new BadRequestException("Deposit amount is null");
+        preOrder.setDepositStatus(String.valueOf(CASH_PAID));
         preOrder.setUpdatedAt(LocalDateTime.now());
         preOrderRepository.save(preOrder);
         return ServiceResult.success(preOrder, "AddToCartResponse successfully");
     }
 
+    @Override
     @Transactional
     public ServiceResult<PreOrder> payOfflineSuccess(Long preorderId, boolean loyalty) {
         User currentUser = generalService.getCurrentUser();
         if (preorderId == null)
             throw new RequestNullException("preorderId is null");
-        PreOrder preOrder = preOrderRepository.findByPreorderIdAndBranchIdAndStatus(preorderId, currentUser.getBranchId(), String.valueOf(NOT_PAID)).orElse(null);
+        PreOrder preOrder = preOrderRepository.findByPreorderIdAndBranchIdAndStatus(preorderId, currentUser.getBranchId(), String.valueOf(READY)).orElse(null);
         if (preOrder == null)
             throw new NotFound("PreOrder not found");
 
@@ -355,7 +358,7 @@ public class PreOrderServiceImpl implements PreOrderService {
             }
         }
 
-        preOrder.setStatus(String.valueOf(DONE));
+        preOrder.setStatus(String.valueOf(PAID));
         preOrder.setPaymentMethod(String.valueOf(CASH));
         preOrder.setUpdatedAt(LocalDateTime.now());
         preOrderRepository.save(preOrder);
@@ -371,5 +374,18 @@ public class PreOrderServiceImpl implements PreOrderService {
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "deliveryTime"));
         Page<PreOrder> result = preOrderRepository.findByDeliveryDate(deliveryDate,pageable);
         return ServiceResult.success(result,"Get All Pre Order Details");
+    }
+
+    @Override
+    public ServiceResult<PreOrder> verifyPayment(Long preorderId){
+        PreOrder preOrder = preOrderRepository.findByPreorderId(preorderId).orElse(null);
+        if (preOrder == null) {
+            return ServiceResult.fail("404", "Not found order");
+        }
+        if (!preOrder.getStatus().equals(String.valueOf(DONE))) {
+
+            return ServiceResult.fail("404", "Order not yet done");
+        }
+        return ServiceResult.success(preOrder, "Verify payment successfully");
     }
 }

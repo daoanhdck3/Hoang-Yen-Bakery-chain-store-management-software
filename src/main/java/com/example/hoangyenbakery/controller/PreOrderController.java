@@ -1,8 +1,8 @@
 package com.example.hoangyenbakery.controller;
 
+import com.example.hoangyenbakery.entity.Order;
 import com.example.hoangyenbakery.entity.PreOrder;
 import com.example.hoangyenbakery.entity.PreOrderDetail;
-import com.example.hoangyenbakery.entity.dto.request.PaymentPreOrderReq;
 import com.example.hoangyenbakery.entity.dto.request.preorder.PreOrderReq;
 import com.example.hoangyenbakery.entity.dto.response.ApiResponse;
 import com.example.hoangyenbakery.entity.dto.response.PlanDetailRes;
@@ -112,13 +112,29 @@ public class PreOrderController {
                 .body(ApiResponse.success(result.getData(),result.getMessage()));
     }
 
-    @PutMapping("/payment/{preOrderId}")
-    public ResponseEntity<ApiResponse<PreOrder>> paymentProcess(@PathVariable Long preOrderId,@RequestBody PaymentPreOrderReq paymentPreOrderReq) {
-        ServiceResult<PreOrder> result = preOrderService.paymentProcess(preOrderId,paymentPreOrderReq);
+    @PostMapping("/payment-offline/{preOrderId}")
+    public ResponseEntity<ApiResponse<PreOrder>> paymentProcess(@PathVariable Long preOrderId,
+                                                                @RequestParam(defaultValue = "false", required = false) boolean loyalty){
+        ServiceResult<PreOrder> result = preOrderService.payOfflineSuccess(preOrderId, loyalty);
+//        ServiceResult<PreOrder> result = preOrderService.paymentProcess(preOrderId,paymentPreOrderReq);
 
         return ResponseEntity
                 .status(HttpStatus.OK)
                 .body(ApiResponse.success(result.getData(),result.getMessage()));
+    }
+
+    @GetMapping("/verify-payment/{preorderId}")
+    public ResponseEntity<ApiResponse<?>> verifyPayment(@PathVariable("preorderId") Long preorderId) {
+        ServiceResult<PreOrder> result = preOrderService.verifyPayment(preorderId);
+        if (result.isSuccess()) {
+            return ResponseEntity
+                    .status(HttpStatus.OK)
+                    .body(ApiResponse.success(result.getData(), result.getMessage()));
+        }
+        return ResponseEntity
+                .status(HttpStatus.NO_CONTENT)
+                .body(ApiResponse.fail(HttpStatus.BAD_REQUEST, result.getMessage()));
+
     }
 
     @GetMapping("/search-by-delivery-date")

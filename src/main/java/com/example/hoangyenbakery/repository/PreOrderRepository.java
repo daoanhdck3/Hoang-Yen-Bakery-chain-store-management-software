@@ -20,6 +20,8 @@ import java.util.Optional;
 @Repository
 public interface PreOrderRepository extends JpaRepository<PreOrder, Long> {
 
+    Optional<PreOrder> findByPreorderId(Long id);
+
     @Query("""
     SELECT new com.example.hoangyenbakery.entity.dto.response.preorder.PreOrderResponse(
         o.preorderId,
