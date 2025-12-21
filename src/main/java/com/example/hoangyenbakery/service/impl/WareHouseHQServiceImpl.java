@@ -83,7 +83,9 @@ public class WareHouseHQServiceImpl implements WareHouseHQService {
                     .branchId(1L)
                     .quantity(importProductFromPlan.getRealQuantityImport().get(planDetail.getPlanDetailId()))
                     .build();
-
+            planDetail.setQuantity(importProductFromPlan.getRealQuantityImport().get(planDetail.getPlanDetailId()));
+            planDetail.setRealQuantity(importProductFromPlan.getRealQuantityImport().get(planDetail.getPlanDetailId()));
+            productionPlanDetailRepository.save(planDetail);
             listSave.add(productRepository.save(product));
         }
 
@@ -208,7 +210,7 @@ public class WareHouseHQServiceImpl implements WareHouseHQService {
 
         // Lấy toàn bộ sản phẩm nhưng phải ORDER BY createdAt ASC để FIFO
         List<Product> productListInHQ =
-                productRepository.findAllByIsDeletedIsFalseAndProductCodeInOrderByCreatedDateAsc(productCodes);
+                productRepository.findAllByIsDeletedIsFalseAndBranchIdAndProductCodeInOrderByCreatedDateAsc(1L, productCodes);
 
         // Group theo productCode để dễ xử lý
         Map<String, List<Product>> groupByCode = productListInHQ.stream()

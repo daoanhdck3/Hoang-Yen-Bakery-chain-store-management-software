@@ -36,11 +36,11 @@ public class ProductionSuccess implements ApprovalActionHandler {
         productionPlanRepository.save(plan);
 
         List<ProductionPlanDetail> planDetailList = productionPlanDetailRepository.findByPlanId(plan.getPlanId());
-        List<Long> preorderDetailId = planDetailList.stream()
+        Set<Long> preorderDetailId = planDetailList.stream()
                 .map(ProductionPlanDetail::getPreorderId)
-                .collect(Collectors.toList());
+                .collect(Collectors.toSet());
 
-        List<PreOrderDetail> preOrderDetailList = preOrderDetailRepository.findAllById(preorderDetailId);
+        List<PreOrderDetail> preOrderDetailList = preOrderDetailRepository.findAllByPreorderIdIn(preorderDetailId);
         List<PreOrderDetail> listSave = new ArrayList<>();
         for (PreOrderDetail preOrderDetail : preOrderDetailList) {
             preOrderDetail.setStatus(PreOrderStatus.PRODUCTION_SUCCESS.toString());
