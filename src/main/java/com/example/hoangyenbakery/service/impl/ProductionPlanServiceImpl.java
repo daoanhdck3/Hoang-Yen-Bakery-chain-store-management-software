@@ -32,6 +32,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Service
@@ -107,6 +108,7 @@ public class ProductionPlanServiceImpl implements ProductionPlanService {
         String planCode = generalService.generatePlanCode(productionPlanReq.getPlanDate(),
                 ProductionShift.valueOf(productionPlanReq.getProductionShift()));
 
+        if (productionPlanReq.getPlanDate().isBefore(LocalDate.now())) throw new BadRequestException("Plan date need after today");
         ProductionPlan planCodeCheck = productionPlanRepository.findByIsDeletedIsFalseAndPlanCode(planCode).orElse(null);
         if (planCodeCheck != null) throw new ResourceExistException("Production Plan already exists");
 

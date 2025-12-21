@@ -152,6 +152,8 @@ public class WareHouseHQServiceImpl implements WareHouseHQService {
 //                    .productionBatch(productCode.getProductionBatch())
                     .productSend(productSend.getSendId())
                     .status(ProductStatus.PENDING.toString())
+                    .startDate(LocalDate.now())
+                    .endDate(LocalDate.now().plusDays(productCode.getNumberDate()))
                     .branchId(branchId)
                     .quantity(requestSendProduct.getRealQuantitySend().get(preOrderDetail.getPreorderDetailId()))
                     .preOrderDetailId(preOrderDetail.getPreorderDetailId())
@@ -210,7 +212,7 @@ public class WareHouseHQServiceImpl implements WareHouseHQService {
 
         // Lấy toàn bộ sản phẩm nhưng phải ORDER BY createdAt ASC để FIFO
         List<Product> productListInHQ =
-                productRepository.findAllByIsDeletedIsFalseAndBranchIdAndProductCodeInOrderByCreatedDateAsc(1L, productCodes);
+                productRepository.findAllByIsDeletedIsFalseAndBranchIdAndStatusAndEndDateAfterAndProductCodeInOrderByCreatedDateAsc(1L,ProductStatus.APPROVED.toString(),LocalDate.now(), productCodes);
 
         // Group theo productCode để dễ xử lý
         Map<String, List<Product>> groupByCode = productListInHQ.stream()

@@ -10,6 +10,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import org.springframework.data.domain.Pageable;
 
+import java.time.LocalDate;
 import java.util.Optional;
 import java.util.Collection;
 import java.util.List;
@@ -110,7 +111,12 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
     List<Product> getProductByProductSend(Long productSend);
 
-    List<Product> findAllByIsDeletedIsFalseAndBranchIdAndProductCodeInOrderByCreatedDateAsc(Long branchId, Collection<String> productCodes);
+    List<Product> findAllByIsDeletedIsFalseAndBranchIdAndStatusAndEndDateAfterAndProductCodeInOrderByCreatedDateAsc(
+            Long branchId,
+            String status,
+            LocalDate endDate,
+            Collection<String> productCodes
+    );
 
     List<Product> findAllByIsDeletedIsFalseAndBranchIdAndStatusAndProductCodeInAndQuantityGreaterThanOrderByCreatedDate(
             Long branchId,
