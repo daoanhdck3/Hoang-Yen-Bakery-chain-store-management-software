@@ -62,7 +62,7 @@ public interface PreOrderDetailRepository extends JpaRepository<PreOrderDetail, 
         FROM preorder_detail pod
         JOIN preorders p ON pod.preorder_id = p.preorder_id
         JOIN branchs b ON pod.branch_id = b.branch_id
-        WHERE p.is_deleted = false and (p.status = 'PRODUCTION_SUCCESS' or p.status = 'REQUEST_SEND' or p.status = 'PENDING_READY' )
+        WHERE p.is_deleted = false and (p.status = 'PRODUCTION_SUCCESS' or p.status = 'REQUEST_SEND' or p.status = 'PENDING_READY' or p.status = 'READY' )
         GROUP BY
             b.branch_name,
             DATE(p.delivery_date),
