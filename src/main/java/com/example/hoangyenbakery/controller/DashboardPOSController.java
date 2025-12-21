@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -32,6 +33,18 @@ public class DashboardPOSController {
     @GetMapping("/order-number")
     public ResponseEntity<ApiResponse<DashboardResponse>> getOrderDashboard() {
         ServiceResult<DashboardResponse> result = orderService.getOrderDashboard();
+        return ResponseEntity.ok(ApiResponse.success(result.getData(), result.getMessage()));
+    }
+
+    @GetMapping("/dashboard-number")
+    public ResponseEntity<ApiResponse<?>> getOrderDashboardFilter(
+            @RequestParam(defaultValue = "false", required = false) boolean branch,
+            @RequestParam(required = false) LocalDate startDate,
+            @RequestParam(required = false) LocalDate endDate
+    ) {
+
+        ServiceResult<?> result = orderService.getOrderDashboardByBranch(branch, startDate, endDate
+    );
         return ResponseEntity.ok(ApiResponse.success(result.getData(), result.getMessage()));
     }
 

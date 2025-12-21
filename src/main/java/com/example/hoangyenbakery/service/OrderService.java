@@ -46,4 +46,10 @@ public interface OrderService {
             LocalDate endDate,
             Pageable pageable
     );
+
+    ServiceResult<?> getOrderDashboardByBranch(
+            boolean branch,
+            LocalDate startDate,
+            LocalDate endDate
+    );
 }

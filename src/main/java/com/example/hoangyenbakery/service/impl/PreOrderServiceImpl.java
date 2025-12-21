@@ -337,6 +337,7 @@ public class PreOrderServiceImpl implements PreOrderService {
         if(preOrder.getDepositAmount() == null)
             throw new BadRequestException("Deposit amount is null");
         preOrder.setDepositStatus(String.valueOf(CASH_PAID));
+        preOrder.setPaidDepositTime(LocalDateTime.now());
         preOrder.setUpdatedAt(LocalDateTime.now());
         preOrderRepository.save(preOrder);
         return ServiceResult.success(preOrder, "AddToCartResponse successfully");
@@ -360,6 +361,7 @@ public class PreOrderServiceImpl implements PreOrderService {
 
         preOrder.setStatus(String.valueOf(PAID));
         preOrder.setPaymentMethod(String.valueOf(CASH));
+        preOrder.setPaidTime(LocalDateTime.now());
         preOrder.setUpdatedAt(LocalDateTime.now());
         preOrderRepository.save(preOrder);
         Boolean updateWarehouse = warehouseService.updateWarehouseByPreOrderId(preorderId);

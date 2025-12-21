@@ -28,6 +28,7 @@ import vn.payos.model.v2.paymentRequests.PaymentLinkItem;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -176,6 +177,7 @@ public class OrderServiceImpl implements OrderService {
 
         order.setStatus(String.valueOf(DONE));
         order.setPaymentMethod(String.valueOf(CASH));
+        order.setPaidTime(LocalDateTime.now());
         order.setUpdatedAt(LocalDateTime.now());
         orderRepository.save(order);
         AddToCartResponse response = convertToAddToCartResponse(order);
@@ -234,7 +236,7 @@ public class OrderServiceImpl implements OrderService {
                 preOrderRepository.save(preOrder);
 
                 PaymentTransaction paymentTransaction = new PaymentTransaction();
-                paymentTransaction.setOrderId(preOrder.getPreorderId());
+                paymentTransaction.setPreorderId(preOrder.getPreorderId());
                 paymentTransaction.setAmount(BigDecimal.valueOf(depositAmountResult));
                 paymentTransaction.setTransactionType(String.valueOf(DEPOSIT));
                 paymentTransaction.setPaymentMethod(String.valueOf(BANK_TRANSFER));
@@ -513,10 +515,10 @@ public class OrderServiceImpl implements OrderService {
         Employee employee = employeeRepository.findByUserId(currentUser.getId());
 
         OrderDashboardResponse orderData =
-                orderRepository.getOrderDashboardData(employee.getBranchId());
+                orderRepository.getOrderDashboardData(currentUser.getBranchId() == null ? null : currentUser.getBranchId());
 
         PreorderDashboardResponse preorderData =
-                preOrderRepository.getPreorderDashboardData(employee.getBranchId());
+                preOrderRepository.getPreorderDashboardData(currentUser.getBranchId() == null ? null : currentUser.getBranchId());
 
         Long totalOrdersWeek =
                 orderData.getOrdersPerWeek() + preorderData.getPreordersPerWeek();
@@ -543,6 +545,68 @@ public class OrderServiceImpl implements OrderService {
 
         return ServiceResult.success(response, "Dashboard data loaded successfully.");
     }
+
+
+    @Override
+    public ServiceResult<?> getOrderDashboardByBranch(
+            boolean branch,
+            LocalDate startDate,
+            LocalDate endDate
+    ) {
+        Long branchId = null;
+        if (branch) {
+            User currentUser = generalService.getCurrentUser();
+            branchId = currentUser.getBranchId();
+        }
+
+        LocalDateTime start;
+        LocalDateTime end;
+
+        // --- CASE 1: không truyền gì → hôm nay ---
+        if (startDate == null && endDate == null) {
+            LocalDate today = LocalDate.now();
+            start = today.atStartOfDay();
+            end = today.atTime(LocalTime.MAX);
+        }
+        // --- CASE 2: truyền startDate trùng ---
+        else if (startDate == endDate) {
+            start = startDate.atStartOfDay();
+            end = startDate.atTime(LocalTime.MAX);
+        }
+        // --- CASE 3: truyền cả 2 ---
+        else {
+            assert startDate != null;
+            if (startDate.isAfter(endDate)) {
+                throw new BadRequestException("startDate cannot be after endDate");
+            }
+            start = startDate.atStartOfDay();
+            end = endDate.atTime(LocalTime.MAX);
+        }
+
+        // --- Query ---
+        BigDecimal totalOrderAmount =
+                orderRepository.sumOrderAmount(branchId, start, end);
+
+        BigDecimal totalPreorderAmount =
+                preOrderRepository.sumPreorderAmount(branchId, start, end);
+
+        Integer totalOrderCount =
+                orderRepository.countOrders(branchId, start, end);
+
+        Integer totalPreorderCount =
+                preOrderRepository.countPreorders(branchId, start, end);
+
+        OrderDashboardFilterResponse response = new OrderDashboardFilterResponse();
+        response.setTotalOrderAmount(totalOrderAmount);
+        response.setTotalPreorderAmount(totalPreorderAmount);
+        response.setTotalAmount(totalOrderAmount.subtract(totalPreorderAmount));
+        response.setTotalOrderCount(totalOrderCount);
+        response.setTotalPreorderCount(totalPreorderCount);
+        response.setTotalCount(totalOrderCount + totalPreorderCount);
+
+        return ServiceResult.success(response, "Dashboard data loaded successfully");
+    }
+
 
     @Override
     public ServiceResult<Page<OrderResponse>> getOrdersByStatus(String status, Pageable pageable) {

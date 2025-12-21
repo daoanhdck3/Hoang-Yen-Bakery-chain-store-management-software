@@ -217,7 +217,7 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
                 THEN o.total_amount ELSE 0 END), 0) AS totalAmountPerMonth
 
         FROM orders o
-        WHERE o.branch_id = :branchId
+        WHERE (:branchId IS NULL OR o.branch_id = :branchId)
           AND o.is_deleted = FALSE
         """, nativeQuery = true)
     OrderDashboardResponse getOrderDashboardData(@Param("branchId") Long branchId);
@@ -233,6 +233,8 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
             @Param("status") String status,
             @Param("startOfDay") LocalDateTime startOfDay,
             @Param("startOfNextDay") LocalDateTime startOfNextDay);
+
+
 
     List<Order> findByBranchIdAndOrderDateAfterAndIsDeletedFalse(Long branchId, LocalDateTime startDate);
 
@@ -313,5 +315,33 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
             @Param("branchId") Long branchId,
             @Param("startTime") LocalDateTime startTime,
             @Param("endTime") LocalDateTime endTime
+    );
+
+    // for dashboard
+
+    @Query("""
+SELECT COALESCE(SUM(o.netAmount), 0)
+FROM Order o
+WHERE (:branchId IS NULL OR o.branchId = :branchId)
+  AND o.paidTime BETWEEN :start AND :end
+  AND o.isDeleted = false
+""")
+    BigDecimal sumOrderAmount(
+            @Param("branchId") Long branchId,
+            @Param("start") LocalDateTime start,
+            @Param("end") LocalDateTime end
+    );
+
+    @Query("""
+SELECT COUNT(o)
+FROM Order o
+WHERE (:branchId IS NULL OR o.branchId = :branchId)
+  AND o.paidTime BETWEEN :start AND :end
+  AND o.isDeleted = false
+""")
+    Integer countOrders(
+            @Param("branchId") Long branchId,
+            @Param("start") LocalDateTime start,
+            @Param("end") LocalDateTime end
     );
 }

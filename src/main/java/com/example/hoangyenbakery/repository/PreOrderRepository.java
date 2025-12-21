@@ -222,4 +222,46 @@ public interface PreOrderRepository extends JpaRepository<PreOrder, Long> {
             @Param("startTime") LocalDateTime startTime,
             @Param("endTime") LocalDateTime endTime
     );
+
+    // for dashboard
+    @Query("""
+SELECT COALESCE(SUM(
+    CASE
+        WHEN p.status = 'PAID'
+            THEN p.netAmount
+        WHEN p.status <> 'PAID'
+         AND p.depositStatus IN ('PAYMENT_PAID', 'CASH_PAID')
+            THEN p.depositAmount
+        ELSE 0
+    END
+), 0)
+FROM PreOrder p
+WHERE (:branchId IS NULL OR p.branchId = :branchId)
+  AND (
+        p.paidTime BETWEEN :start AND :end
+        OR p.paidDepositTime BETWEEN :start AND :end
+      )
+  AND p.isDeleted = false
+""")
+    BigDecimal sumPreorderAmount(
+            @Param("branchId") Long branchId,
+            @Param("start") LocalDateTime start,
+            @Param("end") LocalDateTime end
+    );
+
+    @Query("""
+SELECT COUNT(p)
+FROM PreOrder p
+WHERE (:branchId IS NULL OR p.branchId = :branchId)
+  AND (
+        p.paidTime BETWEEN :start AND :end
+        OR p.paidDepositTime BETWEEN :start AND :end
+      )
+  AND p.isDeleted = false
+""")
+    Integer countPreorders(
+            @Param("branchId") Long branchId,
+            @Param("start") LocalDateTime start,
+            @Param("end") LocalDateTime end
+    );
 }
