@@ -54,14 +54,6 @@ public class ShiftServiceImpl implements ShiftService {
 
         User currentUser = generalService.getCurrentUser();
 
-        Authentication authentication =
-                SecurityContextHolder.getContext().getAuthentication();
-
-        boolean isBranchManager = authentication.getAuthorities().stream()
-                .map(GrantedAuthority::getAuthority)
-                .anyMatch(role -> role.equals("ROLE_BRANCHMANAGER"));
-
-
         // Ngày hiện tại
         LocalDate today = LocalDate.now();
 
@@ -70,17 +62,8 @@ public class ShiftServiceImpl implements ShiftService {
 
         // Chủ nhật của tuần hiện tại
         LocalDate sunday = monday.plusDays(6);
-
-        if (isBranchManager) return ServiceResult.success(
+         return ServiceResult.success(
                 shiftRepository.findShiftsInWeek(
-                        currentUser.getBranchId(),
-                        monday,
-                        sunday
-                ),
-                "Get shift success"
-        );
-        else return ServiceResult.success(
-                shiftRepository.findShiftsInWeekStaff(
                         currentUser.getBranchId(),
                         monday,
                         sunday
