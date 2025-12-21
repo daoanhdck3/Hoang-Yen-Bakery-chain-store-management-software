@@ -17,6 +17,7 @@ import org.springframework.stereotype.Component;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.temporal.TemporalAdjusters;
 import java.util.List;
 
 import static com.example.hoangyenbakery.entity.enums.MemberLevel.*;
@@ -32,7 +33,7 @@ public class POSBatchJob {
     private final ShiftService shiftService;
 
 //    @Scheduled(cron = "${batch-job.afternoon-shift}")
-    @Scheduled(cron = "${batch-job.every-minute}")
+//    @Scheduled(cron = "${batch-job.every-minute}")
     public void printOrderToday() {
 //        log.info("===== Starting POS Batch Job: printOrderToday() =====");
 //
@@ -83,31 +84,32 @@ public class POSBatchJob {
         return String.valueOf(STANDARD);
     }
 
-    @Scheduled(cron = "0 0 1 ? * MON")
+    @Scheduled(cron = "0 0 19 ? * SUN")
     @Transactional
     public void autoCreateWeeklyShifts() {
 
-        LocalDate monday = LocalDate.now().with(DayOfWeek.MONDAY);
-        LocalDate sunday = monday.plusDays(6);
+        LocalDate nextMonday = LocalDate.now()
+                .with(TemporalAdjusters.next(DayOfWeek.MONDAY));
+        LocalDate nextSunday = nextMonday.plusDays(6);
 
-        log.info("⏰ Start auto create shifts for week: {} - {}", monday, sunday);
+        log.info("⏰ Start auto create shifts for NEXT week: {} - {}", nextMonday, nextSunday);
 
         branchRepository.findAll().forEach(branch -> {
 
             boolean exists = shiftRepository.existsShiftInWeek(
                     branch.getBranchId(),
-                    monday,
-                    sunday
+                    nextMonday,
+                    nextSunday
             );
 
             if (exists) {
-                log.info("⚠ Branch {} already has shifts for this week", branch.getBranchId());
+                log.info("⚠ Branch {} already has shifts for next week", branch.getBranchId());
                 return;
             }
 
             shiftService.createWeeklyShifts(
                     branch.getBranchId(),
-                    monday,
+                    nextMonday,
                     "SYSTEM"
             );
 
