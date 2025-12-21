@@ -63,6 +63,7 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     AND (:productCode IS NULL OR p.productCode LIKE %:productCode%)
     AND (:productName IS NULL OR p.productName LIKE %:productName%)
     AND (:categoryId IS NULL OR p.categoryId = :categoryId)
+    AND (p.endDate > current_date())
   GROUP BY 
       p.productCode,
       p.productName,

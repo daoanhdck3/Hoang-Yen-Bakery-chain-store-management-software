@@ -50,4 +50,7 @@ public class ProductCode {
 
     @Column(name = "category_id", nullable = false)
     private Long categoryId;
+
+    @Column(name = "number_date")
+    private Integer numberDate;
 }
