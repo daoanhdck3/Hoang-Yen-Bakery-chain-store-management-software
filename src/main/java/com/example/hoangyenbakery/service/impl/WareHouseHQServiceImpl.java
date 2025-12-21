@@ -15,6 +15,7 @@ import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.function.Function;
@@ -77,6 +78,8 @@ public class WareHouseHQServiceImpl implements WareHouseHQService {
                     .categoryId(productCode.getCategoryId())
                     .productionBatch(productionBatch.getBatchId())
                     .status(ProductStatus.PENDING.toString())
+                    .startDate(LocalDate.now())
+                    .endDate(LocalDate.now().plusDays(Long.valueOf(productCode.getNumberDate())))
                     .branchId(1L)
                     .quantity(importProductFromPlan.getRealQuantityImport().get(planDetail.getPlanDetailId()))
                     .build();
