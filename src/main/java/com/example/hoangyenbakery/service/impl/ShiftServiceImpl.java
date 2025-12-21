@@ -10,6 +10,7 @@ import com.example.hoangyenbakery.entity.dto.request.shift.UpdateShiftRequest;
 import com.example.hoangyenbakery.entity.dto.response.ServiceResult;
 import com.example.hoangyenbakery.entity.dto.response.shift.ShiftResponse;
 import com.example.hoangyenbakery.exception.BadRequestException;
+import com.example.hoangyenbakery.exception.NotFound;
 import com.example.hoangyenbakery.repository.*;
 import com.example.hoangyenbakery.service.ShiftService;
 
@@ -19,6 +20,10 @@ import lombok.RequiredArgsConstructor;
 import org.apache.kafka.common.errors.ResourceNotFoundException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -27,6 +32,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -48,6 +54,14 @@ public class ShiftServiceImpl implements ShiftService {
 
         User currentUser = generalService.getCurrentUser();
 
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        boolean isBranchManager = authentication.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .anyMatch(role -> role.equals("ROLE_BRANCHMANAGER"));
+
+
         // Ngày hiện tại
         LocalDate today = LocalDate.now();
 
@@ -56,8 +70,17 @@ public class ShiftServiceImpl implements ShiftService {
 
         // Chủ nhật của tuần hiện tại
         LocalDate sunday = monday.plusDays(6);
-        return ServiceResult.success(
+
+        if (isBranchManager) return ServiceResult.success(
                 shiftRepository.findShiftsInWeek(
+                        currentUser.getBranchId(),
+                        monday,
+                        sunday
+                ),
+                "Get shift success"
+        );
+        else return ServiceResult.success(
+                shiftRepository.findShiftsInWeekStaff(
                         currentUser.getBranchId(),
                         monday,
                         sunday
@@ -133,11 +156,29 @@ public class ShiftServiceImpl implements ShiftService {
         }
 
         User currentUser = generalService.getCurrentUser();
+        Employee employee = employeeRepository.findByUserId(currentUser.getId());
 
-        Shift shift = shiftRepository.findById(shiftId)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("Shift not found: " + shiftId)
-                );
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        boolean isBranchManager = authentication.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .anyMatch(role -> role.equals("ROLE_BRANCHMANAGER"));
+
+        Shift shift;
+        if (isBranchManager) {
+            shift = shiftRepository.findById(shiftId)
+                    .orElseThrow(() ->
+                            new ResourceNotFoundException("Shift not found: " + shiftId)
+                    );
+        } else {
+            shift = shiftRepository.findByShiftIdAndEmployeeId(
+                    shiftId,
+                    employee.getEmployeeId()
+            ).orElseThrow(() ->
+                    new ResourceNotFoundException("Shift not found: " + shiftId)
+            );
+        }
 
         // Không mở lại ca đã mở
         if (shift.getStartTimeReal() != null) {
@@ -225,10 +266,27 @@ public class ShiftServiceImpl implements ShiftService {
         User currentUser = generalService.getCurrentUser();
         Employee employee = employeeRepository.findByUserId(currentUser.getId());
 
-        Shift shift = shiftRepository.findById(request.getShiftId())
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("Shift not found: " + request.getShiftId())
-                );
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        boolean isBranchManager = authentication.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .anyMatch(role -> role.equals("ROLE_BRANCHMANAGER"));
+
+        Shift shift;
+        if (isBranchManager) {
+            shift = shiftRepository.findById(request.getShiftId())
+                    .orElseThrow(() ->
+                            new ResourceNotFoundException("Shift not found: " + request.getShiftId())
+                    );
+        } else {
+            shift = shiftRepository.findByShiftIdAndEmployeeId(
+                    request.getShiftId(),
+                    employee.getEmployeeId()
+            ).orElseThrow(() ->
+                    new ResourceNotFoundException("Shift not found: " + request.getShiftId())
+            );
+        }
 
         // Check đúng chi nhánh
         if (!shift.getBranchId().equals(employee.getBranchId())) {
@@ -284,11 +342,11 @@ public class ShiftServiceImpl implements ShiftService {
         // Đối soát tiền mặt
         shift.setStatus(String.valueOf(NOT_ENOUGH));
 
-        if (request.getTotalCashReal() != null
-                && request.getTotalCashReal().compareTo(totalCash) == 0) {
+        if (request.getTotalCashReal() != null) {
 
             shift.setTotalCashReal(request.getTotalCashReal());
-            shift.setStatus(String.valueOf(ENOUGH));
+            if (request.getTotalCashReal().compareTo(totalCash) == 0) shift.setStatus(String.valueOf(ENOUGH));
+            else shift.setStatus(String.valueOf(NOT_ENOUGH));
         }
 
         // Tổng đơn
