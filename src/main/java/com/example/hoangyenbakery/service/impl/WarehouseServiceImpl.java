@@ -8,6 +8,7 @@ import com.example.hoangyenbakery.entity.dto.response.order.LowStockProductRespo
 import com.example.hoangyenbakery.entity.enums.ApprovalBeanName;
 import com.example.hoangyenbakery.entity.enums.ModuleCode;
 import com.example.hoangyenbakery.entity.enums.PreOrderStatus;
+import com.example.hoangyenbakery.entity.enums.ProductStatus;
 import com.example.hoangyenbakery.exception.RequestNullException;
 import com.example.hoangyenbakery.matrix.ApproveMatrixService;
 import com.example.hoangyenbakery.repository.*;
@@ -25,6 +26,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import static com.example.hoangyenbakery.entity.enums.OrderStatus.DONE;
+import static com.example.hoangyenbakery.entity.enums.PreOrderStatus.PAID;
 
 @Service
 @AllArgsConstructor
@@ -69,8 +71,12 @@ public class WarehouseServiceImpl implements WarehouseService {
             String productCode = productItem.getProductCode();
 
             List<Product> productList = productRepository
-                    .findByBranchIdAndProductCodeAndIsDeletedFalseOrderByCreatedDateAsc(
-                            branchId, productCode
+                    .findAllByIsDeletedIsFalseAndProductCodeAndBranchIdAndStatusAndEndDateAfterAndQuantityGreaterThanOrderByCreatedDateAsc(
+                            productCode,
+                            branchId,
+                            ProductStatus.APPROVED.toString(),
+                            LocalDate.now(),
+                            0
                     );
 
             if (productList.isEmpty())
@@ -116,7 +122,7 @@ public class WarehouseServiceImpl implements WarehouseService {
             throw new RequestNullException("orderId is null");
         User currentUser = generalService.getCurrentUser();
         Employee employee = employeeRepository.findByUserId(currentUser.getId());
-        PreOrder preOrder = preOrderRepository.findByPreorderIdAndBranchIdAndStatusAndIsDeletedIsFalse(preorderId, employee.getBranchId(), String.valueOf(DONE))
+        PreOrder preOrder = preOrderRepository.findByPreorderIdAndBranchIdAndStatusAndIsDeletedIsFalse(preorderId, employee.getBranchId(), String.valueOf(PAID))
                 .orElse(null);
         if (preOrder == null)
             throw new RequestNullException("preOrder is null");
@@ -131,15 +137,15 @@ public class WarehouseServiceImpl implements WarehouseService {
 
         for (PreOrderDetail detail : preOrderDetails) {
 
-            Product productItem = productRepository.findById(detail.getProductId())
-                    .orElseThrow(() -> new RequestNullException(
-                            "Product not found: " + detail.getProductId()));
-
-            String productCode = productItem.getProductCode();
+            String productCode = detail.getProductCode();
 
             List<Product> productList = productRepository
-                    .findByBranchIdAndProductCodeAndIsDeletedFalseOrderByCreatedDateAsc(
-                            branchId, productCode
+                    .findAllByIsDeletedIsFalseAndProductCodeAndBranchIdAndStatusAndEndDateAfterAndQuantityGreaterThanOrderByCreatedDateAsc(
+                            productCode,
+                            branchId,
+                            ProductStatus.APPROVED.toString(),
+                            LocalDate.now(),
+                            0
                     );
 
             if (productList.isEmpty())

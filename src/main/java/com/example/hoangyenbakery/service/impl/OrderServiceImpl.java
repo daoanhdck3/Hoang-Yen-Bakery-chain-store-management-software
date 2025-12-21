@@ -56,10 +56,22 @@ public class OrderServiceImpl implements OrderService {
 
     private final WarehouseService warehouseService;
     private final CustomerService customerService;
+    private final SystemVarRepository systemVarRepository;
 
-    private final String returnUrl = "http://localhost:8080/cart/success";
-    private final String cancelUrl = "http://localhost:8080/cart/failed";
     private final BranchRepository branchRepository;
+
+    private String getReturnUrl(){
+        return systemVarRepository
+                .findByVarName("return_url")
+                .orElseThrow(() -> new NotFound("not found var"))
+                .getVarValue();
+    }
+    private String getCancelUrl(){
+        return systemVarRepository
+                .findByVarName("cancel_url")
+                .orElseThrow(() -> new NotFound("not found var"))
+                .getVarValue();
+    }
 
     @Override
     @Transactional
@@ -227,8 +239,8 @@ public class OrderServiceImpl implements OrderService {
                         .description("Order " + preOrder.getPreorderId())
                         .amount(depositAmountResult)
                         .item(item)
-                        .returnUrl(returnUrl)
-                        .cancelUrl(cancelUrl)
+                        .returnUrl(getReturnUrl())
+                        .cancelUrl(getCancelUrl())
                         .build();
 
                 CreatePaymentLinkResponse data = payOS.paymentRequests().create(paymentData);
@@ -303,8 +315,8 @@ public class OrderServiceImpl implements OrderService {
                         .description("Order " + order.getOrderId() + " - KH " + order.getCustomerId())
                         .amount(amount)
                         .item(item)
-                        .returnUrl(returnUrl)
-                        .cancelUrl(cancelUrl)
+                        .returnUrl(getReturnUrl())
+                        .cancelUrl(getCancelUrl())
                         .build();
 
                 CreatePaymentLinkResponse data = payOS.paymentRequests().create(paymentData);
@@ -326,54 +338,67 @@ public class OrderServiceImpl implements OrderService {
 
                 return ServiceResult.success(data, "Payment link has been created successfully");
             }else {
-                PreOrder preOrder = preOrderRepository.findByPreorderIdAndBranchIdAndStatusAndIsDeletedIsFalse(
-                        orderId,
-                        employee.getBranchId(),
-                        String.valueOf(READY)
-                ).orElse(null);
+                PreOrder preOrder = preOrderRepository
+                        .findByPreorderIdAndBranchIdAndStatusAndIsDeletedIsFalse(
+                                orderId,
+                                employee.getBranchId(),
+                                String.valueOf(READY)
+                        )
+                        .orElseThrow(() -> new BadRequestException("PreOrder not found"));
 
-                assert preOrder != null;
-                long amount = preOrder.getTotalAmount().longValue();
                 long orderCode = System.currentTimeMillis() / 1000;
                 String productName = "Thanh toán đơn hàng #" + preOrder.getPreorderId();
 
-                if (loyalty && preOrder.getCustomerId() != null) {
+                BigDecimal total = preOrder.getTotalAmount();
+                BigDecimal promoDiscount = preOrder.getDiscountAmount() == null
+                        ? BigDecimal.ZERO
+                        : preOrder.getDiscountAmount();
 
-                    Customer customer = customerRepository.findById(preOrder.getCustomerId()).orElse(null);
+                BigDecimal deposit = preOrder.getDepositAmount() == null
+                        ? BigDecimal.ZERO
+                        : preOrder.getDepositAmount();
+
+                // Tổng còn lại trước loyalty
+                BigDecimal netOriginal = total.subtract(promoDiscount);
+                BigDecimal payable = netOriginal.subtract(deposit);
+
+                if (payable.compareTo(BigDecimal.ZERO) < 0) {
+                    payable = BigDecimal.ZERO;
+                }
+
+                BigDecimal loyaltyDiscount = BigDecimal.ZERO;
+
+                if (loyalty && preOrder.getCustomerId() != null) {
+                    Customer customer = customerRepository
+                            .findById(preOrder.getCustomerId())
+                            .orElse(null);
 
                     if (customer != null) {
+                        int points = customer.getLoyaltyPoints() == null
+                                ? 0
+                                : customer.getLoyaltyPoints();
 
-                        int points = customer.getLoyaltyPoints() == null ? 0 : customer.getLoyaltyPoints();
-
-                        BigDecimal total = preOrder.getTotalAmount();               // tổng gốc
-                        BigDecimal promoDiscount = preOrder.getDiscountAmount();    // giảm giá KM gốc
-                        BigDecimal deposit = preOrder.getDepositAmount();           // tiền cọc
-
-                        // netAmount gốc (khi chưa dùng loyalty)
-                        BigDecimal netOriginal = total.subtract(promoDiscount);
-
-                        // loyalty discount
                         long maxDiscount = (points / 1000) * 1000;
-                        BigDecimal loyaltyDiscount = BigDecimal.valueOf(maxDiscount);
+                        loyaltyDiscount = BigDecimal.valueOf(maxDiscount);
 
-                        // không vượt số còn lại phải trả
-                        if (loyaltyDiscount.compareTo(netOriginal.subtract(deposit)) > 0) {
-                            loyaltyDiscount = netOriginal.subtract(deposit);
+                        if (loyaltyDiscount.compareTo(payable) > 0) {
+                            loyaltyDiscount = payable;
                         }
-
-                        // số cuối cùng phải thanh toán
-                        BigDecimal finalPayment = netOriginal
-                                .subtract(deposit)
-                                .subtract(loyaltyDiscount);
-
-                        preOrder.setNetAmount(netOriginal);                 // giữ lại giá trị chuẩn
-                        preOrder.setDiscountAmount(promoDiscount.add(loyaltyDiscount));   // tổng giảm giá
-
-                        amount = finalPayment.longValueExact();
-
-                        preOrderRepository.save(preOrder);
                     }
                 }
+
+                BigDecimal finalPayment = payable.subtract(loyaltyDiscount);
+
+                if (finalPayment.compareTo(BigDecimal.ZERO) < 0) {
+                    finalPayment = BigDecimal.ZERO;
+                }
+
+                preOrder.setNetAmount(netOriginal);
+                preOrder.setDiscountAmount(promoDiscount.add(loyaltyDiscount));
+                preOrderRepository.save(preOrder);
+
+                long amount = finalPayment.longValueExact();
+
                 PaymentLinkItem item = PaymentLinkItem.builder()
                         .name(productName)
                         .quantity(1)
@@ -382,20 +407,18 @@ public class OrderServiceImpl implements OrderService {
 
                 CreatePaymentLinkRequest paymentData = CreatePaymentLinkRequest.builder()
                         .orderCode(orderCode)
-                        .description("PreOrder " + preOrder.getPreorderId() + " - KH " + preOrder.getCustomerId())
+                        .description("PreOrder " + preOrder.getPreorderId())
                         .amount(amount)
                         .item(item)
-                        .returnUrl(returnUrl)
-                        .cancelUrl(cancelUrl)
+                        .returnUrl(getReturnUrl())
+                        .cancelUrl(getCancelUrl())
                         .build();
 
                 CreatePaymentLinkResponse data = payOS.paymentRequests().create(paymentData);
 
-                preOrderRepository.save(preOrder);
-
                 PaymentTransaction paymentTransaction = new PaymentTransaction();
                 paymentTransaction.setPreorderId(preOrder.getPreorderId());
-                paymentTransaction.setAmount(BigDecimal.valueOf(amount));
+                paymentTransaction.setAmount(finalPayment);
                 paymentTransaction.setTransactionType(String.valueOf(PAYMENT));
                 paymentTransaction.setPaymentMethod(String.valueOf(BANK_TRANSFER));
                 paymentTransaction.setTransactionDate(LocalDateTime.now());

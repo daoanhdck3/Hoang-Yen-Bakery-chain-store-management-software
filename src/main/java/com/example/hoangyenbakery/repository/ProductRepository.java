@@ -30,6 +30,15 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     List<Product> findByBranchIdAndProductCodeAndIsDeletedFalseOrderByCreatedDateAsc(
             Long branchId, String productCode);
 
+    List<Product> findAllByIsDeletedIsFalseAndProductCodeAndBranchIdAndStatusAndEndDateAfterAndQuantityGreaterThanOrderByCreatedDateAsc(
+            String productCode,
+            Long branchId,
+            String status,
+            LocalDate now,
+            Integer quantity
+    );
+
+
     Boolean existsByProductCodeAndBranchIdAndIsDeletedFalse(String productCode, Long branchId);
 
     List<Product> findByProductIdIn(Collection<Long> productIds);
