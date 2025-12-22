@@ -82,7 +82,7 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
         o.isDeleted
     )
     FROM Order o
-    JOIN Customer c ON o.customerId = c.customerId
+    LEFT JOIN Customer c ON o.customerId = c.customerId
     JOIN Employee e ON o.employeeId = e.employeeId
                 ORDER BY o.createdAt DESC
             """)
