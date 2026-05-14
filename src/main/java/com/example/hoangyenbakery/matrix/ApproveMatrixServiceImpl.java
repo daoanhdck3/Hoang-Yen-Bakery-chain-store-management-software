@@ -247,5 +247,4 @@ public class ApproveMatrixServiceImpl implements ApproveMatrixService {
         }
         approvalRequestDetailRepository.saveAll(listDetails);
     }
-
 }
